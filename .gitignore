@@ -1,0 +1,10 @@
+# Ignore symlinks created by Bazel.
+bazel-*
+
+# Files created by IntelliJ IDE.
+.idea
+drivers.iml
+
+# Files created by VSCode.
+.vscode
+

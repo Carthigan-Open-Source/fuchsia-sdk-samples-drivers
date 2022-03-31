@@ -1,0 +1,3 @@
+[submodule "sdk-integration"]
+	path = sdk-integration
+	url = https://fuchsia.googlesource.com/sdk-integration
