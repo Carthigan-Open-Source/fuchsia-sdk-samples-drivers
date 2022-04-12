@@ -66,9 +66,11 @@ Now the repository is ready to build the samples.
    Temporarily, you need to perform the extra instructions below:
 
    ```
-   mkdir -p product_bundle_pkgs && gsutil cat gs://fuchsia/development/$(tools/ffx sdk version)/packages/workstation.qemu-x64-release.tar.gz | tar xzf - -C product_bundle_pkgs
-   tools/ffx repository add-from-pm -r fuchsia.com product_bundle_pkgs/amber-files
-   tools/ffx target repository register -r fuchsia.com
+   mkdir -p product_bundle_pkgs && \
+     curl https://storage.googleapis.com/fuchsia/development/$(tools/ffx sdk version)/packages/workstation.qemu-x64-release.tar.gz | \
+     tar xzf - -C product_bundle_pkgs && \
+     tools/ffx repository add-from-pm -r fuchsia.com product_bundle_pkgs/amber-files && \
+     tools/ffx target repository register -r fuchsia.com
    ```
 
 
