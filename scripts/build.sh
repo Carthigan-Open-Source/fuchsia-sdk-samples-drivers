@@ -12,6 +12,7 @@ set -e
 readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"/..
 
 main() {
+  third_party/sdk-integration/tools/bazel build --config=fuchsia_x64 src:samples_repository
   echo "Everything build and all tests passed."
 }
 

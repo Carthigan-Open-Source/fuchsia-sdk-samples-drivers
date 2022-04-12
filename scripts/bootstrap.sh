@@ -10,7 +10,7 @@ set -e
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"/..
 readonly REPO_ROOT="${REPO_ROOT}"
-readonly BAZELISK_TOOL="${REPO_ROOT}/sdk-integration/tools/bazel"
+readonly BAZELISK_TOOL="${REPO_ROOT}/third_party/sdk-integration/tools/bazel"
 
 download_prebuilt() {
   echo "Downloading prebuilt binaries."

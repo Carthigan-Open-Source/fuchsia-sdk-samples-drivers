@@ -4,12 +4,9 @@
 
 load("@bazel_tools//tools/build_defs/repo:git.bzl", "git_repository")
 
-git_repository(
-    name = "rules_fuchsia",
-    remote = "https://fuchsia.googlesource.com/sdk-integration",
-    commit = "6c8042770493fdc57e8825e37e4fcf474640220b",
-    shallow_since = "1648585980 +0000" ,
-    patch_cmds = ["rm -R tools", "mv bazel_rules_fuchsia/* ."],
+local_repository(
+  name = "rules_fuchsia",
+  path = "third_party/sdk-integration/bazel_rules_fuchsia",
 )
 
 load(
@@ -22,22 +19,32 @@ load(
 rules_fuchsia_deps()
 
 fuchsia_sdk_repository(
-    name = "fuchsia_sdk_dynamic",
-    cipd_tag = "version:7.20220330.2.1",
+    name = "fuchsia_sdk",
+    cipd_tag = "version:7.20220412.3.1",
+    use_experimental = True,
     sha256 = {
-        "linux": "77a655b0e3825eae5c508cda1b0ee4f573d962f25b3f0e22d005139c5ca0fe66",
-        "mac": "a33126e0e3bfb797aecda70c96deb25f673394077c88dcf887231431e9f63e76",
+        "linux": "24e2eab36af342384cba2cabb60f96ed8ffb9f55517ada18a6c6a54568009083",
+        "mac": "643535bc9816034736bbc7ec29b2b67987d47f3d35b8282ed805ed05c88a255a",
+        "linux_experimental": "cde4d74db7d0e956367889391e5aa064df2b941b6903ad805f7a42873da4f4ec",
+        "mac_experimental": "c7c8fa1fd14291acd14c3576886501cf20e7acc38a1e59b1019a7eeb7a798a6e",
     },
 )
 
-register_toolchains("@fuchsia_sdk_dynamic//:fuchsia_toolchain_sdk")
+register_toolchains("@fuchsia_sdk//:fuchsia_toolchain_sdk")
 
 fuchsia_clang_repository(
     name = "fuchsia_clang",
     cipd_tag = "git_revision:c9e46219f38da5c3fbfe41012173dc893516826e",
-    sdk_root_label = "@fuchsia_sdk_dynamic",
+    sdk_root_label = "@fuchsia_sdk",
     sha256 = {
         "linux": "573ebb62fc5cd9d2357be630cc079fa97b028cd99e2e87132dcd8be31c425984",
         "mac": "fb9e478d18f35d0a9bb186138a85cf7ef5f9078fbf432fc3ad8f0660b233b3b4",
     },
 )
+
+# gTest.
+local_repository(
+    name = "com_google_googletest",
+    path = "third_party/googletest",
+)
+

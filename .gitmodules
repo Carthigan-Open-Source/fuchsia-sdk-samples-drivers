@@ -1,3 +1,8 @@
-[submodule "sdk-integration"]
-	path = sdk-integration
+[submodule "third_party/googletest"]
+	path = third_party/googletest
+	url = https://fuchsia.googlesource.com/third_party/github.com/google/googletest
+	branch = sandbox/fuchsia_bazel_sdk
+[submodule "third_party/sdk-integration"]
+	path = third_party/sdk-integration
 	url = https://fuchsia.googlesource.com/sdk-integration
+	branch = main

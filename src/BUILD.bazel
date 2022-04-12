@@ -1,0 +1,17 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_package_repository",
+)
+
+fuchsia_package_repository(
+    name = "samples_repository",
+    testonly = True,
+    repo_name = "fuchsiasamples.com",
+    deps = [
+        "//src/example_driver:pkg",
+    ],
+)

@@ -1,0 +1,89 @@
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_cc_binary",
+    "fuchsia_component",
+    "fuchsia_component_manifest",
+    "fuchsia_package",
+    "fuchsia_driver_header_bind_rules",
+    "fuchsia_driver_bytecode_bind_rules",
+)
+
+fuchsia_driver_header_bind_rules(
+    name = "bind_header",
+    output = "example_driver_bind.h",
+    rules = "example_driver.bind",
+    deps = ["@fuchsia_sdk//bind/fuchsia.test"],
+)
+
+fuchsia_driver_bytecode_bind_rules(
+    name = "bind_bytecode",
+    output = "example_driver_bind.bc",
+    rules = "example_driver.bind",
+    deps = ["@fuchsia_sdk//bind/fuchsia.test"],
+)
+
+cc_binary(
+    name = "example_driver",
+    srcs = [
+        "example_driver.cc",
+        "example_driver.h",
+    ],
+    linkshared = True,
+    deps = [
+        ":bind_header",
+        "@fuchsia_sdk//fidl/zx:zx_cc",
+        "@fuchsia_sdk//pkg/ddk",
+        "@fuchsia_sdk//pkg/ddktl-experimental-driver-only",
+        "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+        "@fuchsia_sdk//pkg/zx-experimental-driver-only",
+    ],
+)
+
+fuchsia_component_manifest(
+    name = "manifest",
+    src = "meta/example_driver.cml",
+)
+
+fuchsia_component(
+    name = "component",
+    content = {
+        ":example_driver": "lib/",
+        ":bind_bytecode": "meta/bind/",
+    },
+    manifest = ":manifest",
+)
+
+fuchsia_package(
+    name = "pkg",
+    package_name = "example_driver",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":component",
+    ],
+)
+
+#### TODO: create a macro that groups the driver parts above in a single rule:
+
+# fuchsia_driver_component(
+#     name = "example_driver",
+#     bind_rules = ":example_driver_bind",
+#     manifest = ":manifest",
+#     srcs = [
+#         "example_driver.cc",
+#         "example_driver.h",
+#         ],
+#     deps = [
+#         "@fuchsia_sdk//pkg/ddk",
+#         "@fuchsia_sdk//pkg/ddktl_experimental_driver_only",
+#         "@fuchsia_sdk//pkg/zx_experimental_driver_only",
+#         "@fuchsia_sdk//pkg/fidl_llcpp_experimental_driver_only",
+#         "@fuchsia_sdk//fidl/zx:zx_cc",
+#         ],
+#     )
+
+# fuchsia_package(
+#     name = "my_package",
+#     deps = [
+#         ":example_driver",
+#     ],
+# )
