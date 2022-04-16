@@ -1,0 +1,10 @@
+{
+    program: {
+        runner: 'driver',
+        binary: 'libqemu_edu.so',
+        bind: 'meta/bind/qemu_edu.bindbc'
+    },
+    use: [
+        { protocol: "fuchsia.logger.LogSink" },
+    ],
+}

@@ -1,0 +1,53 @@
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_cc_binary",
+    "fuchsia_component",
+    "fuchsia_component_manifest",
+    "fuchsia_driver_bytecode_bind_rules",
+    "fuchsia_package",
+)
+
+fuchsia_driver_bytecode_bind_rules(
+    name = "bind_bytecode",
+    output = "qemu_edu.bindbc",
+    rules = "qemu_edu.bind",
+    deps = ["@fuchsia_sdk//bind/fuchsia.pci"],
+)
+
+cc_binary(
+    name = "qemu_edu",
+    srcs = [
+        "qemu_edu.cc",
+        "qemu_edu.h",
+    ],
+    linkshared = True,
+    deps = [
+        "@fuchsia_sdk//fidl/zx:zx_cc",
+        "@fuchsia_sdk//pkg/driver2-llcpp",
+        "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+        "@fuchsia_sdk//pkg/zx-experimental-driver-only",
+    ],
+)
+
+fuchsia_component_manifest(
+    name = "manifest",
+    src = "meta/qemu_edu.cml",
+)
+
+fuchsia_component(
+    name = "component",
+    content = {
+        ":qemu_edu": "lib/",
+        ":bind_bytecode": "meta/bind/",
+    },
+    manifest = ":manifest",
+)
+
+fuchsia_package(
+    name = "pkg",
+    package_name = "qemu_edu",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":component",
+    ],
+)

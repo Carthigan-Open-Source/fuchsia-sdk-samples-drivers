@@ -1,0 +1,50 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+#ifndef FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_H_
+#define FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_H_
+
+#include <fidl/fuchsia.driver.framework/cpp/wire.h>
+#include <lib/async/dispatcher.h>
+#include <lib/driver2/namespace.h>
+#include <lib/driver2/record_cpp.h>
+#include <lib/driver2/structured_logger.h>
+#include <lib/zx/status.h>
+
+#include <memory>
+#include <optional>
+
+namespace qemu_edu {
+
+class QemuEduDriver {
+ public:
+  QemuEduDriver(async_dispatcher_t* dispatcher,
+                fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
+                driver::Namespace ns, driver::Logger logger)
+      : node_(std::move(node)),
+        ns_(std::move(ns)),
+        logger_(std::move(logger)) {}
+  virtual ~QemuEduDriver() = default;
+
+  static constexpr const char* Name() { return "qemu-edu"; }
+
+  static zx::status<std::unique_ptr<QemuEduDriver>> Start(
+      fuchsia_driver_framework::wire::DriverStartArgs& start_args,
+      async_dispatcher_t* dispatcher,
+      fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
+      driver::Namespace ns, driver::Logger logger);
+
+ private:
+  zx::status<> Run(async_dispatcher* dispatcher,
+                   fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
+
+  fidl::ServerEnd<fuchsia_io::Directory> outgoing_;
+  fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
+  driver::Namespace ns_;
+  driver::Logger logger_;
+};
+
+}  // namespace qemu_edu
+
+#endif  // FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_H_
