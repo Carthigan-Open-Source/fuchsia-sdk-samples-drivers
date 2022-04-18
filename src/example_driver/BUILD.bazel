@@ -3,9 +3,9 @@ load(
     "fuchsia_cc_binary",
     "fuchsia_component",
     "fuchsia_component_manifest",
-    "fuchsia_package",
-    "fuchsia_driver_header_bind_rules",
     "fuchsia_driver_bytecode_bind_rules",
+    "fuchsia_driver_header_bind_rules",
+    "fuchsia_package",
 )
 
 fuchsia_driver_header_bind_rules(
@@ -17,7 +17,7 @@ fuchsia_driver_header_bind_rules(
 
 fuchsia_driver_bytecode_bind_rules(
     name = "bind_bytecode",
-    output = "example_driver_bind.bc",
+    output = "example_driver.bindbc",
     rules = "example_driver.bind",
     deps = ["@fuchsia_sdk//bind/fuchsia.test"],
 )
