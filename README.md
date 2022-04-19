@@ -7,7 +7,7 @@ repository, follow the instructions in
 
 ## Requirements
 
-1. Install Bazel version 4.x or later by following the instructions at https://bazel.build/install.
+1. Install Bazel version 5.1 or later by following the instructions at https://bazel.build/install.
    In some Linux distributions, `sudo apt-get install bazel` should be enough.
 
 2. Make sure this repository has the required submodules:
@@ -30,6 +30,10 @@ repository, follow the instructions in
 Now the repository is ready to build the samples.
 
 1. Build the samples:
+
+   > Note: in order to use an SDK produced by a local Fuchsia platform tree, you
+   > can set an environment variable named `LOCAL_FUCHSIA_PLATFORM_BUILD` as
+   > described in https://fuchsia.googlesource.com/sdk-integration/+/0503b02c059a6de76242280b467898358ba30ae3
 
    ```
    bazel build --config=fuchsia_x64 src:samples_repository
@@ -54,27 +58,20 @@ Now the repository is ready to build the samples.
      sed -i'' '/^\s*"kernel_args": \[/a "devmgr.enable-ephemeral=true",' $f
    ```
 
-   Now you can start the emualator:
+   Now you can start the emulator:
 
    ```
    tools/ffx emu start --net tap -H workstation.qemu-x64
    ```
 
-   Note: product-bundle currently does not download the ephemeral packages,
-   including the test_manager package that is needed to run tests.
-   Also, if you see any errors related to gsutil, you may need to [authenticate](https://cloud.google.com/storage/docs/authentication) first.
-   Temporarily, you need to perform the extra instructions below:
+   The product bundle comes with on-demand packages in a separate repository.
+   Use the following command to register it with the emulator:
 
    ```
-   mkdir -p product_bundle_pkgs && \
-     curl https://storage.googleapis.com/fuchsia/development/$(tools/ffx sdk version)/packages/workstation.qemu-x64-release.tar.gz | \
-     tar xzf - -C product_bundle_pkgs && \
-     tools/ffx repository add-from-pm -r fuchsia.com product_bundle_pkgs/amber-files && \
-     tools/ffx target repository register -r fuchsia.com
+   tools/ffx target repository register -r workstation.qemu-x64 --alias fuchsia.com
    ```
 
-
-3. Register the samples package repository
+3. Register the package repositories
 
    ```
    tools/ffx repository add-from-pm -r fuchsiasamples.com bazel-bin/src/fuchsiasamples.com.repo
