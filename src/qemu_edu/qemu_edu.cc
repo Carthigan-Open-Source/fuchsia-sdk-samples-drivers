@@ -28,8 +28,7 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
                                 fidl::ServerEnd<fio::Directory> outgoing_dir) {
   FDF_SLOG(DEBUG, "Debug world");
   FDF_SLOG(INFO, "Hello world", KV("The answer is", 42));
-  outgoing_ = std::move(outgoing_dir);
-  return zx::ok();
+  return outgoing_.Serve(std::move(outgoing_dir));
   ;
 }
 

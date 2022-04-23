@@ -10,6 +10,7 @@
 #include <lib/driver2/namespace.h>
 #include <lib/driver2/record_cpp.h>
 #include <lib/driver2/structured_logger.h>
+#include <lib/sys/component/llcpp/outgoing_directory.h>
 #include <lib/zx/status.h>
 
 #include <memory>
@@ -22,7 +23,8 @@ class QemuEduDriver {
   QemuEduDriver(async_dispatcher_t* dispatcher,
                 fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
                 driver::Namespace ns, driver::Logger logger)
-      : node_(std::move(node)),
+      : outgoing_(component::OutgoingDirectory::Create(dispatcher)),
+        node_(std::move(node)),
         ns_(std::move(ns)),
         logger_(std::move(logger)) {}
   virtual ~QemuEduDriver() = default;
@@ -39,7 +41,7 @@ class QemuEduDriver {
   zx::status<> Run(async_dispatcher* dispatcher,
                    fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
 
-  fidl::ServerEnd<fuchsia_io::Directory> outgoing_;
+  component::OutgoingDirectory outgoing_;
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
   driver::Namespace ns_;
   driver::Logger logger_;
