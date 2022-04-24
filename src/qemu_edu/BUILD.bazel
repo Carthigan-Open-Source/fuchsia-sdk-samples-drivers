@@ -76,3 +76,37 @@ fuchsia_package(
         ":component",
     ],
 )
+
+fuchsia_cc_binary(
+    name = "eductl",
+    srcs = [
+        "eductl.cc",
+    ],
+    deps = [
+        ":fuchsia.hardware.qemuedu_cc",
+        "@fuchsia_sdk//pkg/fdio",
+        "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+    ],
+)
+
+fuchsia_component_manifest(
+    name = "eductl_manifest",
+    src = "meta/eductl.cml",
+)
+
+fuchsia_component(
+    name = "eductl_component",
+    manifest = ":eductl_manifest",
+    deps = [
+        ":eductl",
+    ],
+)
+
+fuchsia_package(
+    name = "eductl_pkg",
+    package_name = "eductl",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":eductl_component",
+    ],
+)

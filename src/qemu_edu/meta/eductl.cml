@@ -1,0 +1,20 @@
+{
+    program: {
+        runner: 'elf',
+        binary: 'bin/eductl',
+        forward_stderr_to: "log",
+        forward_stdout_to: "log",
+        args: [
+          'factorial',
+          '15',
+        ]
+    },
+    use: [
+        {
+            directory: "dev",
+            rights: [ "rw*" ],
+            path: "/dev",
+        },
+        { protocol: "fuchsia.logger.LogSink" },
+    ],
+}
