@@ -5,6 +5,16 @@
         bind: 'meta/bind/qemu_edu.bindbc'
     },
     use: [
-        { protocol: "fuchsia.logger.LogSink" },
+        {
+            protocol: [
+              'fuchsia.logger.LogSink',
+              'fuchsia.device.fs.Exporter'
+            ],
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-default',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/default',
+        }
     ],
 }

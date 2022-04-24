@@ -1,0 +1,20 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+library fuchsia.hardware.qemuedu;
+
+protocol Device {
+    // Computes the factorial of `input` using the edu device and returns the
+    // result.
+    ComputeFactorial(struct {
+        input uint32;
+    }) -> (struct {
+        output uint32;
+    });
+
+    // Performs a liveness check and return true if the device passes.
+    LivenessCheck() -> (struct {
+        result bool;
+    });
+};

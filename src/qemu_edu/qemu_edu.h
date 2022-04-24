@@ -5,7 +5,9 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_H_
 #define FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_H_
 
+#include <fidl/fuchsia.device.fs/cpp/wire.h>
 #include <fidl/fuchsia.driver.framework/cpp/wire.h>
+#include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
 #include <lib/async/dispatcher.h>
 #include <lib/driver2/namespace.h>
 #include <lib/driver2/record_cpp.h>
@@ -18,7 +20,8 @@
 
 namespace qemu_edu {
 
-class QemuEduDriver {
+class QemuEduDriver
+    : public fidl::WireServer<fuchsia_hardware_qemuedu::Device> {
  public:
   QemuEduDriver(async_dispatcher_t* dispatcher,
                 fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
@@ -37,6 +40,12 @@ class QemuEduDriver {
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
       driver::Namespace ns, driver::Logger logger);
 
+  // fuchsia.hardware.qemuedu/Device implementation.
+  void ComputeFactorial(ComputeFactorialRequestView request,
+                        ComputeFactorialCompleter::Sync& completer);
+  void LivenessCheck(LivenessCheckRequestView request,
+                     LivenessCheckCompleter::Sync& completer);
+
  private:
   zx::status<> Run(async_dispatcher* dispatcher,
                    fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
@@ -45,6 +54,7 @@ class QemuEduDriver {
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
   driver::Namespace ns_;
   driver::Logger logger_;
+  fidl::WireClient<fuchsia_device_fs::Exporter> exporter_;
 };
 
 }  // namespace qemu_edu
