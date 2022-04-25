@@ -44,7 +44,8 @@ modify_emulator_config() {
     sed -i'' '/^\s*"kernel_args": \[/a "devmgr.enable-ephemeral=true",' $new_template
 
     # enable driver framework v2
-    #sed -i'' '/^\s*"kernel_args": \[/a "devmgr.enable-ephemeral=true",' $new_template
+    sed -i'' '/^\s*"kernel_args": \[/a "driver_manager.use_driver_framework_v2=true",' $new_template
+    sed -i'' '/^\s*"kernel_args": \[/a "driver_manager.root-driver=fuchsia-boot:///#meta/platform-bus.cm",' $new_template
 
   } > /dev/null
   echo $new_template
@@ -111,8 +112,11 @@ main() {
   print_and_run tools/ffx -t $emu_name target repository register -r fuchsiasamples.com
 
   # register a driver and verify that it registered succesfully
-  print_and_run tools/ffx -t $emu_name driver register "fuchsia-pkg://fuchsiasamples.com/example_driver#lib/libexample_driver.so"
-  print_and_run tools/ffx -t $emu_name driver list | grep example_driver
+  print_and_run tools/ffx -t $emu_name driver register "fuchsia-pkg://fuchsiasamples.com/qemu_edu#meta/qemu_edu.cm"
+  print_and_run tools/ffx -t $emu_name driver list --loaded | grep qemu_edu
+
+  # interact with driver
+  print_and_run tools/ffx -t $emu_name component run "fuchsia-pkg://fuchsiasamples.com/eductl#meta/eductl.cm"
 
   # run tests on the emulator
   # TODO: this repo doesn't yet have tests

@@ -14,5 +14,6 @@ fuchsia_package_repository(
     deps = [
         "//src/example_driver:pkg",
         "//src/qemu_edu:pkg",
+        "//src/qemu_edu:eductl_pkg",
     ],
 )
