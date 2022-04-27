@@ -61,7 +61,7 @@ Now the repository is ready to build the samples.
    Now you can start the emulator:
 
    ```
-   tools/ffx emu start --net tap -H workstation.qemu-x64
+   tools/ffx emu start -H workstation.qemu-x64
    ```
 
    The product bundle comes with on-demand packages in a separate repository.

@@ -10,11 +10,6 @@ set -e
 
 emu_name=_smoke_test
 
-is_mac() {
-  [[ "$(uname -s)" == "Darwin" ]] && return 0
-  return 1
-}
-
 failure() {
     echo >&2 "ERROR: $0 line $1"
 }
@@ -30,7 +25,7 @@ modify_emulator_config() {
   {
     # this is a hack: there is no way to know the product bundle config file
     # location unless if the emulator is running, so we start a new emulator:
-    tools/ffx emu start --net $net_mode workstation.qemu-x64 --headless --name $emu_name
+    tools/ffx emu start workstation.qemu-x64 --headless --name $emu_name
 
     # now we get the template name
     local emu_template="$(tools/ffx emu show $emu_name | grep template | cut -f2 -d\")"
@@ -70,12 +65,6 @@ main() {
 
   echo "Build starting!"
 
-  if is_mac; then
-    net_mode="user"
-  else
-    net_mode="tap"
-  fi
-
   if [[ $skip_clean -eq 0 ]]; then
     # clear previously fetched dependencies to ensure a clean environment
     print_and_run bazel clean --expunge
@@ -90,18 +79,16 @@ main() {
 
   local new_emu_config="$(modify_emulator_config)"
 
-  print_and_run tools/ffx emu start --net $net_mode workstation.qemu-x64 \
-    --headless --name $emu_name --config $new_emu_config
+  print_and_run tools/ffx emu start workstation.qemu-x64 --headless --name $emu_name --config $new_emu_config
 
   if [[ $keep_emu -eq 0 ]]; then
     trap "stop_emu" EXIT
   fi
 
-  # enable ffx package repository mode
-  print_and_run tools/ffx config set repository.server.mode ffx
-  print_and_run tools/ffx daemon stop
+  # start the package server
   print_and_run tools/ffx repository server start
 
+  # enable experimental ffx driver plugin
   print_and_run tools/ffx config set driver true
 
   # register the package repository with on-demand prebuilt packages
