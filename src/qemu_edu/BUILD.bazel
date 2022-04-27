@@ -32,7 +32,7 @@ fuchsia_driver_bytecode_bind_rules(
     name = "bind_bytecode",
     output = "qemu_edu.bindbc",
     rules = "qemu_edu.bind",
-    deps = ["@fuchsia_sdk//bind/fuchsia.pci"],
+    deps = ["@fuchsia_sdk//bind/fuchsia.pci", "@fuchsia_sdk//bind/fuchsia.acpi"],
 )
 
 cc_binary(
