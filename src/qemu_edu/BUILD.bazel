@@ -1,8 +1,9 @@
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
-    "fuchsia_cc_binary",
     "fuchsia_component",
     "fuchsia_component_manifest",
+    "fuchsia_cc_binary",
+    "fuchsia_driver_component",
     "fuchsia_driver_bytecode_bind_rules",
     "fuchsia_fidl_library",
     "fuchsia_fidl_llcpp_library",
@@ -59,12 +60,10 @@ fuchsia_component_manifest(
     src = "meta/qemu_edu.cml",
 )
 
-fuchsia_component(
+fuchsia_driver_component(
     name = "component",
-    content = {
-        ":qemu_edu": "lib/",
-        ":bind_bytecode": "meta/bind/",
-    },
+    driver_lib = ":qemu_edu",
+    bind_bytecode = ":bind_bytecode",
     manifest = ":manifest",
 )
 

@@ -1,7 +1,6 @@
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
-    "fuchsia_cc_binary",
-    "fuchsia_component",
+    "fuchsia_driver_component",
     "fuchsia_component_manifest",
     "fuchsia_driver_bytecode_bind_rules",
     "fuchsia_driver_header_bind_rules",
@@ -44,12 +43,10 @@ fuchsia_component_manifest(
     src = "meta/example_driver.cml",
 )
 
-fuchsia_component(
+fuchsia_driver_component(
     name = "component",
-    content = {
-        ":example_driver": "lib/",
-        ":bind_bytecode": "meta/bind/",
-    },
+    driver_lib = ":example_driver",
+    bind_bytecode = ":bind_bytecode",
     manifest = ":manifest",
 )
 
@@ -62,28 +59,3 @@ fuchsia_package(
     ],
 )
 
-#### TODO: create a macro that groups the driver parts above in a single rule:
-
-# fuchsia_driver_component(
-#     name = "example_driver",
-#     bind_rules = ":example_driver_bind",
-#     manifest = ":manifest",
-#     srcs = [
-#         "example_driver.cc",
-#         "example_driver.h",
-#         ],
-#     deps = [
-#         "@fuchsia_sdk//pkg/ddk",
-#         "@fuchsia_sdk//pkg/ddktl_experimental_driver_only",
-#         "@fuchsia_sdk//pkg/zx_experimental_driver_only",
-#         "@fuchsia_sdk//pkg/fidl_llcpp_experimental_driver_only",
-#         "@fuchsia_sdk//fidl/zx:zx_cc",
-#         ],
-#     )
-
-# fuchsia_package(
-#     name = "my_package",
-#     deps = [
-#         ":example_driver",
-#     ],
-# )
