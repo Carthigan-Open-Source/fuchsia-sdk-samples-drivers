@@ -9,10 +9,9 @@ set -e
 # This script is used by infra to validate the package can be built and tests
 # can pass.
 
-readonly REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"/..
-
 main() {
   third_party/sdk-integration/tools/bazel build --config=fuchsia_x64 src:samples_repository
+  scripts/smoke_test.sh --no-build
   echo "Everything build and all tests passed."
 }
 
