@@ -47,21 +47,8 @@ Now the repository is ready to build the samples.
    tools/ffx product-bundle get workstation.qemu-x64
    ```
 
-   Note: drivers can only be loaded on demand if a specific kernel command line
-   argument is used. Ideally, the development images should have this set, but
-   until they do, please issue the following command to add the missing argument
-   to the emulator invocation line:
-
    ```
-   f=~/.local/share/Fuchsia/ffx/pbms/$(tools/ffx sdk version)/workstation.qemu-x64/images/obj/build/images/emulator_flags.json.template \
-     grep -q "devmgr.enable-ephemeral=true" $f || \
-     sed -i'' '/^\s*"kernel_args": \[/a "devmgr.enable-ephemeral=true",' $f
-   ```
-
-   Now you can start the emulator:
-
-   ```
-   tools/ffx emu start -H workstation.qemu-x64
+   tools/ffx emu start -H workstation.qemu-x64 -c devmgr.enable-ephemeral=true
    ```
 
    The product bundle comes with on-demand packages in a separate repository.

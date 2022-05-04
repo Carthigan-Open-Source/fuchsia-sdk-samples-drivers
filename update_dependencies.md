@@ -9,7 +9,21 @@ This repository contains a few external dependencies:
 
 This document provides simple instructions on how to update these dependencies to newer versions.
 
+## How to update - easy version
+
+There is an update script the performs all the manual steps below and sends a
+CL. Please use it and report if you encounter any error.
+
+```
+cd `mktemp -d`
+curl -s https://fuchsia.googlesource.com/sdk-integration/+/refs/heads/main/scripts/upgrade_repo.sh?format=TEXT  |
+    base64 --decode > upgrade_repo.sh &&
+    source ./upgrade_repo.sh drivers
+```
+
 ## How to update
+
+If for some reason the script above doesn't work as expected, the manual instructions can be followed.
 
 ### Fuchsia Bazel SDK (sdk-integration)
 

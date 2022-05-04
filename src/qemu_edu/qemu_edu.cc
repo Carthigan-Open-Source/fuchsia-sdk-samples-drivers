@@ -6,7 +6,9 @@
 
 #include <fidl/fuchsia.driver.compat/cpp/wire.h>
 
-namespace fdf = fuchsia_driver_framework;
+namespace fdf {
+using namespace fuchsia_driver_framework;
+}  // namespace fdf
 
 namespace qemu_edu {
 
@@ -25,12 +27,12 @@ ConnectToParentDevice(const driver::Namespace* ns, std::string_view name) {
 
 // static
 zx::status<std::unique_ptr<QemuEduDriver>> QemuEduDriver::Start(
-    fdf::wire::DriverStartArgs& start_args, async_dispatcher_t* dispatcher,
+    fdf::wire::DriverStartArgs& start_args, fdf::UnownedDispatcher dispatcher,
     fidl::WireSharedClient<fdf::Node> node, driver::Namespace ns,
     driver::Logger logger) {
   auto driver = std::make_unique<QemuEduDriver>(
-      dispatcher, std::move(node), std::move(ns), std::move(logger));
-  auto result = driver->Run(dispatcher, std::move(start_args.outgoing_dir()));
+      dispatcher->async_dispatcher(), std::move(node), std::move(ns), std::move(logger));
+  auto result = driver->Run(dispatcher->async_dispatcher(), std::move(start_args.outgoing_dir()));
   if (result.is_error()) {
     return result.take_error();
   }

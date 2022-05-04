@@ -12,6 +12,7 @@
 #include <lib/driver2/namespace.h>
 #include <lib/driver2/record_cpp.h>
 #include <lib/driver2/structured_logger.h>
+#include <lib/fdf/cpp/dispatcher.h>
 #include <lib/sys/component/llcpp/outgoing_directory.h>
 #include <lib/zx/status.h>
 
@@ -36,7 +37,7 @@ class QemuEduDriver
 
   static zx::status<std::unique_ptr<QemuEduDriver>> Start(
       fuchsia_driver_framework::wire::DriverStartArgs& start_args,
-      async_dispatcher_t* dispatcher,
+      fdf::UnownedDispatcher dispatcher,
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
       driver::Namespace ns, driver::Logger logger);
 

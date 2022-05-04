@@ -38,33 +38,6 @@ wait_for_emu_rcs() {
   echo
 }
 
-modify_emulator_config() {
-  local new_template="$(mktemp)"
-
-  {
-    # this is a hack: there is no way to know the product bundle config file
-    # location unless if the emulator is running, so we start a new emulator:
-    $ffx_full emu start workstation.qemu-x64 --headless --name $emu_name
-
-    # now we get the template name
-    local emu_template="$($ffx_full emu show $emu_name | grep template | cut -f2 -d\")"
-
-    # and stop it right away
-    $ffx_full emu stop $emu_name
-
-    cp "$emu_template" "$new_template"
-
-    # enable ephemeral driver loading
-    sed -i'' '/^\s*"kernel_args": \[/a "devmgr.enable-ephemeral=true",' $new_template
-
-    # enable driver framework v2
-    sed -i'' '/^\s*"kernel_args": \[/a "driver_manager.use_driver_framework_v2=true",' $new_template
-    sed -i'' '/^\s*"kernel_args": \[/a "driver_manager.root-driver=fuchsia-boot:///#meta/platform-bus.cm",' $new_template
-
-  } > /dev/null
-  echo $new_template
-}
-
 bootstrap_ssh() {
   mkdir -p .ssh
   [[ -f "$HOME/.ssh/fuchsia_ed25519" ]] || ssh-keygen -P "" -t ed25519 -f "$HOME/.ssh/fuchsia_ed25519" 
@@ -107,14 +80,17 @@ main() {
   
   bootstrap_ssh
 
+  print_and_run ffx doctor --restart-daemon
+
   # fetch an emulator image of workstation and start an emulator
   print_and_run ffx product-bundle get workstation.qemu-x64
 
   stop_emu
 
-  local new_emu_config="$(modify_emulator_config)"
-
-  print_and_run ffx emu start workstation.qemu-x64 --headless --name $emu_name --config $new_emu_config
+  print_and_run ffx emu start workstation.qemu-x64 --headless --name $emu_name \
+      --kernel-args "devmgr.enable-ephemeral=true" \
+      --kernel-args "driver_manager.use_driver_framework_v2=true" \
+      --kernel-args "driver_manager.root-driver=fuchsia-boot:///#meta/platform-bus.cm"
 
   if [[ $keep_emu -eq 0 ]]; then
     trap "stop_emu" EXIT
