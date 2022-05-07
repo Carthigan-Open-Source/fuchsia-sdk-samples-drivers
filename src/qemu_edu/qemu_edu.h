@@ -7,13 +7,16 @@
 
 #include <fidl/fuchsia.device.fs/cpp/wire.h>
 #include <fidl/fuchsia.driver.framework/cpp/wire.h>
+#include <fidl/fuchsia.hardware.pci/cpp/wire.h>
 #include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
 #include <lib/async/dispatcher.h>
 #include <lib/driver2/namespace.h>
 #include <lib/driver2/record_cpp.h>
 #include <lib/driver2/structured_logger.h>
 #include <lib/fdf/cpp/dispatcher.h>
+#include <lib/mmio/mmio.h>
 #include <lib/sys/component/llcpp/outgoing_directory.h>
+#include <lib/zx/interrupt.h>
 #include <lib/zx/status.h>
 
 #include <memory>
@@ -48,6 +51,8 @@ class QemuEduDriver
                      LivenessCheckCompleter::Sync& completer);
 
  private:
+  zx::status<> MapInterruptAndMmio(
+      fidl::ClientEnd<fuchsia_hardware_pci::Device> pci);
   zx::status<> Run(async_dispatcher* dispatcher,
                    fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
 
@@ -56,6 +61,12 @@ class QemuEduDriver
   driver::Namespace ns_;
   driver::Logger logger_;
   fidl::WireClient<fuchsia_device_fs::Exporter> exporter_;
+
+  std::optional<fdf::MmioBuffer> mmio_;
+  zx::interrupt irq_;
+
+  uint32_t major_version_ = 0;
+  uint32_t minor_version_ = 0;
 };
 
 }  // namespace qemu_edu

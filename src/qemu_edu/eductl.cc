@@ -16,7 +16,7 @@
 #include <sys/types.h>
 
 constexpr char kEduDevicePath[] =
-    "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0/qemu-edu";
+    "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0_/qemu-edu";
 constexpr char kEduDevicePath2[] =
     "/dev/sys/platform/platform-passthrough/acpi/acpi-KBLT/qemu-edu";
 

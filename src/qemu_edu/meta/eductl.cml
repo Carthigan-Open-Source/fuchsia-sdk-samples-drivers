@@ -6,7 +6,7 @@
         forward_stdout_to: "log",
         args: [
           'factorial',
-          '15',
+          '12',
         ]
     },
     use: [
