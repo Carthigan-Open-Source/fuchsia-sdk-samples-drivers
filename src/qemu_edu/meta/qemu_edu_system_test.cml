@@ -1,0 +1,25 @@
+{
+    program: {
+        runner: 'gtest_runner',
+        binary: 'bin/qemu_edu_system_test',
+    },
+    capabilities: [
+        { protocol: "fuchsia.test.Suite" },
+    ],
+    use: [
+        {
+            directory: "dev",
+            rights: [ "rw*" ],
+            path: "/dev",
+        },
+    ],
+    expose: [
+        {
+            protocol: "fuchsia.test.Suite",
+            from: "self",
+        },
+    ],
+    facets: {
+        "fuchsia.test": { type: "devices" },
+    },
+}

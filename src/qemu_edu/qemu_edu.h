@@ -50,6 +50,8 @@ class QemuEduDriver
   void LivenessCheck(LivenessCheckRequestView request,
                      LivenessCheckCompleter::Sync& completer);
 
+  static uint32_t ComputeFactorial(uint32_t input);
+
  private:
   zx::status<> MapInterruptAndMmio(
       fidl::ClientEnd<fuchsia_hardware_pci::Device> pci);

@@ -122,8 +122,7 @@ main() {
   print_and_run ffx -t $emu_name component run "fuchsia-pkg://fuchsiasamples.com/eductl#meta/eductl.cm"
 
   # run tests on the emulator
-  # TODO: this repo doesn't yet have tests
-  #print_and_run ffx -t $emu_name test run fuchsia-pkg://fuchsiasamples.com/hello_test#meta/hello_gtest.cm
+  print_and_run ffx -t $emu_name test run "fuchsia-pkg://fuchsiasamples.com/qemu_edu_system_test#meta/qemu_edu_system_test.cm"
 
   echo "Success!"
 }
