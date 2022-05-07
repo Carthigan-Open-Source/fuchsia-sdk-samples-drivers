@@ -5,9 +5,8 @@
 #include "src/example_driver/example_driver.h"
 
 #include <lib/ddk/debug.h>
-#include <lib/ddk/platform-defs.h>
-
 #include <lib/ddk/driver.h>
+#include <lib/ddk/platform-defs.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -16,10 +15,10 @@
 #include <zircon/hw/usb.h>
 #include <zircon/listnode.h>
 
+#include <memory>
+
 #include <ddktl/device.h>
 #include <ddktl/fidl.h>
-
-#include <memory>
 
 #include "src/example_driver/example_driver_bind.h"
 

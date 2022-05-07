@@ -19,8 +19,8 @@ namespace regs = qemu_edu_regs;
 namespace fio = fuchsia_io;
 namespace fpci = fuchsia_hardware_pci;
 
-zx::status<fidl::ClientEnd<fuchsia_driver_compat::Device>>
-ConnectToParentDevice(const driver::Namespace* ns, std::string_view name) {
+zx::status<fidl::ClientEnd<fuchsia_driver_compat::Device>> ConnectToParentDevice(
+    const driver::Namespace* ns, std::string_view name) {
   auto result = ns->OpenService<fuchsia_driver_compat::Service>(name);
   if (result.is_error()) {
     return result.take_error();
@@ -32,21 +32,17 @@ ConnectToParentDevice(const driver::Namespace* ns, std::string_view name) {
 // static
 zx::status<std::unique_ptr<QemuEduDriver>> QemuEduDriver::Start(
     fdf::wire::DriverStartArgs& start_args, fdf::UnownedDispatcher dispatcher,
-    fidl::WireSharedClient<fdf::Node> node, driver::Namespace ns,
-    driver::Logger logger) {
-  auto driver = std::make_unique<QemuEduDriver>(dispatcher->async_dispatcher(),
-                                                std::move(node), std::move(ns),
-                                                std::move(logger));
-  auto result = driver->Run(dispatcher->async_dispatcher(),
-                            std::move(start_args.outgoing_dir()));
+    fidl::WireSharedClient<fdf::Node> node, driver::Namespace ns, driver::Logger logger) {
+  auto driver = std::make_unique<QemuEduDriver>(dispatcher->async_dispatcher(), std::move(node),
+                                                std::move(ns), std::move(logger));
+  auto result = driver->Run(dispatcher->async_dispatcher(), std::move(start_args.outgoing_dir()));
   if (result.is_error()) {
     return result.take_error();
   }
   return zx::ok(std::move(driver));
 }
 
-zx::status<> QemuEduDriver::MapInterruptAndMmio(
-    fidl::ClientEnd<fpci::Device> pci_client) {
+zx::status<> QemuEduDriver::MapInterruptAndMmio(fidl::ClientEnd<fpci::Device> pci_client) {
   auto pci = fidl::BindSyncClient(std::move(pci_client));
 
   auto bar = pci->GetBar(0);
@@ -67,8 +63,7 @@ zx::status<> QemuEduDriver::MapInterruptAndMmio(
     }
 
     zx::status<fdf::MmioBuffer> mmio = fdf::MmioBuffer::Create(
-        0, bar_result.size, std::move(bar_result.result.vmo()),
-        ZX_CACHE_POLICY_UNCACHED_DEVICE);
+        0, bar_result.size, std::move(bar_result.result.vmo()), ZX_CACHE_POLICY_UNCACHED_DEVICE);
     if (mmio.is_error()) {
       FDF_SLOG(ERROR, "failed to map mmio", KV("status", mmio.status_value()));
       return mmio.take_error();
@@ -86,25 +81,21 @@ zx::status<> QemuEduDriver::MapInterruptAndMmio(
   // Map the interrupt.
   auto result = pci->SetInterruptMode(fpci::wire::InterruptMode::kLegacy, 1);
   if (!result.ok()) {
-    FDF_SLOG(ERROR, "failed configure interrupt mode",
-             KV("status", result.status()));
+    FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result.status()));
     return zx::error(result.status());
   }
   if (result->result.is_err()) {
-    FDF_SLOG(ERROR, "failed configure interrupt mode",
-             KV("status", result->result.err()));
+    FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result->result.err()));
     return zx::error(result->result.err());
   }
 
   auto interrupt = pci->MapInterrupt(0);
   if (!interrupt.ok()) {
-    FDF_SLOG(ERROR, "failed to map interrupt",
-             KV("status", interrupt.status()));
+    FDF_SLOG(ERROR, "failed to map interrupt", KV("status", interrupt.status()));
     return zx::error(interrupt.status());
   }
   if (interrupt->result.is_err()) {
-    FDF_SLOG(ERROR, "failed to map interrupt",
-             KV("status", interrupt->result.err()));
+    FDF_SLOG(ERROR, "failed to map interrupt", KV("status", interrupt->result.err()));
     return zx::error(interrupt->result.err());
   }
   irq_ = std::move(interrupt->result.response().interrupt);
@@ -124,8 +115,7 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   // Connect to parent.
   auto parent = ConnectToParentDevice(&ns_, "default");
   if (parent.is_error()) {
-    FDF_SLOG(ERROR, "Failed to connect to parent",
-             KV("status", parent.status_string()));
+    FDF_SLOG(ERROR, "Failed to connect to parent", KV("status", parent.status_string()));
     return parent.take_error();
   }
 
@@ -135,8 +125,7 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
     return pci_endpoints.take_error();
   }
   auto connect_result = fidl::WireCall(*parent)->ConnectFidl(
-      fidl::StringView::FromExternal(
-          fidl::DiscoverableProtocolName<fpci::Device>),
+      fidl::StringView::FromExternal(fidl::DiscoverableProtocolName<fpci::Device>),
       pci_endpoints->server.TakeChannel());
   if (!connect_result.ok()) {
     return zx::error(connect_result.status());
@@ -148,54 +137,45 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
 
   auto result = fidl::WireCall(*parent)->GetTopologicalPath();
   if (!result.ok()) {
-    FDF_SLOG(ERROR, "Failed to get topological path",
-             KV("status", result.status_string()));
+    FDF_SLOG(ERROR, "Failed to get topological path", KV("status", result.status_string()));
     return zx::error(result.status());
   }
 
   std::string path(result->path.get());
 
-  auto status =
-      outgoing_.AddProtocol<fuchsia_hardware_qemuedu::Device>(this, Name());
+  auto status = outgoing_.AddProtocol<fuchsia_hardware_qemuedu::Device>(this, Name());
   if (status.is_error()) {
-    FDF_SLOG(ERROR, "Failed to add protocol",
-             KV("status", status.status_string()));
+    FDF_SLOG(ERROR, "Failed to add protocol", KV("status", status.status_string()));
     return status;
   }
 
   // Serve a connection to outgoing.
   auto endpoints = fidl::CreateEndpoints<fuchsia_io::Directory>();
   if (endpoints.is_error()) {
-    FDF_SLOG(ERROR, "Failed to create endpoints",
-             KV("status", endpoints.status_string()));
+    FDF_SLOG(ERROR, "Failed to create endpoints", KV("status", endpoints.status_string()));
     return endpoints.take_error();
   }
   {
     auto status = outgoing_.Serve(std::move(endpoints->server));
     if (status.is_error()) {
-      FDF_SLOG(ERROR, "Failed to serve outgoing directory",
-               KV("status", status.status_string()));
+      FDF_SLOG(ERROR, "Failed to serve outgoing directory", KV("status", status.status_string()));
       return status.take_error();
     }
   }
   exporter_
-      ->Export(
-          std::move(endpoints->client),
-          fidl::StringView::FromExternal(std::string("svc/").append(Name())),
-          fidl::StringView::FromExternal(path.append("/").append(Name())), 0)
-      .Then([this](fidl::WireUnownedResult<fuchsia_device_fs::Exporter::Export>&
-                       result) {
+      ->Export(std::move(endpoints->client),
+               fidl::StringView::FromExternal(std::string("svc/").append(Name())),
+               fidl::StringView::FromExternal(path.append("/").append(Name())), 0)
+      .Then([this](fidl::WireUnownedResult<fuchsia_device_fs::Exporter::Export>& result) {
         if (!result.ok()) {
-          FDF_SLOG(ERROR, "Failed to export",
-                   KV("status", result.status_string()));
+          FDF_SLOG(ERROR, "Failed to export", KV("status", result.status_string()));
         }
       });
   return outgoing_.Serve(std::move(outgoing_dir));
 }
 
-void QemuEduDriver::ComputeFactorial(
-    ComputeFactorialRequestView request,
-    ComputeFactorialCompleter::Sync& completer) {
+void QemuEduDriver::ComputeFactorial(ComputeFactorialRequestView request,
+                                     ComputeFactorialCompleter::Sync& completer) {
   // Write a value into the factorial register.
   uint32_t input = request->input;
 
@@ -204,7 +184,8 @@ void QemuEduDriver::ComputeFactorial(
   // Busy wait on the factorial status bit.
   while (true) {
     const auto status = regs::Status::Get().ReadFrom(&*mmio_);
-    if (!status.busy()) break;
+    if (!status.busy())
+      break;
   }
 
   // Return the result.

@@ -24,12 +24,11 @@
 
 namespace qemu_edu {
 
-class QemuEduDriver
-    : public fidl::WireServer<fuchsia_hardware_qemuedu::Device> {
+class QemuEduDriver : public fidl::WireServer<fuchsia_hardware_qemuedu::Device> {
  public:
   QemuEduDriver(async_dispatcher_t* dispatcher,
-                fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
-                driver::Namespace ns, driver::Logger logger)
+                fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
+                driver::Logger logger)
       : outgoing_(component::OutgoingDirectory::Create(dispatcher)),
         node_(std::move(node)),
         ns_(std::move(ns)),
@@ -41,20 +40,18 @@ class QemuEduDriver
   static zx::status<std::unique_ptr<QemuEduDriver>> Start(
       fuchsia_driver_framework::wire::DriverStartArgs& start_args,
       fdf::UnownedDispatcher dispatcher,
-      fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
-      driver::Namespace ns, driver::Logger logger);
+      fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
+      driver::Logger logger);
 
   // fuchsia.hardware.qemuedu/Device implementation.
   void ComputeFactorial(ComputeFactorialRequestView request,
                         ComputeFactorialCompleter::Sync& completer);
-  void LivenessCheck(LivenessCheckRequestView request,
-                     LivenessCheckCompleter::Sync& completer);
+  void LivenessCheck(LivenessCheckRequestView request, LivenessCheckCompleter::Sync& completer);
 
   static uint32_t ComputeFactorial(uint32_t input);
 
  private:
-  zx::status<> MapInterruptAndMmio(
-      fidl::ClientEnd<fuchsia_hardware_pci::Device> pci);
+  zx::status<> MapInterruptAndMmio(fidl::ClientEnd<fuchsia_hardware_pci::Device> pci);
   zx::status<> Run(async_dispatcher* dispatcher,
                    fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
 

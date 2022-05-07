@@ -27,9 +27,7 @@ class Identification : public hwreg::RegisterBase<Identification, uint32_t> {
   DEF_FIELD(23, 16, minor_version);
   DEF_FIELD(15, 0, edu);
 
-  static auto Get() {
-    return hwreg::RegisterAddr<Identification>(kIdentificationOffset);
-  }
+  static auto Get() { return hwreg::RegisterAddr<Identification>(kIdentificationOffset); }
 };
 
 class Status : public hwreg::RegisterBase<Status, uint32_t> {
@@ -37,11 +35,9 @@ class Status : public hwreg::RegisterBase<Status, uint32_t> {
   DEF_BIT(0, busy);
   DEF_BIT(7, irq_enable);
 
-  static auto Get() {
-    return hwreg::RegisterAddr<Status>(kStatusRegisterOffset);
-  }
+  static auto Get() { return hwreg::RegisterAddr<Status>(kStatusRegisterOffset); }
 };
 
-}  // namespace qemu_edu
+}  // namespace qemu_edu_regs
 
 #endif  // SRC_QEMU_EDU_REGISTERS_H_

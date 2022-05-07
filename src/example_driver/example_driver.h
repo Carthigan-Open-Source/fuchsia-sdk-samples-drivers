@@ -10,8 +10,7 @@
 namespace example_driver {
 
 class ExampleDriver;
-using DeviceType =
-    ddk::Device<ExampleDriver, ddk::Initializable, ddk::Unbindable>;
+using DeviceType = ddk::Device<ExampleDriver, ddk::Initializable, ddk::Unbindable>;
 class ExampleDriver : public DeviceType {
  public:
   explicit ExampleDriver(zx_device_t* parent) : DeviceType(parent) {}
@@ -27,4 +26,3 @@ class ExampleDriver : public DeviceType {
 }  // namespace example_driver
 
 #endif  // FUCHSIA_SDK_EXAMPLES_CC_EXAMPLE_DRIVER_H_
-

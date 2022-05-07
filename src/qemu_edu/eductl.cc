@@ -17,8 +17,7 @@
 
 constexpr char kEduDevicePath[] =
     "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0_/qemu-edu";
-constexpr char kEduDevicePath2[] =
-    "/dev/sys/platform/platform-passthrough/acpi/acpi-KBLT/qemu-edu";
+constexpr char kEduDevicePath2[] = "/dev/sys/platform/platform-passthrough/acpi/acpi-KBLT/qemu-edu";
 
 int usage(const char* cmd) {
   fprintf(stderr,
@@ -53,11 +52,9 @@ fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
 
   fidl::ClientEnd<fuchsia_hardware_qemuedu::Device> client_end;
 
-  zx_status_t st = fdio_get_service_handle(
-      device, client_end.channel().reset_and_get_address());
+  zx_status_t st = fdio_get_service_handle(device, client_end.channel().reset_and_get_address());
   if (st != ZX_OK) {
-    fprintf(stderr, "Failed to get service handle: %s\n",
-            zx_status_get_string(st));
+    fprintf(stderr, "Failed to get service handle: %s\n", zx_status_get_string(st));
     return {};
   }
 

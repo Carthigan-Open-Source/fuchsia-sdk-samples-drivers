@@ -5,9 +5,10 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
-#include <gtest/gtest.h>
 #include <lib/fdio/directory.h>
 #include <sys/types.h>
+
+#include <gtest/gtest.h>
 
 namespace {
 
@@ -21,15 +22,11 @@ class QemuEduSystemTest : public testing::Test {
     ASSERT_GE(device, 0);
 
     fidl::ClientEnd<fuchsia_hardware_qemuedu::Device> client_end;
-    ASSERT_EQ(fdio_get_service_handle(
-                  device, client_end.channel().reset_and_get_address()),
-              ZX_OK);
+    ASSERT_EQ(fdio_get_service_handle(device, client_end.channel().reset_and_get_address()), ZX_OK);
     device_ = fidl::BindSyncClient(std::move(client_end));
   }
 
-  fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device>& device() {
-    return device_;
-  }
+  fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device>& device() { return device_; }
 
  private:
   fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> device_;
