@@ -5,24 +5,51 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_CC_EXAMPLE_DRIVER_H_
 #define FUCHSIA_SDK_EXAMPLES_CC_EXAMPLE_DRIVER_H_
 
-#include <ddktl/device.h>
+#include <fidl/fuchsia.device.fs/cpp/wire.h>
+#include <fidl/fuchsia.driver.framework/cpp/wire.h>
+#include <lib/async/dispatcher.h>
+#include <lib/driver2/namespace.h>
+#include <lib/driver2/record_cpp.h>
+#include <lib/driver2/structured_logger.h>
+#include <lib/fdf/cpp/dispatcher.h>
+#include <lib/sys/component/llcpp/outgoing_directory.h>
+#include <lib/zx/status.h>
+
+#include <memory>
+#include <optional>
 
 namespace example_driver {
 
-class ExampleDriver;
-using DeviceType = ddk::Device<ExampleDriver, ddk::Initializable, ddk::Unbindable>;
-class ExampleDriver : public DeviceType {
+class ExampleDriver {
  public:
-  explicit ExampleDriver(zx_device_t* parent) : DeviceType(parent) {}
+  ExampleDriver(async_dispatcher_t* dispatcher,
+                fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
+                driver::Logger logger)
+      : outgoing_(component::OutgoingDirectory::Create(dispatcher)),
+        node_(std::move(node)),
+        ns_(std::move(ns)),
+        logger_(std::move(logger)) {}
   virtual ~ExampleDriver() = default;
 
-  static zx_status_t Bind(void* ctx, zx_device_t* dev);
-  zx_status_t Bind();
-  void DdkInit(ddk::InitTxn txn);
-  void DdkUnbind(ddk::UnbindTxn txn);
-  void DdkRelease();
+  static constexpr const char* Name() { return "example-driver"; }
+
+  static zx::status<std::unique_ptr<ExampleDriver>> Start(
+      fuchsia_driver_framework::wire::DriverStartArgs& start_args,
+      fdf::UnownedDispatcher dispatcher,
+      fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
+      driver::Logger logger);
+
+ private:
+  zx::status<> Run(async_dispatcher* dispatcher,
+                   fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
+
+  component::OutgoingDirectory outgoing_;
+  fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
+  driver::Namespace ns_;
+  driver::Logger logger_;
+  fidl::WireClient<fuchsia_device_fs::Exporter> exporter_;
 };
 
 }  // namespace example_driver
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_EXAMPLE_DRIVER_H_
+#endif

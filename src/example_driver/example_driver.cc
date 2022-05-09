@@ -4,49 +4,54 @@
 
 #include "src/example_driver/example_driver.h"
 
-#include <lib/ddk/debug.h>
-#include <lib/ddk/driver.h>
-#include <lib/ddk/platform-defs.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include <threads.h>
-#include <unistd.h>
-#include <zircon/hw/usb.h>
-#include <zircon/listnode.h>
+#include <fidl/fuchsia.driver.compat/cpp/wire.h>
 
-#include <memory>
-
-#include <ddktl/device.h>
-#include <ddktl/fidl.h>
-
-#include "src/example_driver/example_driver_bind.h"
+namespace fdf {
+using namespace fuchsia_driver_framework;
+}  // namespace fdf
 
 namespace example_driver {
 
-zx_status_t ExampleDriver::Bind(void* ctx, zx_device_t* dev) {
-  zxlogf(ERROR, " **** Hello world **** ");
-  std::unique_ptr<ExampleDriver> driver = std::make_unique<ExampleDriver>(dev);
-  driver->Bind();
-  driver.release();
-  return ZX_OK;
+namespace {
+namespace fio = fuchsia_io;
+
+zx::status<fidl::ClientEnd<fuchsia_driver_compat::Device>> ConnectToParentDevice(
+    const driver::Namespace* ns, std::string_view name) {
+  auto result = ns->OpenService<fuchsia_driver_compat::Service>(name);
+  if (result.is_error()) {
+    return result.take_error();
+  }
+  return result.value().connect_device();
 }
 
-zx_status_t ExampleDriver::Bind() { return DdkAdd("example_driver"); }
+}  // namespace
 
-void ExampleDriver::DdkInit(ddk::InitTxn txn) { txn.Reply(ZX_OK); }
+// static
+zx::status<std::unique_ptr<ExampleDriver>> ExampleDriver::Start(
+    fdf::wire::DriverStartArgs& start_args, fdf::UnownedDispatcher dispatcher,
+    fidl::WireSharedClient<fdf::Node> node, driver::Namespace ns, driver::Logger logger) {
+  auto driver = std::make_unique<ExampleDriver>(dispatcher->async_dispatcher(), std::move(node),
+                                                std::move(ns), std::move(logger));
+  auto result = driver->Run(dispatcher->async_dispatcher(), std::move(start_args.outgoing_dir()));
+  if (result.is_error()) {
+    return result.take_error();
+  }
+  return zx::ok(std::move(driver));
+}
 
-void ExampleDriver::DdkUnbind(ddk::UnbindTxn txn) { txn.Reply(); }
+zx::status<> ExampleDriver::Run(async_dispatcher* dispatcher,
+                                fidl::ServerEnd<fio::Directory> outgoing_dir) {
+  // Connect to parent.
+  auto parent = ConnectToParentDevice(&ns_, "default");
+  if (parent.status_value() != ZX_OK) {
+    FDF_SLOG(ERROR, "Failed to connect to parent", KV("status", parent.status_string()));
+    return parent.take_error();
+  }
 
-void ExampleDriver::DdkRelease() { delete this; }
-
-static zx_driver_ops_t driver_ops = []() -> zx_driver_ops_t {
-  zx_driver_ops_t ops = {};
-  ops.version = DRIVER_OPS_VERSION;
-  ops.bind = ExampleDriver::Bind;
-  return ops;
-}();
+  FDF_SLOG(INFO, "**** Hello world ****");
+  return zx::ok();
+}
 
 }  // namespace example_driver
 
-ZIRCON_DRIVER(example_driver, example_driver::driver_ops, "zircon", "0.1");
+FUCHSIA_DRIVER_RECORD_CPP_V1(example_driver::ExampleDriver);

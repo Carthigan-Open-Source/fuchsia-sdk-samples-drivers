@@ -1,17 +1,9 @@
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
-    "fuchsia_driver_component",
     "fuchsia_component_manifest",
     "fuchsia_driver_bytecode_bind_rules",
-    "fuchsia_driver_header_bind_rules",
+    "fuchsia_driver_component",
     "fuchsia_package",
-)
-
-fuchsia_driver_header_bind_rules(
-    name = "bind_header",
-    output = "example_driver_bind.h",
-    rules = "example_driver.bind",
-    deps = ["@fuchsia_sdk//bind/fuchsia.test"],
 )
 
 fuchsia_driver_bytecode_bind_rules(
@@ -29,11 +21,14 @@ cc_binary(
     ],
     linkshared = True,
     deps = [
-        ":bind_header",
+        "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_llcpp_cc",
+        "@fuchsia_sdk//fidl/fuchsia.driver.compat:fuchsia.driver.compat_llcpp_cc",
         "@fuchsia_sdk//fidl/zx:zx_cc",
-        "@fuchsia_sdk//pkg/ddk",
-        "@fuchsia_sdk//pkg/ddktl-experimental-driver-only",
+        "@fuchsia_sdk//pkg/async-cpp",
+        "@fuchsia_sdk//pkg/driver2-llcpp",
+        "@fuchsia_sdk//pkg/driver_runtime_cpp",
         "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+        "@fuchsia_sdk//pkg/sys_component_llcpp",
         "@fuchsia_sdk//pkg/zx-experimental-driver-only",
     ],
 )
@@ -45,8 +40,8 @@ fuchsia_component_manifest(
 
 fuchsia_driver_component(
     name = "component",
-    driver_lib = ":example_driver",
     bind_bytecode = ":bind_bytecode",
+    driver_lib = ":example_driver",
     manifest = ":manifest",
 )
 
@@ -58,4 +53,3 @@ fuchsia_package(
         ":component",
     ],
 )
-

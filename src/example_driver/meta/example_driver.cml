@@ -1,7 +1,20 @@
 {
     program: {
         runner: 'driver',
-        binary: 'libexample_driver.so',
+        binary: 'lib/libexample_driver.so',
         bind: 'meta/bind/example_driver.bindbc'
-    }
+    },
+    use: [
+        {
+            protocol: [
+              'fuchsia.logger.LogSink',
+              'fuchsia.device.fs.Exporter'
+            ],
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-default',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/default',
+        }
+    ],
 }
