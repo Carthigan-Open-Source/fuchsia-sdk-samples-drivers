@@ -34,12 +34,12 @@ rules_fuchsia_deps()
 
 fuchsia_sdk_repository(
     name = "fuchsia_sdk",
-    cipd_tag = "version:8.20220506.3.1",
+    cipd_tag = "version:8.20220510.4.1",
     sha256 = {
-        "linux": "438e70287d5c12fe1c1ad89dec4fb3528ba5c330bfd842c9f250eb6353271742",
-        "mac": "502700a8092db397ddf1ec438a486d68e61afab4a63a718c0eb88306bbed144b",
-        "linux_experimental": "85b25703b1eb5bcd879ce23215a8c21b27e1ed91a7388d8c13d9e6985cb50269",
-        "mac_experimental": "7d68da9ced8afd09a1c64685ff63b0d7bd51b7f3caa90d439c4edff6e76b0935",
+        "linux": "42b1208d381cd6ea26776575757297072fefb4dfa46315898a8fe027f5291b30",
+        "mac": "1282c548c2ba4cc9fda4c73e06e9d0a87b7daca2b9722b6b5d47f3333fb646bd",
+        "linux_experimental": "adaa8b705babbbba072117636b62ec7daac16b8f56d1ea997e3e9334f7ed9aa0",
+        "mac_experimental": "7828bec40211dc7849680187b43254df7fe5ad8762336c215361fff583777a59",
     },
     use_experimental = True,
 )
