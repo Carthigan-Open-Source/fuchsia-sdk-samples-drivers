@@ -115,8 +115,7 @@ main() {
   print_and_run ffx -t $emu_name driver register "fuchsia-pkg://fuchsiasamples.com/qemu_edu#meta/qemu_edu.cm"
   # wait for driver to load
   sleep 1
-  # TODO: Fix driver list command
-  # print_and_run ffx -t $emu_name driver list --loaded | grep qemu_edu
+  print_and_run ffx -t $emu_name driver list --loaded | grep qemu_edu
 
   # interact with driver
   print_and_run ffx -t $emu_name component run "fuchsia-pkg://fuchsiasamples.com/eductl#meta/eductl.cm"
