@@ -67,7 +67,7 @@ Now the repository is ready to build the samples.
 
 1. If using a physical device like a Pixelbook Go:
 
-   1. Update (OTA) the device
+   1. Fetch the system images
 
       ```
       tools/ffx product-bundle get workstation.qemu-x64-dfv2
@@ -83,7 +83,7 @@ Now the repository is ready to build the samples.
       tools/ffx target repository register -r workstation.qemu-x64-dfv2 --alias fuchsia.com
       ```
 
-   1. Update the device to the version of the SDK:
+   1. Update (OTA) the device to the version of the SDK:
 
       ```
       tools/ffx target update check-now --monitor
@@ -120,7 +120,7 @@ Now the repository is ready to build the samples.
    fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm
    ```
 
-   You can also watch in the log that the driver loads correctly. The ffx log
+   You can also watch in the log to see if the driver is loaded correctly. The ffx log
    window should show a message similar to:
 
    ```
