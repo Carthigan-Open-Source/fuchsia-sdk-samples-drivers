@@ -10,13 +10,13 @@ repository, follow the instructions in
 1. Install Bazel version 5.1 or later by following the instructions at https://bazel.build/install.
    In some Linux distributions, `sudo apt-get install bazel` should be enough.
 
-2. Make sure this repository has the required submodules:
+1. Make sure this repository has the required submodules:
 
    ```
    git submodule update --recursive --init
    ```
 
-3. Ensure that there are Fuchsia SSH keys in your host machine. You will need
+1. Ensure that there are Fuchsia SSH keys in your host machine. You will need
    them for running the Fuchsia emulator.
 
    ```
@@ -36,42 +36,66 @@ Now the repository is ready to build the samples.
    > described in https://fuchsia.googlesource.com/sdk-integration/+/0503b02c059a6de76242280b467898358ba30ae3
 
    ```
-   bazel build --config=fuchsia_x64 src:samples_repository
+   bazel build --config=fuchsia_x64 src/...
    ```
 
-   This command will build all the samples and make them available as packages on a local Fuchsia repository.
+   This command will build and package all the samples.
 
-2. Fetch an emulator image and start an emulator
+1. If using an emmulator:
 
-   ```
-   tools/ffx product-bundle get workstation.qemu-x64
-   ```
+   1. Fetch the system images
 
-   ```
-   tools/ffx emu start -H workstation.qemu-x64 -c devmgr.enable-ephemeral=true
-   ```
+      ```
+      tools/ffx product-bundle get workstation.qemu-x64
+      ```
 
-   The product bundle comes with on-demand packages in a separate repository.
-   Use the following command to register it with the emulator:
+   1. Start the emulator
 
-   ```
-   tools/ffx target repository register -r workstation.qemu-x64 --alias fuchsia.com
-   ```
+      ```
+      ffx emu start workstation.qemu-x64 --headless \
+         --kernel-args "driver_manager.use_driver_framework_v2=true" \
+         --kernel-args "driver_manager.root-driver=fuchsia-boot:///#meta/platform-bus.cm" \
+         --kernel-args "devmgr.enable-ephemeral=true"
+      ```
 
-3. Register the package repositories
+   1. The product bundle comes with on-demand packages in a separate repository.
+      Use the following command to register it with the emulator:
 
-   ```
-   tools/ffx repository add-from-pm -r fuchsiasamples.com bazel-bin/src/fuchsiasamples.com.repo
-   tools/ffx target repository register -r fuchsiasamples.com
-   ```
+      ```
+      tools/ffx target repository register -r workstation.qemu-x64 --alias fuchsia.com
+      ```
 
-4. (optional) watch the device log in a separate window
+1. If using a physical device like a Pixelbook Go:
+
+   1. Update (OTA) the device
+
+      ```
+      tools/ffx product-bundle get workstation.qemu-x64-dfv2
+      ```
+
+   1. Prepare and connect the Pixelbook Go, by flashing and/or paving it (not
+      covered here), and connect using Ethernet.
+
+   1. The product bundle comes with on-demand packages in a separate repository.
+      Use the following command to register it with the device:
+
+      ```
+      tools/ffx target repository register -r workstation.qemu-x64-dfv2 --alias fuchsia.com
+      ```
+
+   1. Update the device to the version of the SDK:
+
+      ```
+      tools/ffx target update check-now --monitor
+      ```
+
+1. (optional) watch the device log in a separate window
 
    ```
    tools/ffx log
    ```
 
-5. Load the sample drivers
+1. Load the sample drivers
 
   Now you are ready to register a driver. Starting with the [example driver](src/example_driver):
 
@@ -87,19 +111,19 @@ Now the repository is ready to build the samples.
   Now register the driver:
 
   ```
-  tools/ffx driver register fuchsia-pkg://fuchsiasamples.com/example_driver#lib/libexample_driver.so
+  bazel run --config=fuchsia_x64 src/example_driver:pkg.component
   ```
 
   The driver now should show in the list of loaded drivers:
   ```
   tools/ffx driver list | grep example_driver
-  example_driver      : lib/libexample_driver.so
+  fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm
   ```
 
   You can also watch in the log that the driver loads correctly. The ffx log
   window should show a message similar to:
 
   ```
-  [88.961][bootstrap/driver_manager][driver_manager.cm][I] Loaded driver 'fuchsia-pkg://fuchsiasamples.com/example_driver#lib/libexample_driver.so'
+  [88.961][bootstrap/driver_manager][driver_manager.cm][I] Loaded driver 'fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm'
   ```
 
