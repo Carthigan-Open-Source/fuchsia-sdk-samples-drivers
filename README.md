@@ -52,7 +52,7 @@ Now the repository is ready to build the samples.
    1. Start the emulator
 
       ```
-      ffx emu start workstation.qemu-x64 --headless \
+      tools/ffx emu start workstation.qemu-x64 --headless \
          --kernel-args "driver_manager.use_driver_framework_v2=true" \
          --kernel-args "driver_manager.root-driver=fuchsia-boot:///#meta/platform-bus.cm" \
          --kernel-args "devmgr.enable-ephemeral=true"
@@ -97,33 +97,33 @@ Now the repository is ready to build the samples.
 
 1. Load the sample drivers
 
-  Now you are ready to register a driver. Starting with the [example driver](src/example_driver):
+   Now you are ready to register a driver. Starting with the [example driver](src/example_driver):
 
-  First, let's confirm that the driver is not loaded:
+   First, let's confirm that the driver is not loaded:
 
-  ```
-  tools/ffx driver list | grep example_driver
-  ```
+   ```
+   tools/ffx driver list | grep example_driver
+   ```
 
-  The command above should not return any driver named "example_driver" because
-  it has not been registered.
+   The command above should not return any driver named "example_driver" because
+   it has not been registered.
 
-  Now register the driver:
+   Now register the driver:
 
-  ```
-  bazel run --config=fuchsia_x64 src/example_driver:pkg.component
-  ```
+   ```
+   bazel run --config=fuchsia_x64 src/example_driver:pkg.component
+   ```
 
-  The driver now should show in the list of loaded drivers:
-  ```
-  tools/ffx driver list | grep example_driver
-  fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm
-  ```
+   The driver now should show in the list of loaded drivers:
+   ```
+   tools/ffx driver list | grep example_driver
+   fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm
+   ```
 
-  You can also watch in the log that the driver loads correctly. The ffx log
-  window should show a message similar to:
+   You can also watch in the log that the driver loads correctly. The ffx log
+   window should show a message similar to:
 
-  ```
-  [88.961][bootstrap/driver_manager][driver_manager.cm][I] Loaded driver 'fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm'
-  ```
+   ```
+   [88.961][bootstrap/driver_manager][driver_manager.cm][I] Loaded driver 'fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm'
+   ```
 
