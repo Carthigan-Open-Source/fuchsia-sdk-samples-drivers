@@ -1,0 +1,20 @@
+{
+    program: {
+        runner: 'driver',
+        binary: 'lib/libi2c_temperature.so',
+        bind: 'meta/bind/i2c_temperature.bindbc'
+    },
+    use: [
+        {
+            protocol: [
+              'fuchsia.logger.LogSink',
+              'fuchsia.hardware.i2c.Device',
+            ],
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-default',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/default',
+        }
+    ],
+}
