@@ -86,3 +86,55 @@ fuchsia_package(
         ":component",
     ],
 )
+
+fuchsia_driver_bytecode_bind_rules(
+    name = "test_controller_bind_bytecode",
+    output = "test_controller.bindbc",
+    rules = "test_i2c_controller.bind",
+    deps = [
+        "@fuchsia_sdk//bind/fuchsia.acpi",
+    ],
+)
+
+cc_binary(
+    name = "test_controller",
+    srcs = [
+        "constants.h",
+        "test_i2c_controller.cc",
+        "test_i2c_controller.h",
+    ],
+    linkshared = True,
+    deps = [
+        "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_llcpp_cc",
+        "@fuchsia_sdk//fidl/fuchsia.driver.compat:fuchsia.driver.compat_llcpp_cc",
+        "@fuchsia_sdk//fidl/fuchsia.hardware.i2c:fuchsia.hardware.i2c_llcpp_cc",
+        "@fuchsia_sdk//fidl/zx:zx_cc",
+        "@fuchsia_sdk//pkg/async-cpp",
+        "@fuchsia_sdk//pkg/driver2-llcpp",
+        "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+        "@fuchsia_sdk//pkg/sys_component_llcpp",
+        "@fuchsia_sdk//pkg/zx-experimental-driver-only",
+    ],
+)
+
+fuchsia_component_manifest(
+    name = "test_controller_manifest",
+    src = "meta/test_i2c_controller.cml",
+)
+
+fuchsia_driver_component(
+    name = "test_controller_component",
+    bind_bytecode = ":test_controller_bind_bytecode",
+    driver_lib = ":test_controller",
+    manifest = ":test_controller_manifest",
+)
+
+fuchsia_package(
+    name = "test_controller_pkg",
+    package_name = "test_i2c_controller",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":test_controller_component",
+    ],
+)
+

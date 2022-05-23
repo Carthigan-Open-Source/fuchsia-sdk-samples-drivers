@@ -13,6 +13,8 @@ fuchsia_package_repository(
     repo_name = "fuchsiasamples.com",
     deps = [
         "//src/example_driver:pkg",
+        "//src/i2c_temperature:pkg",
+        "//src/i2c_temperature:test_controller_pkg",
         "//src/qemu_edu:eductl_pkg",
         "//src/qemu_edu:pkg",
         "//src/qemu_edu:test_pkg",
