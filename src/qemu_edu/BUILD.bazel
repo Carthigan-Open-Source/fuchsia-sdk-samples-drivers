@@ -28,7 +28,7 @@ fuchsia_fidl_llcpp_library(
     visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//fidl/zx:zx_llcpp_cc",
-        "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+        "@fuchsia_sdk//pkg/fidl-llcpp",
     ],
 )
 
@@ -58,11 +58,11 @@ cc_binary(
         "@fuchsia_sdk//fidl/zx:zx_cc",
         "@fuchsia_sdk//pkg/driver2-llcpp",
         "@fuchsia_sdk//pkg/driver_runtime_cpp",
-        "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+        "@fuchsia_sdk//pkg/fidl-llcpp",
         "@fuchsia_sdk//pkg/hwreg",
         "@fuchsia_sdk//pkg/mmio",
         "@fuchsia_sdk//pkg/sys_component_llcpp",
-        "@fuchsia_sdk//pkg/zx-experimental-driver-only",
+        "@fuchsia_sdk//pkg/zx",
     ],
 )
 
@@ -95,7 +95,7 @@ fuchsia_cc_binary(
     deps = [
         ":fuchsia.hardware.qemuedu_cc",
         "@fuchsia_sdk//pkg/fdio",
-        "@fuchsia_sdk//pkg/fidl-llcpp-experimental-driver-only",
+        "@fuchsia_sdk//pkg/fidl-llcpp",
     ],
 )
 
