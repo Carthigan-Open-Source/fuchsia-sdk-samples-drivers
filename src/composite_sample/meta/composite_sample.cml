@@ -1,0 +1,29 @@
+{
+    program: {
+        runner: 'driver',
+        binary: 'lib/libcomposite_sample.so',
+        bind: 'meta/bind/composite_sample.bindbc'
+    },
+    use: [
+        {
+            protocol: [
+              'fuchsia.logger.LogSink',
+            ],
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-default',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/default',
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-acpi-GFBY',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/acpi-GFBY',
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-acpi-GFRT',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/acpi-GFRT',
+        }
+    ],
+}
