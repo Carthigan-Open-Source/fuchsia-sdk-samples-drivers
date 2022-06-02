@@ -39,7 +39,7 @@ wait_for_emu_rcs() {
 }
 
 bootstrap_ssh() {
-  mkdir -p .ssh
+  mkdir -p "$HOME/.ssh"
   [[ -f "$HOME/.ssh/fuchsia_ed25519" ]] || ssh-keygen -P "" -t ed25519 -f "$HOME/.ssh/fuchsia_ed25519" 
   [[ -f "$HOME/.ssh/fuchsia_authorized_keys" ]] || ssh-keygen -y -f "$HOME/.ssh/fuchsia_ed25519" > "$HOME/.ssh/fuchsia_authorized_keys"
 }
