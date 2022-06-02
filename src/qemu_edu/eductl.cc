@@ -17,7 +17,6 @@
 
 constexpr char kEduDevicePath[] =
     "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0_/qemu-edu";
-constexpr char kEduDevicePath2[] = "/dev/sys/platform/platform-passthrough/acpi/acpi-KBLT/qemu-edu";
 
 int usage(const char* cmd) {
   fprintf(stderr,
@@ -42,9 +41,6 @@ bool prefix_match(const char** arg, const char* prefix) {
 fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
   int device = open(kEduDevicePath, O_RDWR);
 
-  if (device < 0) {
-    device = open(kEduDevicePath2, O_RDWR);
-  }
   if (device < 0) {
     fprintf(stderr, "Failed to open qemu edu device: %s\n", strerror(errno));
     return {};

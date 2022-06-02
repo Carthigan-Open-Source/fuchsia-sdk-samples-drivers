@@ -41,7 +41,6 @@ fuchsia_driver_bytecode_bind_rules(
     output = "qemu_edu.bindbc",
     rules = "qemu_edu.bind",
     deps = [
-        "@fuchsia_sdk//bind/fuchsia.acpi",
         "@fuchsia_sdk//bind/fuchsia.pci",
     ],
 )
