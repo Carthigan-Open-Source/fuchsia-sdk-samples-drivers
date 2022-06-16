@@ -9,5 +9,5 @@ using fuchsia.acpi;
 if fuchsia.acpi.hid == "QEMU0002" {
     true;
 } else {
-    fuchsia.acpi.hid == "GOOG000A";
+    fuchsia.acpi.hid == "PNP0C02";
 }
