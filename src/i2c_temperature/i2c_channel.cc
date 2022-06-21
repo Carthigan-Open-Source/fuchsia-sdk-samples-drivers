@@ -62,12 +62,12 @@ zx::status<> I2cChannel::WriteReadSync(const uint8_t* tx_buf, size_t tx_len, uin
   if (!reply.ok()) {
     return zx::error(reply.status());
   }
-  if (reply->result.is_err()) {
-    return zx::error(reply->result.err());
+  if (reply->is_error()) {
+    return zx::error(reply->error_value());
   }
 
   if (rx_len > 0) {
-    const auto& read_data = reply->result.response().read_data;
+    const auto& read_data = reply->value()->read_data;
     // Truncate the returned buffer to match the behavior of the Banjo version.
     if (read_data.count() != 1) {
       return zx::error(ZX_ERR_IO);

@@ -64,6 +64,8 @@ main() {
     shift
   done
 
+  print_and_run scripts/bootstrap.sh
+
   echo "Build starting!"
 
   if [[ $skip_build -eq 0 ]]; then

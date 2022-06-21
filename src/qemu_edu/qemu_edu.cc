@@ -50,13 +50,13 @@ zx::status<> QemuEduDriver::MapInterruptAndMmio(fidl::ClientEnd<fpci::Device> pc
     FDF_SLOG(ERROR, "failed to get bar", KV("status", bar.status()));
     return zx::error(bar.status());
   }
-  if (bar->result.is_err()) {
-    FDF_SLOG(ERROR, "failed to get bar", KV("status", bar->result.err()));
-    return zx::error(bar->result.err());
+  if (bar->is_error()) {
+    FDF_SLOG(ERROR, "failed to get bar", KV("status", bar->error_value()));
+    return zx::error(bar->error_value());
   }
 
   {
-    auto& bar_result = bar->result.response().result;
+    auto& bar_result = bar->value()->result;
     if (!bar_result.result.is_vmo()) {
       FDF_SLOG(ERROR, "unexpected bar type");
       return zx::error(ZX_ERR_NO_RESOURCES);
@@ -84,9 +84,9 @@ zx::status<> QemuEduDriver::MapInterruptAndMmio(fidl::ClientEnd<fpci::Device> pc
     FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result.status()));
     return zx::error(result.status());
   }
-  if (result->result.is_err()) {
-    FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result->result.err()));
-    return zx::error(result->result.err());
+  if (result->is_error()) {
+    FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result->error_value()));
+    return zx::error(result->error_value());
   }
 
   auto interrupt = pci->MapInterrupt(0);
@@ -94,11 +94,11 @@ zx::status<> QemuEduDriver::MapInterruptAndMmio(fidl::ClientEnd<fpci::Device> pc
     FDF_SLOG(ERROR, "failed to map interrupt", KV("status", interrupt.status()));
     return zx::error(interrupt.status());
   }
-  if (interrupt->result.is_err()) {
-    FDF_SLOG(ERROR, "failed to map interrupt", KV("status", interrupt->result.err()));
-    return zx::error(interrupt->result.err());
+  if (interrupt->is_error()) {
+    FDF_SLOG(ERROR, "failed to map interrupt", KV("status", interrupt->error_value()));
+    return zx::error(interrupt->error_value());
   }
-  irq_ = std::move(interrupt->result.response().interrupt);
+  irq_ = std::move(interrupt->value()->interrupt);
 
   return zx::ok();
 }

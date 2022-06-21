@@ -10,14 +10,13 @@ set -e
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && pwd)"/..
 readonly REPO_ROOT="${REPO_ROOT}"
-readonly BAZELISK_TOOL="${REPO_ROOT}/third_party/sdk-integration/tools/bazel"
+readonly BAZEL_BOOTSTRAP="${REPO_ROOT}/third_party/sdk-integration/scripts/bootstrap.sh"
+readonly BAZEL="${REPO_ROOT}/third_party/sdk-integration/tools/bazel"
 
 download_prebuilt() {
   echo "Downloading prebuilt binaries."
-
-  # If we just run bazelisk it will ensure that bazel is installed
-  echo "Downloading bazel"
-  $BAZELISK_TOOL --version
+  $BAZEL_BOOTSTRAP
+  $BAZEL --version
 
   echo "Download complete."
 }
