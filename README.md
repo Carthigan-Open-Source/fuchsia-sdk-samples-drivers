@@ -36,7 +36,7 @@ Now the repository is ready to build the samples.
    > described in https://fuchsia.googlesource.com/sdk-integration/+/0503b02c059a6de76242280b467898358ba30ae3
 
    ```
-   bazel build --config=fuchsia_x64 src/...
+   bazel build --config=fuchsia_x64 src:samples_repository
    ```
 
    This command will build and package all the samples.
