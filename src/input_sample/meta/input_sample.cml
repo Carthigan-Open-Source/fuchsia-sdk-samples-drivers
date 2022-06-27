@@ -1,0 +1,29 @@
+{
+    program: {
+        runner: 'driver',
+        binary: 'lib/libinput_sample.so',
+        bind: 'meta/bind/input_sample.bindbc'
+    },
+    use: [
+        {
+            protocol: [
+              'fuchsia.logger.LogSink',
+              'fuchsia.device.fs.Exporter'
+            ],
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-default',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/default',
+        }
+    ],
+    capabilities: [
+        { protocol: 'fuchsia.input.report.InputDevice' },
+    ],
+    expose: [
+        {
+            protocol: 'fuchsia.input.report.InputDevice',
+            from: 'self',
+        },
+    ],
+}
