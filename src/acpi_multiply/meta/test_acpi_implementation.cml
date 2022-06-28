@@ -1,0 +1,28 @@
+{
+    program: {
+        runner: 'driver',
+        binary: 'lib/libtest_acpi_implementation.so',
+        bind: 'meta/bind/test_implementation.bindbc'
+    },
+    use: [
+        {
+            protocol: [
+              'fuchsia.logger.LogSink',
+            ],
+        },
+        {
+            directory: 'fuchsia.driver.compat.Service-default',
+            rights: ['rw*'],
+            path: '/fuchsia.driver.compat.Service/default',
+        }
+    ],
+    capabilities: [
+        { protocol: 'fuchsia.hardware.acpi.Device' },
+    ],
+    expose: [
+        {
+            protocol: 'fuchsia.hardware.acpi.Device',
+            from: 'self',
+        },
+    ],
+}
