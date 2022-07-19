@@ -1,0 +1,21 @@
+{
+    include: [
+        "syslog/client.shard.cml",
+    ],
+    program: {
+        runner: 'driver',
+        binary: 'lib/libparent_driver.so',
+        bind: 'meta/bind/parent-driver.bindbc'
+    },
+    capabilities: [
+        {
+            protocol: 'fuchsia.gizmo.protocol.TestingProtocol'
+        },
+    ],
+    expose: [
+        {
+            protocol: 'fuchsia.gizmo.protocol.TestingProtocol',
+            from: 'self',
+        },
+    ],
+}
