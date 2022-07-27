@@ -1,14 +1,15 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
-//
+
 #ifndef SRC_QEMU_EDU_REGISTERS_H_
 #define SRC_QEMU_EDU_REGISTERS_H_
 
 #include <hwreg/bitfields.h>
 
-namespace qemu_edu_regs {
+namespace edu_device_registers {
 
+// Register offset addresses for edu device MMIO area
 constexpr uint32_t kIdentificationOffset = 0x00;
 constexpr uint32_t kLivenessCheckOffset = 0x04;
 constexpr uint32_t kFactorialCompoutationOffset = 0x08;
@@ -38,6 +39,6 @@ class Status : public hwreg::RegisterBase<Status, uint32_t> {
   static auto Get() { return hwreg::RegisterAddr<Status>(kStatusRegisterOffset); }
 };
 
-}  // namespace qemu_edu_regs
+}  // namespace edu_device_registers
 
 #endif  // SRC_QEMU_EDU_REGISTERS_H_

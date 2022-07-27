@@ -5,7 +5,6 @@
 #include <ctype.h>
 #include <dirent.h>
 #include <fcntl.h>
-#include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
 #include <getopt.h>
 #include <lib/fdio/directory.h>
 #include <libgen.h>
@@ -14,6 +13,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+
+#include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
 
 constexpr char kEduDevicePath[] =
     "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0_/qemu-edu";
@@ -38,25 +39,6 @@ bool prefix_match(const char** arg, const char* prefix) {
   return false;
 }
 
-fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
-  int device = open(kEduDevicePath, O_RDWR);
-
-  if (device < 0) {
-    fprintf(stderr, "Failed to open qemu edu device: %s\n", strerror(errno));
-    return {};
-  }
-
-  fidl::ClientEnd<fuchsia_hardware_qemuedu::Device> client_end;
-
-  zx_status_t st = fdio_get_service_handle(device, client_end.channel().reset_and_get_address());
-  if (st != ZX_OK) {
-    fprintf(stderr, "Failed to get service handle: %s\n", zx_status_get_string(st));
-    return {};
-  }
-
-  return fidl::BindSyncClient(std::move(client_end));
-}
-
 constexpr long kBadParse = -1;
 long parse_positive_long(const char* number) {
   char* end;
@@ -67,6 +49,27 @@ long parse_positive_long(const char* number) {
   return result;
 }
 
+// Open a FIDL client connection to the fuchsia.hardware.qemuedu.Device
+fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
+  int device = open(kEduDevicePath, O_RDWR);
+
+  if (device < 0) {
+    fprintf(stderr, "Failed to open qemu edu device: %s\n", strerror(errno));
+    return {};
+  }
+
+  fidl::ClientEnd<fuchsia_hardware_qemuedu::Device> client_end;
+  zx_status_t st = fdio_get_service_handle(device, client_end.channel().reset_and_get_address());
+  if (st != ZX_OK) {
+    fprintf(stderr, "Failed to get service handle: %s\n", zx_status_get_string(st));
+    return {};
+  }
+
+  return fidl::BindSyncClient(std::move(client_end));
+}
+
+// Run a liveness check on the QEMU edu device.
+// Returns 0 on success.
 int liveness_check() {
   auto client = OpenDevice();
   if (!client.is_valid()) {
@@ -89,7 +92,7 @@ int liveness_check() {
   }
 }
 
-// Use the qemu edu device to print the factorial of n to stdout.
+// Compute the factorial of n using the QEMU edu device.
 // Returns 0 on success.
 int compute_factorial(long n) {
   auto client = OpenDevice();
@@ -103,7 +106,6 @@ int compute_factorial(long n) {
   }
 
   uint32_t input = static_cast<uint32_t>(n);
-
   auto compute_factorial_result = client->ComputeFactorial(input);
   if (!compute_factorial_result.ok()) {
     fprintf(stderr, "Error: failed to call compute factorial result: %s\n",

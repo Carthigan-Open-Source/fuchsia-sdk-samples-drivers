@@ -17,6 +17,8 @@ load(
     "if_fuchsia",
 )
 
+# Driver component: qemu_edu
+
 fuchsia_fidl_library(
     name = "fuchsia.hardware.qemuedu",
     srcs = [
@@ -72,6 +74,9 @@ cc_binary(
 fuchsia_component_manifest(
     name = "manifest",
     src = "meta/qemu_edu.cml",
+    includes = [
+        "@fuchsia_sdk//pkg/syslog:client",
+    ],
 )
 
 fuchsia_driver_component(
@@ -90,6 +95,8 @@ fuchsia_package(
     ],
 )
 
+# Tools component: eductl
+
 fuchsia_cc_binary(
     name = "eductl",
     srcs = [
@@ -105,6 +112,10 @@ fuchsia_cc_binary(
 fuchsia_component_manifest(
     name = "eductl_manifest",
     src = "meta/eductl.cml",
+    includes = [
+        "@fuchsia_sdk//pkg/syslog:client",
+        "@fuchsia_sdk//pkg/syslog:elf_stdio",
+    ],
 )
 
 fuchsia_component(
@@ -124,6 +135,8 @@ fuchsia_package(
     ],
 )
 
+# System test component: edu_system_test
+
 fuchsia_cc_test(
     name = "qemu_edu_system_test",
     size = "small",
@@ -139,6 +152,10 @@ fuchsia_cc_test(
 fuchsia_component_manifest(
     name = "system_test_manifest",
     src = "meta/qemu_edu_system_test.cml",
+    includes = [
+        "@fuchsia_sdk//pkg/sys/testing:elf_test_runner",
+        "@fuchsia_sdk//pkg/syslog:client",
+    ],
 )
 
 fuchsia_component(

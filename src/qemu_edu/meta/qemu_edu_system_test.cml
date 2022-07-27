@@ -1,11 +1,14 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
 {
+    include: [
+        "syslog/client.shard.cml",
+        "sys/testing/elf_test_runner.shard.cml",
+    ],
     program: {
-        runner: 'gtest_runner',
         binary: 'bin/qemu_edu_system_test',
     },
-    capabilities: [
-        { protocol: "fuchsia.test.Suite" },
-    ],
     use: [
         {
             directory: "dev",
@@ -13,12 +16,7 @@
             path: "/dev",
         },
     ],
-    expose: [
-        {
-            protocol: "fuchsia.test.Suite",
-            from: "self",
-        },
-    ],
+    // Required to enable access to devfs
     facets: {
         "fuchsia.test": { type: "devices" },
     },

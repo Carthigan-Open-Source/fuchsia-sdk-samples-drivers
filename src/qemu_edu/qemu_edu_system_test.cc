@@ -4,11 +4,12 @@
 
 #include <dirent.h>
 #include <fcntl.h>
-#include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
 #include <lib/fdio/directory.h>
 #include <sys/types.h>
 
 #include <gtest/gtest.h>
+
+#include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
 
 namespace {
 

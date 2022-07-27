@@ -1,9 +1,13 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
 {
+    include: [
+        "syslog/elf_stdio.shard.cml",
+    ],
     program: {
         runner: 'elf',
         binary: 'bin/eductl',
-        forward_stderr_to: "log",
-        forward_stdout_to: "log",
         args: [
           'factorial',
           '12',
@@ -15,6 +19,5 @@
             rights: [ "rw*" ],
             path: "/dev",
         },
-        { protocol: "fuchsia.logger.LogSink" },
     ],
 }
