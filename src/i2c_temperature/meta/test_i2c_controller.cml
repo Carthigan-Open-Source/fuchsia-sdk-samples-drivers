@@ -10,11 +10,7 @@
               'fuchsia.logger.LogSink',
             ],
         },
-        {
-            directory: 'fuchsia.driver.compat.Service-default',
-            rights: ['rw*'],
-            path: '/fuchsia.driver.compat.Service/default',
-        }
+        { service: "fuchsia.driver.compat.Service" },
     ],
     capabilities: [
         { protocol: 'fuchsia.hardware.i2c.Device' },

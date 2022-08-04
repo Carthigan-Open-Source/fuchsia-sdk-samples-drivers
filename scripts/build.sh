@@ -10,8 +10,7 @@ set -e
 # can pass.
 
 main() {
-  third_party/sdk-integration/tools/bazel build --config=fuchsia_x64 src:samples_repository
-  scripts/smoke_test.sh --no-build
+  scripts/smoke_test.sh
   echo "Everything build and all tests passed."
 }
 

@@ -11,10 +11,6 @@
               'fuchsia.hardware.acpi.Device',
             ],
         },
-        {
-            directory: 'fuchsia.driver.compat.Service-default',
-            rights: ['rw*'],
-            path: '/fuchsia.driver.compat.Service/default',
-        }
+        { service: "fuchsia.driver.compat.Service" },
     ],
 }

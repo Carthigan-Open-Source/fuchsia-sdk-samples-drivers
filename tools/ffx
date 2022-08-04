@@ -1,1 +1,1 @@
-../bazel-drivers/external/fuchsia_sdk/tools/x64/ffx
+../third_party/sdk-integration/bazel_rules_fuchsia/tools/run_sdk_tool.sh

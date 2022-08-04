@@ -14,12 +14,8 @@
         {
             protocol: [ 'fuchsia.device.fs.Exporter' ],
         },
-        {
-            directory: 'fuchsia.driver.compat.Service-default',
-            rights: ['rw*'],
-            path: '/fuchsia.driver.compat.Service/default',
-        },
-    ],
+        { service: "fuchsia.driver.compat.Service" },
+   ],
     // Provide the device capability to other components
     capabilities: [
         { protocol: 'fuchsia.hardware.qemuedu.Device' },

@@ -10,20 +10,6 @@
               'fuchsia.logger.LogSink',
             ],
         },
-        {
-            directory: 'fuchsia.driver.compat.Service-default',
-            rights: ['rw*'],
-            path: '/fuchsia.driver.compat.Service/default',
-        },
-        {
-            directory: 'fuchsia.driver.compat.Service-acpi-GFBY',
-            rights: ['rw*'],
-            path: '/fuchsia.driver.compat.Service/acpi-GFBY',
-        },
-        {
-            directory: 'fuchsia.driver.compat.Service-acpi-GFRT',
-            rights: ['rw*'],
-            path: '/fuchsia.driver.compat.Service/acpi-GFRT',
-        }
+        { service: "fuchsia.driver.compat.Service" },
     ],
 }

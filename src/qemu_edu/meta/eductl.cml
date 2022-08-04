@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 {
     include: [
-        "syslog/elf_stdio.shard.cml",
+        "syslog/client.shard.cml",
     ],
     program: {
         runner: 'elf',
