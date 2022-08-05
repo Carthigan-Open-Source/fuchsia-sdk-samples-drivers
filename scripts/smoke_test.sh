@@ -67,6 +67,9 @@ main() {
     print_and_run tools/bazel clean --expunge
   fi
 
+  # build all samples in this repository
+  print_and_run tools/bazel build src:samples_repository
+
   bootstrap_ssh
 
   print_and_run tools/ffx doctor --restart-daemon
