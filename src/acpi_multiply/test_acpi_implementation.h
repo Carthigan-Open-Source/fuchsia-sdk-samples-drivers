@@ -65,6 +65,11 @@ class TestAcpiImplementation : public fidl::WireServer<fuchsia_hardware_acpi::De
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
   }
 
+  void RemoveNotifyHandler(RemoveNotifyHandlerRequestView request,
+                           RemoveNotifyHandlerCompleter::Sync& completer) {
+    completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
+  }
+
   void AcquireGlobalLock(AcquireGlobalLockRequestView request,
                          AcquireGlobalLockCompleter::Sync& completer) {
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
@@ -72,6 +77,11 @@ class TestAcpiImplementation : public fidl::WireServer<fuchsia_hardware_acpi::De
 
   void InstallAddressSpaceHandler(InstallAddressSpaceHandlerRequestView request,
                                   InstallAddressSpaceHandlerCompleter::Sync& completer) {
+    completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
+  }
+
+  void SetWakeDevice(SetWakeDeviceRequestView request,
+                     SetWakeDeviceCompleter::Sync& completer) {
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
   }
 
