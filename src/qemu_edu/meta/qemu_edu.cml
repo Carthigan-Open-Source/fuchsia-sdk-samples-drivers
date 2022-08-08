@@ -18,11 +18,11 @@
    ],
     // Provide the device capability to other components
     capabilities: [
-        { protocol: 'fuchsia.hardware.qemuedu.Device' },
+        { service: 'fuchsia.hardware.qemuedu.Service' },
     ],
     expose: [
         {
-            protocol: 'fuchsia.hardware.qemuedu.Device',
+            service: 'fuchsia.hardware.qemuedu.Service',
             from: 'self',
         },
     ],

@@ -116,13 +116,28 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   FDF_SLOG(INFO, "edu device version", KV("major", version_reg.major_version()),
            KV("minor", version_reg.minor_version()));
 
-  // Add the fuchsia.hardware.qemuedu protocol to be served as "/svc/qemu-edu"
-  auto status = outgoing_.AddProtocol<fuchsia_hardware_qemuedu::Device>(this, Name());
-  if (status.is_error()) {
-    FDF_SLOG(ERROR, "Failed to add protocol", KV("status", status.status_string()));
-    return status;
+  // Add the fuchsia.hardware.qemuedu/Device protocol to be served as
+  // "/svc/fuchsia.hardware.qemuedu/default/device"
+  component::ServiceHandler handler;
+  fuchsia_hardware_qemuedu::Service::Handler service(&handler);
+
+  auto device_handler =
+      [this, dispatcher](fidl::ServerEnd<fuchsia_hardware_qemuedu::Device> server_end) -> void {
+    fidl::BindServer<fidl::WireServer<fuchsia_hardware_qemuedu::Device>>(
+        dispatcher, std::move(server_end), this);
+  };
+  auto result = service.add_device(device_handler);
+  ZX_ASSERT(result.is_ok());
+
+  result = outgoing_.AddService<fuchsia_hardware_qemuedu::Service>(std::move(handler));
+  if (result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to add Device service", KV("status", result.status_string()));
+    return result.take_error();
   }
-  auto service_dir = fidl::StringView::FromExternal(std::string("svc/").append(Name()));
+
+  const std::string kExportName = std::string("svc/") + fuchsia_hardware_qemuedu::Service::Name +
+                                  "/" + component::kDefaultInstance + "/device";
+  auto service_dir = fidl::StringView::FromExternal(kExportName);
 
   // Construct a devfs path that matches the device nodes topological path
   auto path_result = fidl::WireCall(*parent)->GetTopologicalPath();
@@ -141,7 +156,7 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   }
 
   // Serve the driver's FIDL protocol to clients
-  status = outgoing_.Serve(std::move(devfs_dir.value()));
+  auto status = outgoing_.Serve(std::move(devfs_dir.value()));
   if (status.is_error()) {
     FDF_SLOG(ERROR, "Failed to serve devfs directory", KV("status", status.status_string()));
     return status.take_error();

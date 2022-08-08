@@ -18,3 +18,7 @@ protocol Device {
         result bool;
     });
 };
+
+service Service {
+  device client_end:Device;
+};
