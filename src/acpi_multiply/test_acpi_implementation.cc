@@ -11,7 +11,7 @@
 #include <lib/async/cpp/task.h>
 #include <lib/driver2/record_cpp.h>
 #include <lib/driver2/structured_logger.h>
-#include <lib/fidl/llcpp/connect_service.h>
+#include <lib/fidl/cpp/wire/connect_service.h>
 #include <lib/zx/clock.h>
 #include <zircon/errors.h>
 #include <zircon/syscalls.h>

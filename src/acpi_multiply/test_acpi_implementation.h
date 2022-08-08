@@ -11,7 +11,6 @@
 #include <lib/driver2/logger.h>
 #include <lib/driver2/namespace.h>
 #include <lib/fdf/cpp/dispatcher.h>
-#include <lib/fidl/llcpp/internal/transport.h>
 #include <lib/mmio/mmio-buffer.h>
 #include <lib/sys/component/llcpp/outgoing_directory.h>
 #include <lib/zx/status.h>
