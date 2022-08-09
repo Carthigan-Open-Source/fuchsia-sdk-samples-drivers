@@ -5,10 +5,15 @@
 #ifndef SRC_QEMU_EDU_REGISTERS_H_
 #define SRC_QEMU_EDU_REGISTERS_H_
 
+// [START imports]
 #include <hwreg/bitfields.h>
+// [END imports]
 
+// [START namespace_start]
 namespace edu_device_registers {
+// [END namespace_start]
 
+// [START register_definitions]
 // Register offset addresses for edu device MMIO area
 constexpr uint32_t kIdentificationOffset = 0x00;
 constexpr uint32_t kLivenessCheckOffset = 0x04;
@@ -38,7 +43,10 @@ class Status : public hwreg::RegisterBase<Status, uint32_t> {
 
   static auto Get() { return hwreg::RegisterAddr<Status>(kStatusRegisterOffset); }
 };
+// [END register_definitions]
 
+// [START namespace_end]
 }  // namespace edu_device_registers
+// [END namespace_end]
 
 #endif  // SRC_QEMU_EDU_REGISTERS_H_

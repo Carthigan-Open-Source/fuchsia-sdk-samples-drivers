@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// [START imports]
 #include <dirent.h>
 #include <fcntl.h>
 #include <lib/fdio/directory.h>
@@ -10,7 +11,9 @@
 #include <gtest/gtest.h>
 
 #include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
+// [END imports]
 
+// [START main_body]
 namespace {
 
 constexpr char kEduDevicePath[] =
@@ -51,3 +54,4 @@ TEST_F(QemuEduSystemTest, ComputeFactorial) {
 }
 
 }  // namespace
+// [END main_body]

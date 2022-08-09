@@ -106,17 +106,17 @@ main() {
   print_and_run tools/ffx target repository register -r $repo_name --alias fuchsia.com
 
   # register a driver and verify that it registered succesfully
-  print_and_run tools/bazel run src/qemu_edu:pkg.component
+  print_and_run tools/bazel run src/qemu_edu/drivers:pkg.component
 
   # wait for driver to load
   sleep 1
   print_and_run tools/ffx driver list --loaded | grep qemu_edu
 
   # interact with driver
-  print_and_run tools/bazel run src/qemu_edu:eductl_pkg.eductl_component
+  print_and_run tools/bazel run src/qemu_edu/tools:pkg.component
 
   # run tests on the emulator
-  print_and_run tools/bazel test src/qemu_edu:test_pkg
+  print_and_run tools/bazel test src/qemu_edu/tests:pkg
 
   echo "Success!"
 }

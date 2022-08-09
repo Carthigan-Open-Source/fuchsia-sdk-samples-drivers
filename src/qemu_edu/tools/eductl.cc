@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+// [START imports]
 #include <ctype.h>
 #include <dirent.h>
 #include <fcntl.h>
@@ -13,12 +14,18 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+// [END imports]
 
+// [START fidl_imports]
 #include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
+// [END fidl_imports]
 
+// [START device_path]
 constexpr char kEduDevicePath[] =
     "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0_/qemu-edu";
+// [END device_path]
 
+// [START cli_helpers]
 int usage(const char* cmd) {
   fprintf(stderr,
           "\nInteract with the QEMU edu device:\n"
@@ -48,7 +55,9 @@ long parse_positive_long(const char* number) {
   }
   return result;
 }
+// [END cli_helpers]
 
+// [START device_client]
 // Open a FIDL client connection to the fuchsia.hardware.qemuedu.Device
 fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
   int device = open(kEduDevicePath, O_RDWR);
@@ -67,7 +76,9 @@ fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
 
   return fidl::BindSyncClient(std::move(client_end));
 }
+// [END device_client]
 
+// [START liveness_check]
 // Run a liveness check on the QEMU edu device.
 // Returns 0 on success.
 int liveness_check() {
@@ -91,7 +102,9 @@ int liveness_check() {
     return -1;
   }
 }
+// [END liveness_check]
 
+// [START compute_factorial]
 // Compute the factorial of n using the QEMU edu device.
 // Returns 0 on success.
 int compute_factorial(long n) {
@@ -117,7 +130,9 @@ int compute_factorial(long n) {
 
   return 0;
 }
+// [END compute_factorial]
 
+// [START main]
 int main(int argc, char* argv[]) {
   const char* cmd = basename(argv[0]);
 
@@ -141,3 +156,4 @@ int main(int argc, char* argv[]) {
 
   return usage(cmd);
 }
+// [END main]

@@ -2,6 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 {
+    // [START driver]
     include: [
         "syslog/client.shard.cml",
     ],
@@ -10,12 +11,16 @@
         binary: 'lib/libqemu_edu.so',
         bind: 'meta/bind/qemu_edu.bindbc'
     },
+    // [END driver]
+
+    // [START use_capabilities]
     use: [
-        {
-            protocol: [ 'fuchsia.device.fs.Exporter' ],
-        },
-        { service: "fuchsia.driver.compat.Service" },
-   ],
+        { protocol: 'fuchsia.device.fs.Exporter' },
+        { service: 'fuchsia.driver.compat.Service' },
+    ],
+    // [END use_capabilities]
+
+    // [START expose_capabilities]
     // Provide the device capability to other components
     capabilities: [
         { service: 'fuchsia.hardware.qemuedu.Service' },
@@ -26,4 +31,5 @@
             from: 'self',
         },
     ],
+    // [END expose_capabilities]
 }

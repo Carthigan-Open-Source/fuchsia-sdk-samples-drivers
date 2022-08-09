@@ -1,6 +1,8 @@
 // Copyright 2022 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
+
+// [START example_snippet]
 using fuchsia.pci;
 
 fuchsia.BIND_FIDL_PROTOCOL == fuchsia.pci.BIND_FIDL_PROTOCOL.DEVICE;
@@ -9,3 +11,4 @@ fuchsia.BIND_FIDL_PROTOCOL == fuchsia.pci.BIND_FIDL_PROTOCOL.DEVICE;
 // https://fuchsia.googlesource.com/third_party/qemu/+/refs/heads/main/docs/specs/edu.txt
 fuchsia.BIND_PCI_VID == 0x1234;
 fuchsia.BIND_PCI_DID == 0x11e8;
+// [END example_snippet]

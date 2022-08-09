@@ -1,0 +1,32 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# [START imports]
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_fidl_library",
+    "fuchsia_fidl_llcpp_library",
+)
+# [END imports]
+
+# [START fidl_library]
+fuchsia_fidl_library(
+    name = "fuchsia.hardware.qemuedu",
+    srcs = [
+        "qemu_edu.fidl",
+    ],
+    library = "fuchsia.hardware.qemuedu",
+    visibility = ["//visibility:public"],
+)
+
+fuchsia_fidl_llcpp_library(
+    name = "fuchsia.hardware.qemuedu_cc",
+    library = ":fuchsia.hardware.qemuedu",
+    visibility = ["//visibility:public"],
+    deps = [
+        "@fuchsia_sdk//fidl/zx:zx_llcpp_cc",
+        "@fuchsia_sdk//pkg/fidl_cpp_wire",
+    ],
+)
+# [END fidl_library]
