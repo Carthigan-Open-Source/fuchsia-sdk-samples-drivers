@@ -1,0 +1,71 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_cc_binary",
+    "fuchsia_component_manifest",
+    "fuchsia_driver_bytecode_bind_rules",
+    "fuchsia_driver_component",
+    "fuchsia_package",
+)
+
+# [START bind_rules]
+fuchsia_driver_bytecode_bind_rules(
+    name = "bind_bytecode",
+    output = "i2c_temperature.bindbc",
+    rules = "i2c_temperature.bind",
+    deps = [
+        "@fuchsia_sdk//fidl/fuchsia.hardware.i2c:fuchsia.hardware.i2c_bindlib",
+    ],
+)
+# [END bind_rules]
+
+# [START cc_binary]
+cc_binary(
+    name = "i2c_temperature",
+    srcs = [
+        "i2c_channel.cc",
+        "i2c_channel.h",
+        "i2c_temperature.cc",
+        "i2c_temperature.h",
+    ],
+    linkshared = True,
+    deps = [
+        "//src/i2c_temperature/fidl:sample.i2ctemperature_cc",
+        "//src/i2c_temperature/lib",
+        "@fuchsia_sdk//fidl/fuchsia.hardware.i2c:fuchsia.hardware.i2c_llcpp_cc",
+        "@fuchsia_sdk//fidl/zx:zx_cc",
+        "@fuchsia_sdk//pkg/async-cpp",
+        "@fuchsia_sdk//pkg/driver2-llcpp",
+        "@fuchsia_sdk//pkg/fidl_cpp_wire",
+        "@fuchsia_sdk//pkg/sys_component_llcpp",
+        "@fuchsia_sdk//pkg/zx",
+    ],
+)
+# [END cc_binary]
+
+fuchsia_component_manifest(
+    name = "manifest",
+    src = "meta/i2c_temperature.cml",
+    includes = [
+        "@fuchsia_sdk//pkg/syslog:client",
+    ],
+)
+
+fuchsia_driver_component(
+    name = "component",
+    bind_bytecode = ":bind_bytecode",
+    driver_lib = ":i2c_temperature",
+    manifest = ":manifest",
+)
+
+fuchsia_package(
+    name = "pkg",
+    package_name = "i2c_temperature",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":component",
+    ],
+)

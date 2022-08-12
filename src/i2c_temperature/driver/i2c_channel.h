@@ -16,8 +16,7 @@ class I2cChannel {
   ~I2cChannel() = default;
 
   // Functions that perform read/write transactions through the client.
-  // The values are converted from big-endian order to host byte order for write
-  // and vice versa for read.
+  // The values are transferred across the I2C channel in big-endian order.
   zx::status<uint16_t> Read16();
   zx::status<> Write16(uint16_t value);
 

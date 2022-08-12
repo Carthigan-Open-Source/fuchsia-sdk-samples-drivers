@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "src/i2c_temperature/i2c_channel.h"
+#include "i2c_channel.h"
 
 #include <endian.h>
 

@@ -18,7 +18,7 @@
 
 namespace i2c_temperature {
 
-// Sample driver that demonstrates how to communicate through an I2C protocol.
+// Sample driver for a virtual temperature sensor device connected to an I2C bus controller.
 class I2cTemperatureDriver : public fidl::WireServer<sample_i2ctemperature::Device> {
  public:
   I2cTemperatureDriver(async_dispatcher_t* dispatcher,
@@ -40,7 +40,7 @@ class I2cTemperatureDriver : public fidl::WireServer<sample_i2ctemperature::Devi
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
-  // fuchsia.hardware.i2ctemperature/Device:
+  // sample.i2ctemperature/Device:
   void ReadTemperature(ReadTemperatureRequestView request,
                        ReadTemperatureCompleter::Sync& completer);
   void ResetSensor(ResetSensorRequestView request, ResetSensorCompleter::Sync& completer);

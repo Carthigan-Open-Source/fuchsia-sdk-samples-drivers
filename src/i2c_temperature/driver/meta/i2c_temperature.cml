@@ -1,0 +1,28 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+{
+    include: [
+        'syslog/client.shard.cml',
+    ],
+    program: {
+        runner: 'driver',
+        binary: 'lib/libi2c_temperature.so',
+        bind: 'meta/bind/i2c_temperature.bindbc'
+    },
+    // Consume the I2C device capability from the parent
+    use: [
+        { protocol: 'fuchsia.hardware.i2c.Device' },
+        { service: 'fuchsia.driver.compat.Service' },
+    ],
+    // Provide the temperature device capability to other components
+    capabilities: [
+        { protocol: 'sample.i2ctemperature.Device' },
+    ],
+    expose: [
+        {
+            protocol: 'sample.i2ctemperature.Device',
+            from: 'self',
+        },
+    ],
+}
