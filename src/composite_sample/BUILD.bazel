@@ -40,6 +40,9 @@ cc_binary(
 fuchsia_component_manifest(
     name = "manifest",
     src = "meta/composite_sample.cml",
+    includes = [
+        "@fuchsia_sdk//pkg/syslog:client",
+    ],
 )
 
 fuchsia_driver_component(

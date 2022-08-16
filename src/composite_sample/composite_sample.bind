@@ -6,6 +6,8 @@ composite composite_sample;
 
 using fuchsia.acpi;
 
+// Bind to an unused ACPI node in Qemu or Atlas.
+// TODO(fxb/100716): Bind to a test node once it's available.
 primary node "acpi-GFBY" {
     if fuchsia.acpi.hid == "GFSH0001" {
         true;

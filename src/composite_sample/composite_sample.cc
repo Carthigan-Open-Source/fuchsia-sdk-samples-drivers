@@ -2,12 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "src/composite_sample/composite_sample.h"
+#include "composite_sample.h"
 
 #include <fidl/fuchsia.driver.compat/cpp/wire.h>
 #include <lib/driver2/record_cpp.h>
-
-namespace fio = fuchsia_io;
 
 namespace composite_sample {
 
@@ -27,7 +25,7 @@ zx::status<std::unique_ptr<CompositeSampleDriver>> CompositeSampleDriver::Start(
 }
 
 zx::status<> CompositeSampleDriver::Run(async_dispatcher *dispatcher,
-                                        fidl::ServerEnd<fio::Directory> outgoing_dir) {
+                                        fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
   auto result = PrintTopologicalPath("acpi-GFBY");
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to print topological path for \"acpi-GFBY\"",
@@ -45,8 +43,9 @@ zx::status<> CompositeSampleDriver::Run(async_dispatcher *dispatcher,
   return outgoing_.Serve(std::move(outgoing_dir));
 }
 
+// Print the topological path for a given parent device node.
 zx::status<> CompositeSampleDriver::PrintTopologicalPath(std::string_view name) {
-  // Connect to parent.
+  // Connect to the parent device node.
   auto result = ns_.OpenService<fuchsia_driver_compat::Service>(name);
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to open service", KV("status", result.status_string()));
@@ -59,7 +58,8 @@ zx::status<> CompositeSampleDriver::PrintTopologicalPath(std::string_view name) 
     return parent.take_error();
   }
 
-  auto path_result = fidl::WireCall(*parent)->GetTopologicalPath();
+  // Retrieve the path of the device node from the `fuchsia.driver.compat` service
+  auto path_result = fidl::WireCall<fuchsia_driver_compat::Device>(*parent)->GetTopologicalPath();
   if (!path_result.ok()) {
     FDF_SLOG(ERROR, "Failed to get topological path", KV("status", result.status_string()));
     return zx::error(path_result.status());
