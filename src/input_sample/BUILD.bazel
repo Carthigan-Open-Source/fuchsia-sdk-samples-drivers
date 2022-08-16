@@ -1,3 +1,7 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
     "fuchsia_component_manifest",
@@ -16,6 +20,7 @@ fuchsia_driver_bytecode_bind_rules(
 cc_binary(
     name = "input_sample",
     srcs = [
+        "driver_compat.h",
         "input_sample.cc",
         "input_sample.h",
     ],
@@ -38,6 +43,9 @@ cc_binary(
 fuchsia_component_manifest(
     name = "manifest",
     src = "meta/input_sample.cml",
+    includes = [
+        "@fuchsia_sdk//pkg/syslog:client",
+    ],
 )
 
 fuchsia_driver_component(

@@ -32,12 +32,11 @@ struct SampleInputReport {
       fidl::AnyArena& arena);
 };
 
-
 class InputSampleDriver : public fidl::WireServer<fuchsia_input_report::InputDevice> {
  public:
   InputSampleDriver(async_dispatcher_t* dispatcher,
-                fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
-                driver::Logger logger)
+                    fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
+                    driver::Namespace ns, driver::Logger logger)
       : dispatcher_(dispatcher),
         outgoing_(component::OutgoingDirectory::Create(dispatcher)),
         node_(std::move(node)),
@@ -53,10 +52,12 @@ class InputSampleDriver : public fidl::WireServer<fuchsia_input_report::InputDev
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
+  // fuchsia.input.report/InputDevice:
   void GetInputReportsReader(GetInputReportsReaderRequestView request,
                              GetInputReportsReaderCompleter::Sync& completer) override;
   void GetDescriptor(GetDescriptorRequestView request,
                      GetDescriptorCompleter::Sync& completer) override;
+
   void SendOutputReport(SendOutputReportRequestView request,
                         SendOutputReportCompleter::Sync& completer) override {
     completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
@@ -83,7 +84,6 @@ class InputSampleDriver : public fidl::WireServer<fuchsia_input_report::InputDev
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
   driver::Namespace ns_;
   driver::Logger logger_;
-  fidl::WireClient<fuchsia_device_fs::Exporter> exporter_;
 
   input_report_reader::InputReportReaderManager<SampleInputReport> input_report_readers_;
   SampleInputReport report_;
