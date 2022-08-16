@@ -19,9 +19,6 @@
 
 namespace acpi_multiply {
 
-namespace fio = fuchsia_io;
-namespace facpi = fuchsia_hardware_acpi;
-
 zx::status<std::unique_ptr<AcpiMultiplyDriver>> AcpiMultiplyDriver::Start(
     fuchsia_driver_framework::wire::DriverStartArgs& start_args, fdf::UnownedDispatcher dispatcher,
     fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
@@ -36,7 +33,7 @@ zx::status<std::unique_ptr<AcpiMultiplyDriver>> AcpiMultiplyDriver::Start(
   return zx::ok(std::move(driver));
 }
 
-zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fio::Directory> outgoing_dir) {
+zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
   auto status = outgoing_.AddProtocol<sample_acpi_multiply::Device>(this, Name());
   if (status.is_error()) {
     FDF_SLOG(ERROR, "Failed to add protocol", KV("status", status.status_string()));
@@ -44,7 +41,7 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fio::Directory> outgoing_di
   }
 
   // Connect to the ACPI protocol exposed by the parent driver.
-  auto client = ns_.Connect<facpi::Device>();
+  auto client = ns_.Connect<fuchsia_hardware_acpi::Device>();
   if (client.is_error()) {
     FDF_SLOG(ERROR, "Failed to connect to ACPI", KV("status", client.status_string()));
     return client.take_error();
@@ -117,6 +114,7 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fio::Directory> outgoing_di
   return zx::ok();
 }
 
+// Protocol method in `sample.acpi.multiply` to execute a multiply operation
 void AcpiMultiplyDriver::Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) {
   std::scoped_lock lock(completer_lock_);
   // Queue operations if there is already one in-flight.
@@ -136,6 +134,7 @@ void AcpiMultiplyDriver::Multiply(MultiplyRequestView request, MultiplyCompleter
   });
 }
 
+// Call the underlying hardware resources (MMIO, Interrupt) to perform a multiply operation.
 void AcpiMultiplyDriver::DoMultiply(Operation operation) {
   // Write the operands to the two MMIO registers.
   MultiplyArgumentReg::Get(true).FromValue(0).set_operand(operation.a).WriteTo(&mmio_.value());
@@ -144,9 +143,10 @@ void AcpiMultiplyDriver::DoMultiply(Operation operation) {
   cur_completer_ = std::move(operation.completer);
   fidl::Arena arena;
   // Call the ACPI method that will trigger the multiply operation.
-  auto result = acpi_->EvaluateObject(fidl::StringView::FromExternal("_MUL"),
-                                      facpi::wire::EvaluateObjectMode::kPlainObject,
-                                      fidl::VectorView<facpi::wire::Object>(arena, 0));
+  auto result =
+      acpi_->EvaluateObject(fidl::StringView::FromExternal("_MUL"),
+                            fuchsia_hardware_acpi::wire::EvaluateObjectMode::kPlainObject,
+                            fidl::VectorView<fuchsia_hardware_acpi::wire::Object>(arena, 0));
   if (!result.ok() || result->is_error()) {
     FDF_SLOG(ERROR, "Failed to send EvaluateObject",
              KV("error", (const char*)(result.ok() ? std::to_string(result->error_value()).data()
@@ -159,6 +159,7 @@ void AcpiMultiplyDriver::DoMultiply(Operation operation) {
   // We will receive an interrupt when the operation is done.
 }
 
+// Callback when the ACPI device raises an interrupt, signaling the multiply operation is complete.
 void AcpiMultiplyDriver::HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* irq,
                                    zx_status_t status, const zx_packet_interrupt_t* interrupt) {
   irq_.ack();

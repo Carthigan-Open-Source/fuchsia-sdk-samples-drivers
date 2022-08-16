@@ -12,8 +12,8 @@ fuchsia_package_repository(
     testonly = True,
     repo_name = "fuchsiasamples.com",
     deps = [
-        "//src/acpi_multiply:test_implementation_pkg",
-        "//src/acpi_multiply:pkg",
+        "//src/acpi_multiply/controller:pkg",
+        "//src/acpi_multiply/driver:pkg",
         "//src/bind_library:child_pkg",
         "//src/bind_library:parent_pkg",
         "//src/composite_sample:pkg",

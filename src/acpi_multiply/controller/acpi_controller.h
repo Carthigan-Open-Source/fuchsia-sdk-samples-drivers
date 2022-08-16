@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_ACPI_MULTIPLY_TEST_ACPI_IMPLEMENTATION_H_
-#define SRC_ACPI_MULTIPLY_TEST_ACPI_IMPLEMENTATION_H_
+#ifndef SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_
+#define SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_
 
 #include <fidl/fuchsia.driver.framework/cpp/markers.h>
 #include <fidl/fuchsia.driver.framework/cpp/wire_types.h>
@@ -15,18 +15,18 @@
 #include <lib/sys/component/llcpp/outgoing_directory.h>
 #include <lib/zx/status.h>
 
-namespace test_acpi_implementation {
+namespace acpi_multiply {
 
-// Test driver that interacts with the ACPI multiply driver. It implements the ACPI protocol
-// and behaves as follows:
+// Sample driver that implements a `fuchsia.hardware.acpi` bus controller and emulates the
+// following ACPI protocol behaviors for the ACPI multiple driver:
 // 1. Child driver writes two values to multiply to register offsets 0x0 and 0x04
 // 2. Child driver calls EvaluateObject("_MUL") to perform the multiplication, and waits
 // for an interrupt.
 // 3. This driver performs the multiplication, writes the result (64-bit) to 0x08
 // and triggers an interrupt.
-class TestAcpiImplementation : public fidl::WireServer<fuchsia_hardware_acpi::Device> {
+class AcpiMultiplyController : public fidl::WireServer<fuchsia_hardware_acpi::Device> {
  public:
-  TestAcpiImplementation(async_dispatcher_t* dispatcher,
+  AcpiMultiplyController(async_dispatcher_t* dispatcher,
                          fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
                          driver::Namespace ns, driver::Logger logger)
       : dispatcher_(dispatcher),
@@ -35,15 +35,16 @@ class TestAcpiImplementation : public fidl::WireServer<fuchsia_hardware_acpi::De
         logger_(std::move(logger)),
         node_(std::move(node)) {}
 
-  virtual ~TestAcpiImplementation() = default;
+  virtual ~AcpiMultiplyController() = default;
 
-  static constexpr const char* Name() { return "test-acpi-implementation"; }
-  static zx::status<std::unique_ptr<TestAcpiImplementation>> Start(
+  static constexpr const char* Name() { return "sample-acpi-controller"; }
+  static zx::status<std::unique_ptr<AcpiMultiplyController>> Start(
       fuchsia_driver_framework::wire::DriverStartArgs& start_args,
       fdf::UnownedDispatcher dispatcher,
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
+  // fuchsia.hardware.acpi/Device:
   void MapInterrupt(MapInterruptRequestView request, MapInterruptCompleter::Sync& completer);
   void GetMmio(GetMmioRequestView request, GetMmioCompleter::Sync& completer);
   void EvaluateObject(EvaluateObjectRequestView request, EvaluateObjectCompleter::Sync& completer);
@@ -79,8 +80,7 @@ class TestAcpiImplementation : public fidl::WireServer<fuchsia_hardware_acpi::De
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
   }
 
-  void SetWakeDevice(SetWakeDeviceRequestView request,
-                     SetWakeDeviceCompleter::Sync& completer) {
+  void SetWakeDevice(SetWakeDeviceRequestView request, SetWakeDeviceCompleter::Sync& completer) {
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
   }
 
@@ -101,6 +101,6 @@ class TestAcpiImplementation : public fidl::WireServer<fuchsia_hardware_acpi::De
   fidl::WireSharedClient<fuchsia_driver_framework::NodeController> controller_;
 };
 
-}  // namespace test_acpi_implementation
+}  // namespace acpi_multiply
 
-#endif  // SRC_ACPI_MULTIPLY_TEST_ACPI_IMPLEMENTATION_H_
+#endif  // SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_

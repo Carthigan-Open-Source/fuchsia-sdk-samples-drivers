@@ -21,6 +21,7 @@
 
 namespace acpi_multiply {
 
+// Sample driver for a virtual "multiplier" device described using ACPI.
 class AcpiMultiplyDriver : public fidl::WireServer<sample_acpi_multiply::Device> {
  public:
   AcpiMultiplyDriver(async_dispatcher_t* dispatcher,
@@ -42,6 +43,7 @@ class AcpiMultiplyDriver : public fidl::WireServer<sample_acpi_multiply::Device>
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
+  // sample.acpi.multiply/Device:
   void Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer);
 
  private:
