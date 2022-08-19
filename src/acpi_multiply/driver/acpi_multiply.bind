@@ -3,5 +3,7 @@
 // found in the LICENSE file.
 
 using fuchsia.acpi;
+using fuchsia.hardware.acpi;
 
+fuchsia.hardware.acpi.Device == fuchsia.hardware.acpi.Device.ZirconTransport;
 fuchsia.acpi.hid == "FDFS0001";

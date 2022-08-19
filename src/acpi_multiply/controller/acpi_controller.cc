@@ -17,6 +17,8 @@
 #include <zircon/syscalls.h>
 #include <zircon/types.h>
 
+#include <bind/fuchsia/hardware/acpi/cpp/bind.h>
+
 #include "registers.h"
 
 namespace acpi_multiply {
@@ -91,12 +93,12 @@ zx::status<> AcpiMultiplyController::AddChild() {
 
   // Set the properties of the node that a driver binds to.
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 2);
-  properties[0] =
-      fuchsia_driver_framework::wire::NodeProperty::Builder(arena)
-          .key(fuchsia_driver_framework::wire::NodePropertyKey::WithIntValue(1 /* BIND_PROTOCOL */))
-          .value(fuchsia_driver_framework::wire::NodePropertyValue::WithIntValue(
-              30 /* ZX_PROTOCOL_ACPI */))
-          .Build();
+  properties[0] = fuchsia_driver_framework::wire::NodeProperty::Builder(arena)
+                      .key(fuchsia_driver_framework::wire::NodePropertyKey::WithStringValue(
+                          arena, bind_fuchsia_hardware_acpi::DEVICE))
+                      .value(fuchsia_driver_framework::wire::NodePropertyValue::WithEnumValue(
+                          arena, bind_fuchsia_hardware_acpi::DEVICE_ZIRCONTRANSPORT))
+                      .Build();
 
   properties[1] = fuchsia_driver_framework::wire::NodeProperty::Builder(arena)
                       .key(fuchsia_driver_framework::wire::NodePropertyKey::WithStringValue(
