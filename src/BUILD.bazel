@@ -18,6 +18,7 @@ fuchsia_package_repository(
         "//src/bind_library/parent:pkg",
         "//src/composite_sample:pkg",
         "//src/example_driver:pkg",
+        "//src/example_driver:test_pkg",
         "//src/i2c_temperature/controller:pkg",
         "//src/i2c_temperature/driver:pkg",
         "//src/input_sample:pkg",

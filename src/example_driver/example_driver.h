@@ -47,7 +47,6 @@ class ExampleDriver {
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
   driver::Namespace ns_;
   driver::Logger logger_;
-  fidl::WireClient<fuchsia_device_fs::Exporter> exporter_;
 };
 
 }  // namespace example_driver
