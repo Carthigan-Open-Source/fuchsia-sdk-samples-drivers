@@ -5,10 +5,9 @@
 #ifndef SRC_ACPI_MULTIPLY_ACPI_MULTIPLY_H_
 #define SRC_ACPI_MULTIPLY_ACPI_MULTIPLY_H_
 
-#include <fidl/fuchsia.driver.framework/cpp/markers.h>
-#include <fidl/fuchsia.driver.framework/cpp/wire_types.h>
-#include <fidl/fuchsia.hardware.acpi/cpp/markers.h>
-#include <fidl/sample.acpi.multiply/cpp/wire.h>
+#include <fidl/fuchsia.driver.framework/cpp/wire.h>
+#include <fidl/fuchsia.examples.acpi.multiply/cpp/wire.h>
+#include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
 #include <lib/async/cpp/irq.h>
 #include <lib/driver2/logger.h>
 #include <lib/driver2/namespace.h>
@@ -22,7 +21,7 @@
 namespace acpi_multiply {
 
 // Sample driver for a virtual "multiplier" device described using ACPI.
-class AcpiMultiplyDriver : public fidl::WireServer<sample_acpi_multiply::Device> {
+class AcpiMultiplyDriver : public fidl::WireServer<fuchsia_examples_acpi_multiply::Device> {
  public:
   AcpiMultiplyDriver(async_dispatcher_t* dispatcher,
                      fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
@@ -43,7 +42,7 @@ class AcpiMultiplyDriver : public fidl::WireServer<sample_acpi_multiply::Device>
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
-  // sample.acpi.multiply/Device:
+  // fuchsia.examples.acpi.multiply/Device:
   void Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer);
 
  private:
@@ -81,7 +80,7 @@ class AcpiMultiplyDriver : public fidl::WireServer<sample_acpi_multiply::Device>
   driver::Logger logger_;
 
   // Used by the self-test.
-  fidl::WireClient<sample_acpi_multiply::Device> client_;
+  fidl::WireClient<fuchsia_examples_acpi_multiply::Device> client_;
 };
 
 }  // namespace acpi_multiply

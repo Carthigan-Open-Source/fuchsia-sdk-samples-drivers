@@ -2,9 +2,13 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-library fuchsia.gizmo.protocol;
+library fuchsia.examples.gizmo;
 
 @discoverable
 protocol TestingProtocol {
     Get();
+};
+
+service Service {
+  testing client_end:TestingProtocol;
 };

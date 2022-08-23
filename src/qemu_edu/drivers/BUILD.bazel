@@ -35,7 +35,7 @@ cc_binary(
     ],
     linkshared = True,
     deps = [
-        "//src/qemu_edu/fidl:fuchsia.hardware.qemuedu_cc",
+        "//src/qemu_edu/fidl:fuchsia.examples.qemuedu_cc",
         "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_llcpp_cc",
         "@fuchsia_sdk//fidl/fuchsia.driver.compat:fuchsia.driver.compat_llcpp_cc",
         "@fuchsia_sdk//fidl/fuchsia.hardware.pci:fuchsia.hardware.pci_llcpp_cc",

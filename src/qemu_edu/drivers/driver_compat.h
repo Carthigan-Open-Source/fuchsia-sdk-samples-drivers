@@ -70,7 +70,7 @@ zx::status<fidl::ServerEnd<fuchsia_io::Directory>> ExportDevfsEntry(const driver
 // [END export_device]
 
 // [START namespace_end]
-}  // namespace driver_compat
+}  // namespace edu_driver_compat
 // [END namespace_end]
 
 #endif  // SRC_QEMU_EDU_DRIVER_COMPAT_H_

@@ -12,17 +12,17 @@ load(
 
 # [START fidl_library]
 fuchsia_fidl_library(
-    name = "fuchsia.hardware.qemuedu",
+    name = "fuchsia.examples.qemuedu",
     srcs = [
         "qemu_edu.fidl",
     ],
-    library = "fuchsia.hardware.qemuedu",
+    library = "fuchsia.examples.qemuedu",
     visibility = ["//visibility:public"],
 )
 
 fuchsia_fidl_llcpp_library(
-    name = "fuchsia.hardware.qemuedu_cc",
-    library = ":fuchsia.hardware.qemuedu",
+    name = "fuchsia.examples.qemuedu_cc",
+    library = ":fuchsia.examples.qemuedu",
     visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//fidl/zx:zx_llcpp_cc",

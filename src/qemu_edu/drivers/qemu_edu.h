@@ -22,7 +22,7 @@
 // [END hw_imports]
 
 // [START fidl_imports]
-#include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
+#include <fidl/fuchsia.examples.qemuedu/cpp/wire.h>
 // [END fidl_imports]
 
 // [START namespace_start]
@@ -30,7 +30,7 @@ namespace qemu_edu {
 // [END namespace_start]
 
 // [START class_header]
-class QemuEduDriver : public fidl::WireServer<fuchsia_hardware_qemuedu::Device> {
+class QemuEduDriver : public fidl::WireServer<fuchsia_examples_qemuedu::Device> {
 // [END class_header]
  // [START public_main]
  public:

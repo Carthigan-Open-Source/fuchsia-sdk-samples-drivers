@@ -4,9 +4,6 @@
 
 #include "acpi_multiply.h"
 
-#include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <fidl/fuchsia.hardware.acpi/cpp/wire_types.h>
-#include <fidl/sample.acpi.multiply/cpp/wire_types.h>
 #include <lib/async/cpp/irq.h>
 #include <lib/async/cpp/task.h>
 #include <lib/driver2/record_cpp.h>
@@ -34,9 +31,28 @@ zx::status<std::unique_ptr<AcpiMultiplyDriver>> AcpiMultiplyDriver::Start(
 }
 
 zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
-  auto status = outgoing_.AddProtocol<sample_acpi_multiply::Device>(this, Name());
+  // Serve the fuchsia.examples.acpi.multiply/Device protocol to clients through the
+  // fuchsia.examples.acpi.multiply/Service wrapper.
+  component::ServiceHandler handler;
+  fuchsia_examples_acpi_multiply::Service::Handler service(&handler);
+
+  auto device_handler =
+      [this](fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> server_end) -> void {
+    fidl::BindServer<fidl::WireServer<fuchsia_examples_acpi_multiply::Device>>(
+        dispatcher_, std::move(server_end), this);
+  };
+  auto result = service.add_device(device_handler);
+  ZX_ASSERT(result.is_ok());
+
+  result = outgoing_.AddService<fuchsia_examples_acpi_multiply::Service>(std::move(handler));
+  if (result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
+    return result.take_error();
+  }
+
+  auto status = outgoing_.Serve(std::move(outgoing_dir));
   if (status.is_error()) {
-    FDF_SLOG(ERROR, "Failed to add protocol", KV("status", status.status_string()));
+    FDF_SLOG(ERROR, "Failed to serve outgoing directory", KV("status", status.status_string()));
     return status.take_error();
   }
 
@@ -76,7 +92,7 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
   // This is not strictly necessary, but it does a multiplication to prove that the driver
   // behaves as expected.
   async::PostTask(dispatcher_, [this]() {
-    auto endpoints = fidl::CreateEndpoints<sample_acpi_multiply::Device>();
+    auto endpoints = fidl::CreateEndpoints<fuchsia_examples_acpi_multiply::Device>();
     if (endpoints.is_error()) {
       FDF_LOG(ERROR, "Failed to create endpoints");
       return;
@@ -86,7 +102,8 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
     client_.Bind(std::move(endpoints->client), dispatcher_);
     // Do the multiply
     client_->Multiply(UINT32_MAX, 9)
-        .Then([this](fidl::WireUnownedResult<sample_acpi_multiply::Device::Multiply>& response) {
+        .Then([this](fidl::WireUnownedResult<fuchsia_examples_acpi_multiply::Device::Multiply>&
+                         response) {
           if (response.ok() && response->is_ok()) {
             FDF_SLOG(INFO, "UINT32_MAX*9: Got result",
                      KV("result", response.value().value()->result),
@@ -99,7 +116,8 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
           }
         });
     client_->Multiply(2, 9).Then(
-        [this](fidl::WireUnownedResult<sample_acpi_multiply::Device::Multiply>& response) {
+        [this](
+            fidl::WireUnownedResult<fuchsia_examples_acpi_multiply::Device::Multiply>& response) {
           if (response.ok() && response->is_ok()) {
             FDF_SLOG(INFO, "2*9: Got result", KV("result", response.value().value()->result),
                      KV("overflowed", response.value().value()->overflowed));
@@ -114,7 +132,7 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
   return zx::ok();
 }
 
-// Protocol method in `sample.acpi.multiply` to execute a multiply operation
+// Protocol method in `fuchsia.examples.acpi.multiply` to execute a multiply operation
 void AcpiMultiplyDriver::Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) {
   std::scoped_lock lock(completer_lock_);
   // Queue operations if there is already one in-flight.

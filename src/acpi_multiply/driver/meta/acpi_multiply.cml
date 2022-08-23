@@ -17,11 +17,11 @@
     ],
     // Provide the multiply device capability to other components
     capabilities: [
-        { protocol: 'sample.acpi.multiply.Device' },
+        { service: 'fuchsia.examples.acpi.multiply.Service' },
     ],
     expose: [
         {
-            protocol: 'sample.acpi.multiply.Device',
+            service: 'fuchsia.examples.acpi.multiply.Service',
             from: 'self',
         },
     ],

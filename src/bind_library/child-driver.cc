@@ -4,7 +4,7 @@
 
 #include "src/bind_library/child-driver.h"
 
-#include <fidl/fuchsia.gizmo.protocol/cpp/wire.h>
+#include <fidl/fuchsia.examples.gizmo/cpp/wire.h>
 
 namespace fdf {
 using namespace fuchsia_driver_framework;
@@ -29,13 +29,23 @@ zx::status<std::unique_ptr<ChildDriver>> ChildDriver::Start(fdf::wire::DriverSta
 
 // private
 zx::status<> ChildDriver::Run() {
-  auto result = ns_.Connect<fuchsia_gizmo_protocol::TestingProtocol>();
-  if (result.is_error()) {
-    FDF_SLOG(WARNING, "Failed to connect to TestingProtocol.",
-             KV("status", result.status_string()));
-    return result.take_error();
+  auto open_result = ns_.OpenService<fuchsia_examples_gizmo::Service>("default");
+  if (open_result.is_error()) {
+    FDF_SLOG(WARNING, "Failed to connect to gizmo service.",
+             KV("status", open_result.status_string()));
+    return open_result.take_error();
   }
-  auto client = fidl::WireClient(std::move(*result), dispatcher_);
+  auto service = std::move(open_result.value());
+
+  auto connect_result = service.connect_testing();
+  if (connect_result.is_error()) {
+    FDF_SLOG(WARNING, "Failed to connect to TestingProtocol.",
+             KV("status", connect_result.status_string()));
+    return connect_result.take_error();
+  }
+  fidl::WireClient<fuchsia_examples_gizmo::TestingProtocol> client =
+      fidl::WireClient(std::move(connect_result.value()), dispatcher_);
+
   auto get_result = client.sync()->Get();
   if (!get_result.ok()) {
     FDF_SLOG(WARNING, "Failed to send Get to TestingProtocol.",

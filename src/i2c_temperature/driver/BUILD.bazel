@@ -33,7 +33,7 @@ cc_binary(
     ],
     linkshared = True,
     deps = [
-        "//src/i2c_temperature/fidl:sample.i2ctemperature_cc",
+        "//src/i2c_temperature/fidl:fuchsia.examples.i2c.temperature_cc",
         "//src/i2c_temperature/lib",
         "@fuchsia_sdk//fidl/fuchsia.hardware.i2c:fuchsia.hardware.i2c_llcpp_cc",
         "@fuchsia_sdk//fidl/zx:zx_cc",

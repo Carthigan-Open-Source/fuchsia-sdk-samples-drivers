@@ -5,13 +5,13 @@
 #ifndef SRC_BIND_LIBRARY_PARENT_DRIVER_H_
 #define SRC_BIND_LIBRARY_PARENT_DRIVER_H_
 
-#include <fidl/fuchsia.gizmo.protocol/cpp/wire.h>
+#include <fidl/fuchsia.examples.gizmo/cpp/wire.h>
 #include <lib/driver2/driver2.h>
 #include <lib/sys/component/llcpp/outgoing_directory.h>
 
 namespace parent_driver {
 
-class ParentDriver : public fidl::WireServer<fuchsia_gizmo_protocol::TestingProtocol> {
+class ParentDriver : public fidl::WireServer<fuchsia_examples_gizmo::TestingProtocol> {
  public:
   ParentDriver(async_dispatcher_t* dispatcher,
                fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
@@ -35,7 +35,7 @@ class ParentDriver : public fidl::WireServer<fuchsia_gizmo_protocol::TestingProt
   zx::status<> Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
   zx::status<> AddChild();
 
-  // fidl::WireServer<fuchsia_gizmo_protocol::TestingProtocol>
+  // fidl::WireServer<fuchsia_examples_gizmo::TestingProtocol>
   void Get(GetRequestView request, GetCompleter::Sync& completer);
 
   async_dispatcher_t* const dispatcher_;

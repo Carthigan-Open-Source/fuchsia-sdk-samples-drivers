@@ -29,7 +29,7 @@ cc_binary(
     ],
     linkshared = True,
     deps = [
-        "//src/acpi_multiply/fidl:sample.acpi.multiply_cc",
+        "//src/acpi_multiply/fidl:fuchsia.examples.acpi.multiply_cc",
         "//src/acpi_multiply/lib",
         "@fuchsia_sdk//fidl/fuchsia.hardware.acpi:fuchsia.hardware.acpi_llcpp_cc",
         "@fuchsia_sdk//fidl/zx:zx_cc",

@@ -79,26 +79,26 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   // [END device_registers]
 
   // [START devfs_export]
-  // Add the fuchsia.hardware.qemuedu/Device protocol to be served as
-  // "/svc/fuchsia.hardware.qemuedu/default/device"
+  // Add the fuchsia.examples.qemuedu/Device protocol to be served as
+  // "/svc/fuchsia.examples.qemuedu/default/device"
   component::ServiceHandler handler;
-  fuchsia_hardware_qemuedu::Service::Handler service(&handler);
+  fuchsia_examples_qemuedu::Service::Handler service(&handler);
 
   auto device_handler =
-      [this, dispatcher](fidl::ServerEnd<fuchsia_hardware_qemuedu::Device> server_end) -> void {
-    fidl::BindServer<fidl::WireServer<fuchsia_hardware_qemuedu::Device>>(
+      [this, dispatcher](fidl::ServerEnd<fuchsia_examples_qemuedu::Device> server_end) -> void {
+    fidl::BindServer<fidl::WireServer<fuchsia_examples_qemuedu::Device>>(
         dispatcher, std::move(server_end), this);
   };
   auto result = service.add_device(device_handler);
   ZX_ASSERT(result.is_ok());
 
-  result = outgoing_.AddService<fuchsia_hardware_qemuedu::Service>(std::move(handler));
+  result = outgoing_.AddService<fuchsia_examples_qemuedu::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add Device service", KV("status", result.status_string()));
     return result.take_error();
   }
 
-  const std::string kExportName = std::string("svc/") + fuchsia_hardware_qemuedu::Service::Name +
+  const std::string kExportName = std::string("svc/") + fuchsia_examples_qemuedu::Service::Name +
                                   "/" + component::kDefaultInstance + "/device";
   auto service_dir = fidl::StringView::FromExternal(kExportName);
 
@@ -111,7 +111,7 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   std::string parent_path(path_result->path.get());
   auto devfs_path = fidl::StringView::FromExternal(parent_path.append("/").append(Name()));
 
-  // Export an entry to devfs for fuchsia.hardware.qemuedu as a generic device
+  // Export an entry to devfs for fuchsia.examples.qemuedu as a generic device
   auto devfs_dir = edu_driver_compat::ExportDevfsEntry(&ns_, service_dir, devfs_path, 0);
   if (devfs_dir.is_error()) {
     FDF_SLOG(ERROR, "Failed to export service", KV("status", devfs_dir.status_string()));

@@ -3,7 +3,7 @@
 This sample project contains a driver component name `acpi_multiply` for a virtual "multiplier"
 device described the ACPI hardware ID `FDFS0001`.
 The driver interacts with the device hardware using the `fuchsia.hardware.acpi` protocol,
-and exposes a custom FIDL protocol (`sample.acpi.multiply`) for other components to
+and exposes a custom FIDL protocol (`fuchsia.examples.acpi.multiply`) for other components to
 consume.
 
 The `acpi_controller` driver component emulates an ACPI controller, creating the child device
@@ -54,5 +54,5 @@ driver has successfully bound.
 
 *   `controller/` — Source code of the `acpi_controller` driver component.
 *   `driver/` — Source code of the `acpi_multiply` driver component.
-*   `fidl/` — FIDL library definition for `sample.acpi.multiply`.
+*   `fidl/` — FIDL library definition for `fuchsia.examples.acpi.multiply`.
 *   `lib/` — Common device registers shared between the controller and driver components.

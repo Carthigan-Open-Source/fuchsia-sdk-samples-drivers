@@ -21,7 +21,7 @@ fuchsia_cc_test(
         "qemu_edu_system_test.cc",
     ],
     deps = ["@com_google_googletest//:gtest_main"] + if_fuchsia([
-        "//src/qemu_edu/fidl:fuchsia.hardware.qemuedu_cc",
+        "//src/qemu_edu/fidl:fuchsia.examples.qemuedu_cc",
         "@fuchsia_sdk//pkg/fdio",
     ]),
 )

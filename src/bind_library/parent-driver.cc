@@ -6,8 +6,8 @@
 
 // [START bind_imports]
 #include <bind/fuchsia/device/fs/cpp/bind.h>
-#include <bind/fuchsia/gizmo/library/cpp/bind.h>
-#include <bind/fuchsia/gizmo/protocol/cpp/bind.h>
+#include <bind/fuchsia/examples/gizmo/bind/cpp/bind.h>
+#include <bind/fuchsia/examples/gizmo/cpp/bind.h>
 // [END bind_imports]
 
 namespace fdf {
@@ -32,19 +32,26 @@ zx::status<std::unique_ptr<ParentDriver>> ParentDriver::Start(
 
 // private
 zx::status<> ParentDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
-  auto service = [this](fidl::ServerEnd<fuchsia_gizmo_protocol::TestingProtocol> server_end) {
-    fidl::BindServer(dispatcher_, std::move(server_end), this);
-  };
+  component::ServiceHandler handler;
+  fuchsia_examples_gizmo::Service::Handler service(&handler);
 
-  auto status = outgoing_.AddProtocol<fuchsia_gizmo_protocol::TestingProtocol>(std::move(service));
-  if (status.status_value() != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to add protocol", KV("status", status.status_string()));
-    return status;
+  auto protocol_handler =
+      [this](fidl::ServerEnd<fuchsia_examples_gizmo::TestingProtocol> server_end) -> void {
+    fidl::BindServer<fidl::WireServer<fuchsia_examples_gizmo::TestingProtocol>>(
+        dispatcher_, std::move(server_end), this);
+  };
+  auto result = service.add_testing(protocol_handler);
+  ZX_ASSERT(result.is_ok());
+
+  result = outgoing_.AddService<fuchsia_examples_gizmo::Service>(std::move(handler));
+  if (result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
+    return result.take_error();
   }
 
-  status = AddChild();
-  if (status.status_value() != ZX_OK) {
-    return status;
+  result = AddChild();
+  if (result.status_value() != ZX_OK) {
+    return result;
   }
 
   return outgoing_.Serve(std::move(outgoing_dir));
@@ -53,15 +60,13 @@ zx::status<> ParentDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_d
 zx::status<> ParentDriver::AddChild() {
   fidl::Arena arena;
 
-  // Offer `fuchsia.gizmo.protocol.TestingProtocol` to the driver that binds to the node.
-  auto protocol_offer =
-      fuchsia_component_decl::wire::OfferProtocol::Builder(arena)
-          .source_name(arena, fidl::DiscoverableProtocolName<fuchsia_gizmo_protocol::TestingProtocol>)
-          .target_name(arena, fidl::DiscoverableProtocolName<fuchsia_gizmo_protocol::TestingProtocol>)
-          .dependency_type(fuchsia_component_decl::wire::DependencyType::kStrong)
-          .Build();
+  // Offer `fuchsia.examples.gizmo.Service` to the driver that binds to the node.
+  auto service_offer = fuchsia_component_decl::wire::OfferService::Builder(arena)
+                           .source_name(arena, fuchsia_examples_gizmo::Service::Name)
+                           .target_name(arena, fuchsia_examples_gizmo::Service::Name)
+                           .Build();
   fuchsia_component_decl::wire::Offer offer =
-      fuchsia_component_decl::wire::Offer::WithProtocol(arena, protocol_offer);
+      fuchsia_component_decl::wire::Offer::WithService(arena, service_offer);
 
   // Set the properties of the node that the child will bind to based on the child-driver.bind
   // [START add_properties]
@@ -71,10 +76,10 @@ zx::status<> ParentDriver::AddChild() {
   std::string val_b = "GOOG";
   std::string key_c = bind_fuchsia_device_fs::EXPORTER;
   std::string val_c = bind_fuchsia_device_fs::EXPORTER_ZIRCONTRANSPORT;
-  std::string key_d = bind_fuchsia_gizmo_library::NAME;
+  std::string key_d = bind_fuchsia_examples_gizmo_bind::NAME;
   std::string val_d = "GIZMO";
-  std::string key_e = bind_fuchsia_gizmo_protocol::TESTINGPROTOCOL;
-  std::string val_e = bind_fuchsia_gizmo_protocol::TESTINGPROTOCOL_ZIRCONTRANSPORT;
+  std::string key_e = bind_fuchsia_examples_gizmo::TESTINGPROTOCOL;
+  std::string val_e = bind_fuchsia_examples_gizmo::TESTINGPROTOCOL_ZIRCONTRANSPORT;
   // [END add_properties]
   auto properties = fidl::VectorView<fdf::wire::NodeProperty>(arena, 5);
   properties[0] = fdf::wire::NodeProperty::Builder(arena)

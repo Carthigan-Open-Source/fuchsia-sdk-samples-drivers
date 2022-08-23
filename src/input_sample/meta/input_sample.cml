@@ -15,6 +15,7 @@
         { service: 'fuchsia.driver.compat.Service' },
     ],
     // Provide the input report capability to other components
+    // TODO(fxbug.dev/106665): Route as a service capability from the SDK
     capabilities: [
         { protocol: 'fuchsia.input.report.InputDevice' },
     ],

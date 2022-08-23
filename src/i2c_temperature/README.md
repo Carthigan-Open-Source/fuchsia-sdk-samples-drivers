@@ -3,8 +3,8 @@
 This sample project contains a driver component named `i2c_temperature` for a temperature
 sensor device connected to an I2C bus with device address `0xFF`.
 The driver interacts with the device hardware using the `fuchsia.hardware.i2c` protocol,
-and exposes a custom FIDL protocol (`sample.i2ctemperature`) for other components to
-consume.
+and exposes a custom FIDL protocol (`fuchsia.examples.i2c.temperature`) for other components
+to consume.
 
 The `i2c_controller` driver component emulates an I2C bus controller, creating the child
 device nodes to the sensor device and responding to I2C protocol commands received from
@@ -56,5 +56,5 @@ after the driver has successfully bound.
 
 *   `controller/` — Source code of the `i2c_controller` driver component.
 *   `driver/` — Source code of the `i2c_temperature` driver component.
-*   `fidl/` — FIDL library definition for `sample.i2ctemperature`.
+*   `fidl/` — FIDL library definition for `fuchsia.examples.i2c.temperature`.
 *   `lib/` — Common I2C constants shared between the controller and driver components.

@@ -18,7 +18,7 @@ load(
 #[START fuchsia_gizmo_library]
 # This is a bind library that we manually define.
 fuchsia_bind_library(
-    name = "fuchsia.gizmo.library",
+    name = "fuchsia.examples.gizmo.bind",
     srcs = [
         "testlibrary.bind",
     ],
@@ -29,8 +29,8 @@ fuchsia_bind_library(
 
 # We have to create the C++ library for it manually as well.
 fuchsia_bind_cc_library(
-    name = "fuchsia.gizmo.library_cc",
-    library = ":fuchsia.gizmo.library",
+    name = "fuchsia.examples.gizmo.bind_cc",
+    library = ":fuchsia.examples.gizmo.bind",
     # Has to have the C++ libraries of all the deps of the bind library.
     deps = [
         "@fuchsia_sdk//bind/fuchsia.acpi:fuchsia.acpi_cc",  # An SDK bind library's C++ lib.
@@ -41,17 +41,17 @@ fuchsia_bind_cc_library(
 #[START fuchsia_gizmo_protocol]
 # This is a FIDL library that we manually define.
 fuchsia_fidl_library(
-    name = "fuchsia.gizmo.protocol",
+    name = "fuchsia.examples.gizmo",
     srcs = [
         "testfidl.fidl",
     ],
-    library = "fuchsia.gizmo.protocol",
+    library = "fuchsia.examples.gizmo",
 )
 
 # The C++ bindings for the FIDL library.
 fuchsia_fidl_llcpp_library(
-    name = "fuchsia.gizmo.protocol_cc",
-    library = ":fuchsia.gizmo.protocol",
+    name = "fuchsia.examples.gizmo_cc",
+    library = ":fuchsia.examples.gizmo",
     deps = [
         "@fuchsia_sdk//pkg/fidl_cpp_wire",
     ],
@@ -59,14 +59,14 @@ fuchsia_fidl_llcpp_library(
 
 # We have to manually create the bind library from it.
 fuchsia_fidl_bind_library(
-    name = "fuchsia.gizmo.protocol_bindlib",
-    library = ":fuchsia.gizmo.protocol",
+    name = "fuchsia.examples.gizmo_bindlib",
+    library = ":fuchsia.examples.gizmo",
 )
 
 # We have to manually create the C++ lib for the FIDL based bind library we created.
 fuchsia_bind_cc_library(
-    name = "fuchsia.gizmo.protocol_bindlib_cc",
-    library = ":fuchsia.gizmo.protocol_bindlib",
+    name = "fuchsia.examples.gizmo_bindlib_cc",
+    library = ":fuchsia.examples.gizmo_bindlib",
 )
 #[END fuchsia_gizmo_protocol]
 
@@ -78,7 +78,7 @@ cc_binary(
     ],
     linkshared = True,
     deps = [
-        ":fuchsia.gizmo.protocol_cc",
+        ":fuchsia.examples.gizmo_cc",
         "@fuchsia_sdk//pkg/driver2-llcpp",
         "@fuchsia_sdk//pkg/sys_component_llcpp",
     ],
@@ -91,9 +91,9 @@ fuchsia_driver_bytecode_bind_rules(
     rules = "child-driver.bind",
     deps = [
         # This bind library is one we created manually.
-        ":fuchsia.gizmo.library",
+        ":fuchsia.examples.gizmo.bind",
         # This bind library is from a FIDL library that we created manually.
-        ":fuchsia.gizmo.protocol_bindlib",
+        ":fuchsia.examples.gizmo_bindlib",
         # This bind library is from an SDK FIDL library.
         "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_bindlib",
     ],
@@ -134,10 +134,10 @@ cc_binary(
     linkshared = True,
     deps = [
         # This is a C++ lib from our manually created bind library.
-        ":fuchsia.gizmo.library_cc",
+        ":fuchsia.examples.gizmo.bind_cc",
         # This is a C++ lib from our manually created FIDL based bind library.
-        ":fuchsia.gizmo.protocol_bindlib_cc",
-        ":fuchsia.gizmo.protocol_cc",
+        ":fuchsia.examples.gizmo_bindlib_cc",
+        ":fuchsia.examples.gizmo_cc",
         # This is a C++ lib from an SDK FIDL based bind library.
         "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_bindlib_cc",
         "@fuchsia_sdk//pkg/driver2-llcpp",

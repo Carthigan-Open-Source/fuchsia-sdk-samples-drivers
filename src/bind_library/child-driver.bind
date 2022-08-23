@@ -4,12 +4,12 @@
 // [START bind_rules]
 using fuchsia.acpi;
 using fuchsia.device.fs;
-using fuchsia.gizmo.library;
-using fuchsia.gizmo.protocol;
+using fuchsia.examples.gizmo.bind;
+using fuchsia.examples.gizmo;
 
 fuchsia.BIND_PROTOCOL == fuchsia.acpi.BIND_PROTOCOL.DEVICE;
 fuchsia.acpi.hid == "GOOG";
 fuchsia.device.fs.Exporter == fuchsia.device.fs.Exporter.ZirconTransport;
-fuchsia.gizmo.library.Name == "GIZMO";
-fuchsia.gizmo.protocol.TestingProtocol == fuchsia.gizmo.protocol.TestingProtocol.ZirconTransport;
+fuchsia.examples.gizmo.bind.Name == "GIZMO";
+fuchsia.examples.gizmo.TestingProtocol == fuchsia.examples.gizmo.TestingProtocol.ZirconTransport;
 // [END bind_rules]

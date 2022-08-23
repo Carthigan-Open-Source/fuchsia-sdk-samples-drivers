@@ -6,8 +6,8 @@
 #define FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_H_
 
 #include <fidl/fuchsia.driver.framework/cpp/wire.h>
+#include <fidl/fuchsia.examples.i2c.temperature/cpp/wire.h>
 #include <fidl/fuchsia.hardware.i2c/cpp/wire.h>
-#include <fidl/sample.i2ctemperature/cpp/wire.h>
 #include <lib/driver2/namespace.h>
 #include <lib/driver2/structured_logger.h>
 #include <lib/fdf/cpp/dispatcher.h>
@@ -19,7 +19,7 @@
 namespace i2c_temperature {
 
 // Sample driver for a virtual temperature sensor device connected to an I2C bus controller.
-class I2cTemperatureDriver : public fidl::WireServer<sample_i2ctemperature::Device> {
+class I2cTemperatureDriver : public fidl::WireServer<fuchsia_examples_i2c_temperature::Device> {
  public:
   I2cTemperatureDriver(async_dispatcher_t* dispatcher,
                        fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
@@ -40,7 +40,7 @@ class I2cTemperatureDriver : public fidl::WireServer<sample_i2ctemperature::Devi
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
-  // sample.i2ctemperature/Device:
+  // fuchsia.examples.i2c.temperature/Device:
   void ReadTemperature(ReadTemperatureRequestView request,
                        ReadTemperatureCompleter::Sync& completer);
   void ResetSensor(ResetSensorRequestView request, ResetSensorCompleter::Sync& completer);

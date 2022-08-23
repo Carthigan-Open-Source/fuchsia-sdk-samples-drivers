@@ -17,11 +17,11 @@
     ],
     // Provide the temperature device capability to other components
     capabilities: [
-        { protocol: 'sample.i2ctemperature.Device' },
+        { service: 'fuchsia.examples.i2c.temperature.Service' },
     ],
     expose: [
         {
-            protocol: 'sample.i2ctemperature.Device',
+            service: 'fuchsia.examples.i2c.temperature.Service',
             from: 'self',
         },
     ],

@@ -17,7 +17,7 @@
 // [END imports]
 
 // [START fidl_imports]
-#include <fidl/fuchsia.hardware.qemuedu/cpp/wire.h>
+#include <fidl/fuchsia.examples.qemuedu/cpp/wire.h>
 // [END fidl_imports]
 
 // [START device_path]
@@ -58,8 +58,8 @@ long parse_positive_long(const char* number) {
 // [END cli_helpers]
 
 // [START device_client]
-// Open a FIDL client connection to the fuchsia.hardware.qemuedu.Device
-fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
+// Open a FIDL client connection to the fuchsia.examples.qemuedu.Device
+fidl::WireSyncClient<fuchsia_examples_qemuedu::Device> OpenDevice() {
   int device = open(kEduDevicePath, O_RDWR);
 
   if (device < 0) {
@@ -67,7 +67,7 @@ fidl::WireSyncClient<fuchsia_hardware_qemuedu::Device> OpenDevice() {
     return {};
   }
 
-  fidl::ClientEnd<fuchsia_hardware_qemuedu::Device> client_end;
+  fidl::ClientEnd<fuchsia_examples_qemuedu::Device> client_end;
   zx_status_t st = fdio_get_service_handle(device, client_end.channel().reset_and_get_address());
   if (st != ZX_OK) {
     fprintf(stderr, "Failed to get service handle: %s\n", zx_status_get_string(st));
