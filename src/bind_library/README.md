@@ -1,4 +1,4 @@
-# Bind library code generation driver sample
+# Bind library code generation sample
 
 This project is a sample of the bind library code generation feature. It contaains
 two drivers, a parent and child.
@@ -9,35 +9,46 @@ C++ library to showcase its usage in code.
 The child driver will bind to this node by specifying in its bind rules
 the node properties the parent driver has specified.
 
-To run this sample you can use the QEMU emulator which can be started by following steps 1-5 from
-[start-the-emulator](https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver#start-the-emulator).
+## Building
 
-Then you can use Bazel to run both the parent and child drivers.
+To build the driver components, run the following commands:
 
-Run the parent:
-
-```posix-terminal
-bazel run --config=fuchsia_x64 //src/bind_library:parent_pkg.parent_component
+```
+tools/bazel build --config=fuchsia_x64 //src/bind_library:parent_pkg
+tools/bazel build --config=fuchsia_x64 //src/bind_library:child_pkg
 ```
 
-Confirm that the parent driver was bound to a node.
+## Running
 
-Run the child:
-```posix-terminal
-bazel run --config=fuchsia_x64 //src/bind_library:child_pkg.child_component
-```
+Use the following commands to load the driver components on a target device:
 
-Confirm that the child driver was bound to a node.
+1.  Load the parent driver component:
 
-You can check the logs of these drivers using:
+    ```
+    tools/bazel run --config=fuchsia_x64 //src/bind_library/parent:pkg.component
+    ```
 
-```posix-terminal
-ffx log --tags driver --filter universe-pkg-drivers
-```
+1.  Run the child driver component:
+
+    ```
+    tools/bazel run --config=fuchsia_x64 //src/bind_library/child:pkg.component
+    ```
+
+1.  Open the device log viewer:
+
+    ```
+    tools/ffx log --tags driver --filter universe-pkg-drivers
+    ```
 
 You should see the following logs:
 
-```none {:.devsite-disable-click-to-copy}
+```
 [parent-driver.cc:128] Received TestingProtocol.Get request.
 [child-driver.cc:46] Succeeded!
 ```
+
+## Source layout
+
+*   `parent/` — Source code of the parent driver component.
+*   `child/` — Source code of the child driver component.
+*   `lib/` — FIDL and bind libraries shared between the two components.

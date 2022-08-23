@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "src/bind_library/parent-driver.h"
+#include "parent-driver.h"
 
 // [START bind_imports]
 #include <bind/fuchsia/device/fs/cpp/bind.h>

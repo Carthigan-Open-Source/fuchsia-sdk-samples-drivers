@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#include "src/bind_library/child-driver.h"
+#include "child-driver.h"
 
 #include <fidl/fuchsia.examples.gizmo/cpp/wire.h>
 

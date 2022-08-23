@@ -1,0 +1,66 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_cc_binary",
+    "fuchsia_component_manifest",
+    "fuchsia_driver_bytecode_bind_rules",
+    "fuchsia_driver_component",
+    "fuchsia_package",
+)
+
+cc_binary(
+    name = "child_driver",
+    srcs = [
+        "child-driver.cc",
+        "child-driver.h",
+    ],
+    linkshared = True,
+    deps = [
+        "//src/bind_library/lib:fuchsia.examples.gizmo_cc",
+        "@fuchsia_sdk//pkg/driver2-llcpp",
+        "@fuchsia_sdk//pkg/sys_component_llcpp",
+    ],
+)
+
+#[START bind_rules]
+fuchsia_driver_bytecode_bind_rules(
+    name = "bind_bytecode",
+    output = "child-driver.bindbc",
+    rules = "child-driver.bind",
+    deps = [
+        # This bind library is one we created manually.
+        "//src/bind_library/lib:fuchsia.examples.gizmo.bind",
+        # This bind library is from a FIDL library that we created manually.
+        "//src/bind_library/lib:fuchsia.examples.gizmo_bindlib",
+        # This bind library is from an SDK FIDL library.
+        "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_bindlib",
+    ],
+)
+#[END bind_rules]
+
+fuchsia_component_manifest(
+    name = "manifest",
+    src = "meta/child-driver.cml",
+    includes = [
+        "@fuchsia_sdk//pkg/syslog:client",
+    ],
+)
+
+fuchsia_driver_component(
+    name = "component",
+    bind_bytecode = ":bind_bytecode",
+    driver_lib = ":child_driver",
+    manifest = ":manifest",
+)
+
+fuchsia_package(
+    name = "pkg",
+    package_name = "child_pkg",
+    visibility = ["//visibility:public"],
+    deps = [
+        ":component",
+    ],
+)

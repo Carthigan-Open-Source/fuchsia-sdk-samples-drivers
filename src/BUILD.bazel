@@ -14,8 +14,8 @@ fuchsia_package_repository(
     deps = [
         "//src/acpi_multiply/controller:pkg",
         "//src/acpi_multiply/driver:pkg",
-        "//src/bind_library:child_pkg",
-        "//src/bind_library:parent_pkg",
+        "//src/bind_library/child:pkg",
+        "//src/bind_library/parent:pkg",
         "//src/composite_sample:pkg",
         "//src/example_driver:pkg",
         "//src/i2c_temperature/controller:pkg",
