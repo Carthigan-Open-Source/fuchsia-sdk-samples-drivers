@@ -26,15 +26,22 @@ zx::status<std::unique_ptr<I2cTemperatureDriver>> I2cTemperatureDriver::Start(
 }
 
 zx::status<> I2cTemperatureDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
+  // Connect to the I2C bus controller.
+  auto channel_result = SetupI2cChannel();
+  if (channel_result.is_error()) {
+    return channel_result.take_error();
+  }
+
   // Serve the fuchsia.examples.i2c.temperature/Device protocol to clients through the
   // fuchsia.examples.i2c.temperature/Service wrapper.
   component::ServiceHandler handler;
   fuchsia_examples_i2c_temperature::Service::Handler service(&handler);
 
   auto device_handler =
-      [this](fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> server_end) -> void {
-    fidl::BindServer<fidl::WireServer<fuchsia_examples_i2c_temperature::Device>>(
-        dispatcher_, std::move(server_end), this);
+      [this](fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> request) -> void {
+    auto server_impl = std::make_unique<I2cTemperatureServer>(ns_, dispatcher_, i2c_channel_);
+    fidl::BindServer(dispatcher_, std::move(request), std::move(server_impl),
+                     std::mem_fn(&I2cTemperatureServer::OnUnbound));
   };
   auto result = service.add_device(device_handler);
   ZX_ASSERT(result.is_ok());
@@ -49,12 +56,6 @@ zx::status<> I2cTemperatureDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> ou
   if (status.is_error()) {
     FDF_SLOG(ERROR, "Failed to serve outgoing directory", KV("status", status.status_string()));
     return status.take_error();
-  }
-
-  // Connect to the I2C bus controller.
-  auto channel_result = SetupI2cChannel();
-  if (channel_result.is_error()) {
-    return channel_result.take_error();
   }
 
   // Reset the sensor.
@@ -79,10 +80,6 @@ zx::status<> I2cTemperatureDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> ou
 
 // Connect to the `fuchsia.hardware.i2c/Device` protocol offered by the parent device node.
 zx::status<> I2cTemperatureDriver::SetupI2cChannel() {
-  if (i2c_channel_) {
-    return zx::ok();
-  }
-
   auto client_endpoint = ns_.Connect<fuchsia_hardware_i2c::Device>();
   if (client_endpoint.status_value() != ZX_OK) {
     FDF_SLOG(ERROR, "Failed to setup I2cChannel", KV("status", client_endpoint.status_string()));
@@ -90,21 +87,22 @@ zx::status<> I2cTemperatureDriver::SetupI2cChannel() {
   }
 
   auto i2c_client = fidl::WireClient(std::move(*client_endpoint), dispatcher_);
-  i2c_channel_ = std::make_unique<I2cChannel>(std::move(i2c_client));
+  i2c_channel_ = std::make_shared<I2cChannel>(std::move(i2c_client));
   return zx::ok();
 }
 
 // Protocol method in `fuchsia.examples.i2c.temperature` to return the current temperature
-void I2cTemperatureDriver::ReadTemperature(ReadTemperatureRequestView request,
+void I2cTemperatureServer::ReadTemperature(ReadTemperatureRequestView request,
                                            ReadTemperatureCompleter::Sync &completer) {
-  auto channel_status = SetupI2cChannel();
-  if (channel_status.is_error()) {
-    completer.ReplyError(channel_status.status_value());
+  auto channel = i2c_channel_.lock();
+  if (!channel) {
+    FDF_LOG(ERROR, "Unable to access I2C channel.");
+    completer.ReplyError(ZX_ERR_BAD_STATE);
     return;
   }
 
   // Send a command to start the measurement.
-  auto status = i2c_channel_->Write16(kStartMeasurementCommand);
+  auto status = channel->Write16(kStartMeasurementCommand);
   if (status.is_error()) {
     FDF_SLOG(ERROR, "Failed to send measurement command: ", KV("status", status.status_string()));
     completer.ReplyError(status.status_value());
@@ -112,7 +110,7 @@ void I2cTemperatureDriver::ReadTemperature(ReadTemperatureRequestView request,
   }
 
   // Read the temperature measurement.
-  auto temp_result = i2c_channel_->Read16();
+  auto temp_result = channel->Read16();
   if (temp_result.is_error()) {
     FDF_SLOG(ERROR, "Failed to read temperature: ", KV("status", temp_result.status_string()));
     completer.ReplyError(temp_result.status_value());
@@ -125,15 +123,17 @@ void I2cTemperatureDriver::ReadTemperature(ReadTemperatureRequestView request,
 }
 
 // Protocol method in `fuchsia.examples.i2c.temperature` to reset the temperature senseor
-void I2cTemperatureDriver::ResetSensor(ResetSensorRequestView request,
+void I2cTemperatureServer::ResetSensor(ResetSensorRequestView request,
                                        ResetSensorCompleter::Sync &completer) {
-  auto channel_status = SetupI2cChannel();
-  if (channel_status.is_error()) {
-    completer.ReplyError(channel_status.status_value());
+  auto channel = i2c_channel_.lock();
+  if (!channel) {
+    FDF_LOG(ERROR, "Unable to access I2C channel.");
+    completer.ReplyError(ZX_ERR_BAD_STATE);
     return;
   }
 
-  auto result = i2c_channel_->Write16(kSoftResetCommand);
+  // Send the reset command.
+  auto result = channel->Write16(kSoftResetCommand);
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to send reset command: ", KV("status", result.status_string()));
     completer.ReplyError(result.status_value());

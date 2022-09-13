@@ -42,8 +42,14 @@ zx::status<> InputSampleDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgo
   }
 
   // Add the fuchsia.input.report/InputDevice protocol to be served as "/svc/input-sample"
-  // TODO (fxbug.dev/103199): migrate once fuchsia.input.report InputDevice is discoverable
-  auto result = outgoing_.AddProtocol<fuchsia_input_report::InputDevice>(this, Name());
+  auto result = outgoing_.AddProtocol<fuchsia_input_report::InputDevice>(
+      [this](fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
+        auto server_impl =
+            std::make_unique<InputSampleServer>(ns_, dispatcher_, input_report_readers_);
+        fidl::BindServer(dispatcher_, std::move(request), std::move(server_impl),
+                         std::mem_fn(&InputSampleServer::OnUnbound));
+      },
+      Name());
   if (result.status_value() != ZX_OK) {
     return result;
   }
@@ -80,6 +86,8 @@ zx::status<> InputSampleDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgo
   }
 
   // Start sending fake reports
+  input_report_readers_ =
+      std::make_shared<input_report_reader::InputReportReaderManager<SampleInputReport>>();
   SendFakeReport();
 
   return zx::ok();
@@ -119,7 +127,7 @@ void InputSampleDriver::SendFakeReport() {
   report_.rel_y++;
 
   // Send fake mouse report
-  input_report_readers_.SendReportToAllReaders(report_);
+  input_report_readers_->SendReportToAllReaders(report_);
 
   // Run again in 1 second
   async::PostDelayedTask(
@@ -127,16 +135,24 @@ void InputSampleDriver::SendFakeReport() {
 }
 
 // Protocol method for `fuchsia.input.report/InputDevice` to begin serving input reports
-void InputSampleDriver::GetInputReportsReader(GetInputReportsReaderRequestView request,
+void InputSampleServer::GetInputReportsReader(GetInputReportsReaderRequestView request,
                                               GetInputReportsReaderCompleter::Sync& completer) {
-  zx_status_t status = input_report_readers_.CreateReader(dispatcher_, std::move(request->reader));
+  auto reader_manager = input_report_readers_.lock();
+  if (!reader_manager) {
+    FDF_LOG(ERROR, "Unable to access InputReport reader manager.");
+    request->reader.Close(ZX_ERR_BAD_STATE);
+    return;
+  }
+
+  zx_status_t status = reader_manager->CreateReader(dispatcher_, std::move(request->reader));
   if (status != ZX_OK) {
     FDF_LOG(ERROR, "Could not create input report reader: %d", status);
+    request->reader.Close(ZX_ERR_BAD_STATE);
   }
 }
 
 // Protocol method for `fuchsia.input.report/InputDevice` to return the device descriptor
-void InputSampleDriver::GetDescriptor(GetDescriptorRequestView request,
+void InputSampleServer::GetDescriptor(GetDescriptorRequestView request,
                                       GetDescriptorCompleter::Sync& completer) {
   fidl::Arena allocator;
   auto descriptor = fuchsia_input_report::wire::DeviceDescriptor::Builder(allocator);

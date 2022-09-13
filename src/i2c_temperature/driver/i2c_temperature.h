@@ -18,8 +18,36 @@
 
 namespace i2c_temperature {
 
+// FIDL server implementation for the `fuchsia.examples.i2c.temperature/Device` protocol
+class I2cTemperatureServer : public fidl::WireServer<fuchsia_examples_i2c_temperature::Device> {
+ public:
+  explicit I2cTemperatureServer(driver::Namespace& ns, async_dispatcher_t* dispatcher,
+                                std::weak_ptr<I2cChannel> i2c_channel)
+      : i2c_channel_(i2c_channel) {
+    auto logger_result = driver::Logger::Create(ns, dispatcher, "i2c-temperature-server");
+    ZX_ASSERT(logger_result.is_ok());
+    logger_ = std::move(*logger_result);
+  }
+
+  void ReadTemperature(ReadTemperatureRequestView request,
+                       ReadTemperatureCompleter::Sync& completer) override;
+  void ResetSensor(ResetSensorRequestView request, ResetSensorCompleter::Sync& completer) override;
+
+  // This method is called when a server connection is torn down.
+  void OnUnbound(fidl::UnbindInfo info,
+                 fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> server_end) {
+    if (!info.is_user_initiated()) {
+      FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
+    }
+  }
+
+ private:
+  driver::Logger logger_;
+  std::weak_ptr<I2cChannel> i2c_channel_;
+};
+
 // Sample driver for a virtual temperature sensor device connected to an I2C bus controller.
-class I2cTemperatureDriver : public fidl::WireServer<fuchsia_examples_i2c_temperature::Device> {
+class I2cTemperatureDriver {
  public:
   I2cTemperatureDriver(async_dispatcher_t* dispatcher,
                        fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
@@ -40,11 +68,6 @@ class I2cTemperatureDriver : public fidl::WireServer<fuchsia_examples_i2c_temper
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
-  // fuchsia.examples.i2c.temperature/Device:
-  void ReadTemperature(ReadTemperatureRequestView request,
-                       ReadTemperatureCompleter::Sync& completer);
-  void ResetSensor(ResetSensorRequestView request, ResetSensorCompleter::Sync& completer);
-
  private:
   zx::status<> Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
 
@@ -58,7 +81,7 @@ class I2cTemperatureDriver : public fidl::WireServer<fuchsia_examples_i2c_temper
   driver::Namespace ns_;
   driver::Logger logger_;
 
-  std::unique_ptr<I2cChannel> i2c_channel_;
+  std::shared_ptr<I2cChannel> i2c_channel_;
 };
 
 }  // namespace i2c_temperature

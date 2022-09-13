@@ -8,20 +8,43 @@
 #include <fidl/fuchsia.driver.framework/cpp/wire.h>
 #include <fidl/fuchsia.examples.acpi.multiply/cpp/wire.h>
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <lib/async/cpp/irq.h>
 #include <lib/driver2/logger.h>
 #include <lib/driver2/namespace.h>
 #include <lib/fdf/cpp/dispatcher.h>
-#include <lib/mmio/mmio-buffer.h>
 #include <lib/sys/component/llcpp/outgoing_directory.h>
-#include <lib/zx/interrupt.h>
 
-#include <list>
+#include "multiplier.h"
 
 namespace acpi_multiply {
 
+// FIDL server implementation for the `fuchsia.examples.acpi.multiply/Device` protocol
+class AcpiMultiplyServer : public fidl::WireServer<fuchsia_examples_acpi_multiply::Device> {
+ public:
+  explicit AcpiMultiplyServer(driver::Namespace& ns, async_dispatcher_t* dispatcher,
+                              std::weak_ptr<AcpiMultiplier> multiplier)
+      : multiplier_(multiplier) {
+    auto logger_result = driver::Logger::Create(ns, dispatcher, "acpi-multiply-server");
+    ZX_ASSERT(logger_result.is_ok());
+    logger_ = std::move(*logger_result);
+  }
+
+  void Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) override;
+
+  // This method is called when a server connection is torn down.
+  void OnUnbound(fidl::UnbindInfo info,
+                 fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> server_end) {
+    if (!info.is_user_initiated()) {
+      FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
+    }
+  }
+
+ private:
+  driver::Logger logger_;
+  std::weak_ptr<AcpiMultiplier> multiplier_;
+};
+
 // Sample driver for a virtual "multiplier" device described using ACPI.
-class AcpiMultiplyDriver : public fidl::WireServer<fuchsia_examples_acpi_multiply::Device> {
+class AcpiMultiplyDriver {
  public:
   AcpiMultiplyDriver(async_dispatcher_t* dispatcher,
                      fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
@@ -42,42 +65,18 @@ class AcpiMultiplyDriver : public fidl::WireServer<fuchsia_examples_acpi_multipl
       fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
       driver::Logger logger);
 
-  // fuchsia.examples.acpi.multiply/Device:
-  void Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer);
-
  private:
-  struct Operation {
-    // Operands to the multiply.
-    uint32_t a;
-    uint32_t b;
-    // Completer.
-    MultiplyCompleter::Async completer;
-  };
-
   zx::status<> Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
 
-  void HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* irq, zx_status_t status,
-                 const zx_packet_interrupt_t* interrupt);
-
-  void DoMultiply(Operation operation) __TA_REQUIRES(completer_lock_);
-
   async_dispatcher_t* const dispatcher_;
-  std::optional<fdf::MmioBuffer> mmio_;
-  zx::interrupt irq_;
-  async::IrqMethod<AcpiMultiplyDriver, &AcpiMultiplyDriver::HandleIrq> irq_method_{this};
-  fidl::WireSyncClient<fuchsia_hardware_acpi::Device> acpi_;
-
-  // TODO(fxbug.dev/99975): This will no longer be necessary once interrupts can be handled without
-  // spawning a separate dispatcher thread.
-  std::mutex completer_lock_;
-  std::optional<MultiplyCompleter::Async> cur_completer_ __TA_GUARDED(completer_lock_);
-  std::list<Operation> operation_queue_ __TA_GUARDED(completer_lock_);
 
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
 
   component::OutgoingDirectory outgoing_;
   driver::Namespace ns_;
   driver::Logger logger_;
+
+  std::shared_ptr<AcpiMultiplier> multiplier_;
 
   // Used by the self-test.
   fidl::WireClient<fuchsia_examples_acpi_multiply::Device> client_;

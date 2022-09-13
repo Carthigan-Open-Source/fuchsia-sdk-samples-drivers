@@ -12,8 +12,6 @@
 #include <zircon/errors.h>
 #include <zircon/types.h>
 
-#include "registers.h"
-
 namespace acpi_multiply {
 
 zx::status<std::unique_ptr<AcpiMultiplyDriver>> AcpiMultiplyDriver::Start(
@@ -31,15 +29,33 @@ zx::status<std::unique_ptr<AcpiMultiplyDriver>> AcpiMultiplyDriver::Start(
 }
 
 zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
+  // Connect to the ACPI protocol exposed by the parent driver.
+  auto client_endpoint = ns_.Connect<fuchsia_hardware_acpi::Device>();
+  if (client_endpoint.is_error()) {
+    FDF_SLOG(ERROR, "Failed to connect to ACPI", KV("status", client_endpoint.status_string()));
+    return client_endpoint.take_error();
+  }
+  auto acpi_client = fidl::WireSyncClient(std::move(*client_endpoint));
+
+  // Initialize ACPI hardware resources
+  multiplier_ = std::make_shared<AcpiMultiplier>(ns_, dispatcher_, std::move(acpi_client));
+  auto init_result = multiplier_->SetupMmioAndInterrupts();
+  if (init_result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to initialize ACPI resources.",
+             KV("status", init_result.status_string()));
+    return init_result.take_error();
+  }
+
   // Serve the fuchsia.examples.acpi.multiply/Device protocol to clients through the
   // fuchsia.examples.acpi.multiply/Service wrapper.
   component::ServiceHandler handler;
   fuchsia_examples_acpi_multiply::Service::Handler service(&handler);
 
   auto device_handler =
-      [this](fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> server_end) -> void {
-    fidl::BindServer<fidl::WireServer<fuchsia_examples_acpi_multiply::Device>>(
-        dispatcher_, std::move(server_end), this);
+      [this](fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> request) -> void {
+    auto server_impl = std::make_unique<AcpiMultiplyServer>(ns_, dispatcher_, multiplier_);
+    fidl::BindServer(dispatcher_, std::move(request), std::move(server_impl),
+                     std::mem_fn(&AcpiMultiplyServer::OnUnbound));
   };
   auto result = service.add_device(device_handler);
   ZX_ASSERT(result.is_ok());
@@ -56,39 +72,6 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
     return status.take_error();
   }
 
-  // Connect to the ACPI protocol exposed by the parent driver.
-  auto client = ns_.Connect<fuchsia_hardware_acpi::Device>();
-  if (client.is_error()) {
-    FDF_SLOG(ERROR, "Failed to connect to ACPI", KV("status", client.status_string()));
-    return client.take_error();
-  }
-  acpi_.Bind(std::move(client.value()));
-
-  // Get interrupt.
-  auto irq_result = acpi_->MapInterrupt(0);
-  if (!irq_result.ok() || irq_result->is_error()) {
-    return irq_result.ok() ? irq_result->take_error() : zx::error(irq_result.error().status());
-  }
-
-  irq_ = std::move(irq_result->value()->irq);
-  // Start listening for interrupts.
-  irq_method_.set_object(irq_.get());
-  irq_method_.Begin(dispatcher_);
-
-  // Get MMIO region.
-  auto mmio_result = acpi_->GetMmio(0);
-  if (!mmio_result.ok() || mmio_result->is_error()) {
-    return mmio_result.ok() ? mmio_result->take_error() : zx::error(mmio_result.error().status());
-  }
-
-  auto& mmio = mmio_result->value()->mmio;
-  auto buf_result = fdf::MmioBuffer::Create(mmio.offset, mmio.size, std::move(mmio.vmo),
-                                            ZX_CACHE_POLICY_UNCACHED_DEVICE);
-  if (buf_result.is_error()) {
-    return buf_result.take_error();
-  }
-  mmio_ = std::move(buf_result.value());
-
   // This is not strictly necessary, but it does a multiplication to prove that the driver
   // behaves as expected.
   async::PostTask(dispatcher_, [this]() {
@@ -98,7 +81,9 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
       return;
     }
 
-    fidl::BindServer(dispatcher_, std::move(endpoints->server), this);
+    auto server_impl = std::make_unique<AcpiMultiplyServer>(ns_, dispatcher_, multiplier_);
+    fidl::BindServer(dispatcher_, std::move(endpoints->server), std::move(server_impl),
+                     std::mem_fn(&AcpiMultiplyServer::OnUnbound));
     client_.Bind(std::move(endpoints->client), dispatcher_);
     // Do the multiply
     client_->Multiply(UINT32_MAX, 9)
@@ -133,82 +118,29 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
 }
 
 // Protocol method in `fuchsia.examples.acpi.multiply` to execute a multiply operation
-void AcpiMultiplyDriver::Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) {
-  std::scoped_lock lock(completer_lock_);
-  // Queue operations if there is already one in-flight.
-  if (cur_completer_.has_value()) {
-    operation_queue_.emplace_back(Operation{
-        .a = request->a,
-        .b = request->b,
-        .completer = completer.ToAsync(),
-    });
-    return;
-  }
-
-  DoMultiply(Operation{
-      .a = request->a,
-      .b = request->b,
-      .completer = completer.ToAsync(),
-  });
-}
-
-// Call the underlying hardware resources (MMIO, Interrupt) to perform a multiply operation.
-void AcpiMultiplyDriver::DoMultiply(Operation operation) {
-  // Write the operands to the two MMIO registers.
-  MultiplyArgumentReg::Get(true).FromValue(0).set_operand(operation.a).WriteTo(&mmio_.value());
-  MultiplyArgumentReg::Get(false).FromValue(0).set_operand(operation.b).WriteTo(&mmio_.value());
-
-  cur_completer_ = std::move(operation.completer);
-  fidl::Arena arena;
-  // Call the ACPI method that will trigger the multiply operation.
-  auto result =
-      acpi_->EvaluateObject(fidl::StringView::FromExternal("_MUL"),
-                            fuchsia_hardware_acpi::wire::EvaluateObjectMode::kPlainObject,
-                            fidl::VectorView<fuchsia_hardware_acpi::wire::Object>(arena, 0));
-  if (!result.ok() || result->is_error()) {
-    FDF_SLOG(ERROR, "Failed to send EvaluateObject",
-             KV("error", (const char*)(result.ok() ? std::to_string(result->error_value()).data()
-                                                   : result.FormatDescription().data())));
-    cur_completer_->ReplyError(ZX_ERR_INTERNAL);
-    cur_completer_ = std::nullopt;
-    return;
-  }
-
-  // We will receive an interrupt when the operation is done.
-}
-
-// Callback when the ACPI device raises an interrupt, signaling the multiply operation is complete.
-void AcpiMultiplyDriver::HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* irq,
-                                   zx_status_t status, const zx_packet_interrupt_t* interrupt) {
-  irq_.ack();
-  std::scoped_lock lock(completer_lock_);
-  if (!cur_completer_.has_value()) {
-    FDF_LOG(ERROR, "Spurious interrupt!");
-    return;
-  }
-  auto completer = std::move(cur_completer_.value());
-  cur_completer_ = std::nullopt;
-  if (status != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to wait for interrupt", KV("status", zx_status_get_string(status)));
-    completer.ReplyError(status);
-    return;
-  }
-
-  auto status_reg = MultiplyStatusReg::Get().ReadFrom(&mmio_.value());
-  if (!status_reg.finished()) {
-    FDF_LOG(ERROR, "Interrupt came too soon!");
+void AcpiMultiplyServer::Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) {
+  auto multiplier = multiplier_.lock();
+  if (!multiplier) {
+    FDF_LOG(ERROR, "Unable to access ACPI resources.");
     completer.ReplyError(ZX_ERR_BAD_STATE);
     return;
   }
 
-  auto result = MultiplyResultReg::Get().ReadFrom(&mmio_.value());
-  completer.ReplySuccess(result.result(), status_reg.overflow());
+  multiplier->QueueMultiplyOperation(AcpiMultiplier::Operation{
+      .a = request->a,
+      .b = request->b,
+      .callback =
+          [completer =
+               completer.ToAsync()](zx::status<AcpiMultiplier::MultiplyResult> status) mutable {
+            if (status.is_error()) {
+              completer.ReplyError(status.error_value());
+              return;
+            }
 
-  // Start the next operation if there is one.
-  if (!operation_queue_.empty()) {
-    DoMultiply(std::move(operation_queue_.front()));
-    operation_queue_.pop_front();
-  }
+            AcpiMultiplier::MultiplyResult result = status.value();
+            completer.ReplySuccess(result.value, result.overflow);
+          },
+  });
 }
 
 }  // namespace acpi_multiply

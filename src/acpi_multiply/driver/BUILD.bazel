@@ -26,6 +26,8 @@ cc_binary(
     srcs = [
         "acpi_multiply.cc",
         "acpi_multiply.h",
+        "multiplier.cc",
+        "multiplier.h",
     ],
     linkshared = True,
     deps = [

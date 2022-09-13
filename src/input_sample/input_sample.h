@@ -32,27 +32,19 @@ struct SampleInputReport {
       fidl::AnyArena& arena);
 };
 
-class InputSampleDriver : public fidl::WireServer<fuchsia_input_report::InputDevice> {
+// FIDL server implementation for the `fuchsia.input.report/InputDevice` protocol
+class InputSampleServer : public fidl::WireServer<fuchsia_input_report::InputDevice> {
  public:
-  InputSampleDriver(async_dispatcher_t* dispatcher,
-                    fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
-                    driver::Namespace ns, driver::Logger logger)
-      : dispatcher_(dispatcher),
-        outgoing_(component::OutgoingDirectory::Create(dispatcher)),
-        node_(std::move(node)),
-        ns_(std::move(ns)),
-        logger_(std::move(logger)) {}
-  virtual ~InputSampleDriver() = default;
+  explicit InputSampleServer(
+      driver::Namespace& ns, async_dispatcher_t* dispatcher,
+      std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
+          input_report_readers)
+      : dispatcher_(dispatcher), input_report_readers_(input_report_readers) {
+    auto logger_result = driver::Logger::Create(ns, dispatcher, "input-sample-server");
+    ZX_ASSERT(logger_result.is_ok());
+    logger_ = std::move(*logger_result);
+  }
 
-  static constexpr const char* Name() { return "input-sample"; }
-
-  static zx::status<std::unique_ptr<InputSampleDriver>> Start(
-      fuchsia_driver_framework::wire::DriverStartArgs& start_args,
-      fdf::UnownedDispatcher dispatcher,
-      fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
-      driver::Logger logger);
-
-  // fuchsia.input.report/InputDevice:
   void GetInputReportsReader(GetInputReportsReaderRequestView request,
                              GetInputReportsReaderCompleter::Sync& completer) override;
   void GetDescriptor(GetDescriptorRequestView request,
@@ -75,6 +67,42 @@ class InputSampleDriver : public fidl::WireServer<fuchsia_input_report::InputDev
     completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
   }
 
+  // This method is called when a server connection is torn down.
+  void OnUnbound(fidl::UnbindInfo info,
+                 fidl::ServerEnd<fuchsia_input_report::InputDevice> server_end) {
+    if (!info.is_user_initiated()) {
+      FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
+    }
+  }
+
+ private:
+  driver::Logger logger_;
+  async_dispatcher_t* const dispatcher_;
+  std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
+      input_report_readers_;
+};
+
+// Sample driver for a virtual input device that generates input reports.
+class InputSampleDriver {
+ public:
+  InputSampleDriver(async_dispatcher_t* dispatcher,
+                    fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
+                    driver::Namespace ns, driver::Logger logger)
+      : dispatcher_(dispatcher),
+        outgoing_(component::OutgoingDirectory::Create(dispatcher)),
+        node_(std::move(node)),
+        ns_(std::move(ns)),
+        logger_(std::move(logger)) {}
+  virtual ~InputSampleDriver() = default;
+
+  static constexpr const char* Name() { return "input-sample"; }
+
+  static zx::status<std::unique_ptr<InputSampleDriver>> Start(
+      fuchsia_driver_framework::wire::DriverStartArgs& start_args,
+      fdf::UnownedDispatcher dispatcher,
+      fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
+      driver::Logger logger);
+
  private:
   zx::status<> Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
   void SendFakeReport();
@@ -85,7 +113,8 @@ class InputSampleDriver : public fidl::WireServer<fuchsia_input_report::InputDev
   driver::Namespace ns_;
   driver::Logger logger_;
 
-  input_report_reader::InputReportReaderManager<SampleInputReport> input_report_readers_;
+  std::shared_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
+      input_report_readers_;
   SampleInputReport report_;
 };
 
