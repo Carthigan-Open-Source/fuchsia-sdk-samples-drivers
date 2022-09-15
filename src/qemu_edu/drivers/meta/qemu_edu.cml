@@ -23,11 +23,11 @@
     // [START expose_capabilities]
     // Provide the device capability to other components
     capabilities: [
-        { service: 'fuchsia.hardware.qemuedu.Service' },
+        { service: 'fuchsia.examples.qemuedu.Service' },
     ],
     expose: [
         {
-            service: 'fuchsia.hardware.qemuedu.Service',
+            service: 'fuchsia.examples.qemuedu.Service',
             from: 'self',
         },
     ],

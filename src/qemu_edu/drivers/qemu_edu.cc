@@ -10,10 +10,6 @@
 #include "driver_compat.h"
 // [END compat_imports]
 
-// [START hw_imports]
-#include "registers.h"
-// [END hw_imports]
-
 // [START namespace_start]
 namespace qemu_edu {
 // [END namespace_start]
@@ -41,7 +37,7 @@ zx::status<std::unique_ptr<QemuEduDriver>> QemuEduDriver::Start(
 // Initialize this driver instance
 zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
                                 fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
-// [END run_method_start]
+  // [END run_method_start]
   // [START connect_device]
   // Connect to the parent device node.
   auto parent = edu_driver_compat::ConnectToParentDevice(&ns_, "default");
@@ -61,11 +57,14 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   if (!connect_result.ok()) {
     return zx::error(connect_result.status());
   }
+  auto pci_client =
+      fidl::WireSyncClient<fuchsia_hardware_pci::Device>(std::move(pci_endpoints->client));
   // [END connect_device]
 
   // [START hw_resources]
   // Map hardware resources from the PCI device
-  auto pci_status = MapInterruptAndMmio(std::move(pci_endpoints->client));
+  device_ = std::make_shared<edu_device::QemuEduDevice>(ns_, dispatcher, std::move(pci_client));
+  auto pci_status = device_->MapInterruptAndMmio();
   if (pci_status.is_error()) {
     return pci_status.take_error();
   }
@@ -73,7 +72,7 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
 
   // [START device_registers]
   // Report the version information from the edu device.
-  auto version_reg = edu_device_registers::Identification::Get().ReadFrom(&*mmio_);
+  auto version_reg = device_->IdentificationRegister();
   FDF_SLOG(INFO, "edu device version", KV("major", version_reg.major_version()),
            KV("minor", version_reg.minor_version()));
   // [END device_registers]
@@ -85,9 +84,10 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   fuchsia_examples_qemuedu::Service::Handler service(&handler);
 
   auto device_handler =
-      [this, dispatcher](fidl::ServerEnd<fuchsia_examples_qemuedu::Device> server_end) -> void {
-    fidl::BindServer<fidl::WireServer<fuchsia_examples_qemuedu::Device>>(
-        dispatcher, std::move(server_end), this);
+      [this, dispatcher](fidl::ServerEnd<fuchsia_examples_qemuedu::Device> request) -> void {
+    auto server_impl_ = std::make_shared<QemuEduServer>(ns_, dispatcher, device_);
+    fidl::BindServer(dispatcher, std::move(request), std::move(server_impl_),
+                     std::mem_fn(&QemuEduServer::OnUnbound));
   };
   auto result = service.add_device(device_handler);
   ZX_ASSERT(result.is_ok());
@@ -133,89 +133,24 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   }
   // [END serve_outgoing]
 
-// [START run_method_end]
+  // [START run_method_end]
   return zx::ok();
 }
 // [END run_method_end]
 
-// [START interrupt_mmio]
-// Initialize PCI device hardware resources
-zx::status<> QemuEduDriver::MapInterruptAndMmio(
-    fidl::ClientEnd<fuchsia_hardware_pci::Device> pci_client) {
-  auto pci = fidl::BindSyncClient(std::move(pci_client));
-
-  // Retrieve the Base Address Register (BAR) for PCI Region 0
-  auto bar = pci->GetBar(0);
-  if (!bar.ok()) {
-    FDF_SLOG(ERROR, "failed to get bar", KV("status", bar.status()));
-    return zx::error(bar.status());
-  }
-  if (bar->is_error()) {
-    FDF_SLOG(ERROR, "failed to get bar", KV("status", bar->error_value()));
-    return zx::error(bar->error_value());
-  }
-
-  // Create a Memory-Mapped I/O (MMIO) region over BAR0
-  {
-    auto& bar_result = bar->value()->result;
-    if (!bar_result.result.is_vmo()) {
-      FDF_SLOG(ERROR, "unexpected bar type");
-      return zx::error(ZX_ERR_NO_RESOURCES);
-    }
-    zx::status<fdf::MmioBuffer> mmio = fdf::MmioBuffer::Create(
-        0, bar_result.size, std::move(bar_result.result.vmo()), ZX_CACHE_POLICY_UNCACHED_DEVICE);
-    if (mmio.is_error()) {
-      FDF_SLOG(ERROR, "failed to map mmio", KV("status", mmio.status_value()));
-      return mmio.take_error();
-    }
-    mmio_ = *std::move(mmio);
-  }
-
-  // Configure interrupt handling for the device
-  auto result = pci->SetInterruptMode(fuchsia_hardware_pci::wire::InterruptMode::kLegacy, 1);
-  if (!result.ok()) {
-    FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result.status()));
-    return zx::error(result.status());
-  }
-  if (result->is_error()) {
-    FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result->error_value()));
-    return zx::error(result->error_value());
-  }
-
-  // Map the device's interrupt to a system IRQ
-  auto interrupt = pci->MapInterrupt(0);
-  if (!interrupt.ok()) {
-    FDF_SLOG(ERROR, "failed to map interrupt", KV("status", interrupt.status()));
-    return zx::error(interrupt.status());
-  }
-  if (interrupt->is_error()) {
-    FDF_SLOG(ERROR, "failed to map interrupt", KV("status", interrupt->error_value()));
-    return zx::error(interrupt->error_value());
-  }
-  irq_ = std::move(interrupt->value()->interrupt);
-
-  return zx::ok();
-}
-// [END interrupt_mmio]
-
 // [START compute_factorial]
 // Driver Service: Compute factorial on the edu device
-void QemuEduDriver::ComputeFactorial(ComputeFactorialRequestView request,
+void QemuEduServer::ComputeFactorial(ComputeFactorialRequestView request,
                                      ComputeFactorialCompleter::Sync& completer) {
-  // Write a value into the factorial register.
-  uint32_t input = request->input;
-
-  mmio_->Write32(input, edu_device_registers::kFactorialCompoutationOffset);
-
-  // Busy wait on the factorial status bit.
-  while (true) {
-    const auto status = edu_device_registers::Status::Get().ReadFrom(&*mmio_);
-    if (!status.busy())
-      break;
+  auto edu_device = device_.lock();
+  if (!edu_device) {
+    FDF_LOG(ERROR, "Unable to access device resources");
+    return;
   }
 
-  // Return the result.
-  uint32_t factorial = mmio_->Read32(edu_device_registers::kFactorialCompoutationOffset);
+  uint32_t input = request->input;
+
+  uint32_t factorial = edu_device->ComputeFactorial(input);
 
   FDF_SLOG(INFO, "Replying with", KV("factorial", factorial));
   completer.Reply(factorial);
@@ -224,16 +159,19 @@ void QemuEduDriver::ComputeFactorial(ComputeFactorialRequestView request,
 
 // [START liveness_check]
 // Driver Service: Complete a liveness check on the edu device
-void QemuEduDriver::LivenessCheck(LivenessCheckRequestView request,
+void QemuEduServer::LivenessCheck(LivenessCheckRequestView request,
                                   LivenessCheckCompleter::Sync& completer) {
+  auto edu_device = device_.lock();
+  if (!edu_device) {
+    FDF_LOG(ERROR, "Unable to access device resources");
+    return;
+  }
+
   constexpr uint32_t kChallenge = 0xdeadbeef;
   constexpr uint32_t kExpectedResponse = ~(kChallenge);
 
-  // Write the challenge and observe that the expected response is received.
-  mmio_->Write32(kChallenge, edu_device_registers::kLivenessCheckOffset);
-  auto value = mmio_->Read32(edu_device_registers::kLivenessCheckOffset);
-
-  const bool alive = value == kExpectedResponse;
+  uint32_t value = edu_device->LivenessCheck(kChallenge);
+  const bool alive = (value == kExpectedResponse);
 
   FDF_SLOG(INFO, "Replying with", KV("result", alive));
   completer.Reply(alive);

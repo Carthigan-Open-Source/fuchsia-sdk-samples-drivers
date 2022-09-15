@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_QEMU_EDU_DRIVER_COMPAT_H_
-#define SRC_QEMU_EDU_DRIVER_COMPAT_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_DRIVER_COMPAT_H_
+#define FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_DRIVER_COMPAT_H_
 
 // [START imports]
 #include <fidl/fuchsia.device.fs/cpp/wire.h>
@@ -73,4 +73,4 @@ zx::status<fidl::ServerEnd<fuchsia_io::Directory>> ExportDevfsEntry(const driver
 }  // namespace edu_driver_compat
 // [END namespace_end]
 
-#endif  // SRC_QEMU_EDU_DRIVER_COMPAT_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_DRIVER_COMPAT_H_

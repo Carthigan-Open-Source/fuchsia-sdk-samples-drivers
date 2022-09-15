@@ -30,8 +30,9 @@ cc_binary(
     srcs = [
         "qemu_edu.cc",
         "qemu_edu.h",
+        "edu_device.cc",
+        "edu_device.h",
         "driver_compat.h",
-        "registers.h",
     ],
     linkshared = True,
     deps = [
