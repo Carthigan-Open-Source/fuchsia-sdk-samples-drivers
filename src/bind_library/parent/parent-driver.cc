@@ -69,42 +69,47 @@ zx::status<> ParentDriver::AddChild() {
       fuchsia_component_decl::wire::Offer::WithService(arena, service_offer);
 
   // Set the properties of the node that the child will bind to based on the child-driver.bind
-  // [START add_properties]
-  uint32_t key_a = 1 /* BIND_PROTOCOL */;
-  uint32_t val_a = bind_fuchsia_acpi::BIND_PROTOCOL_DEVICE;
-  std::string key_b = bind_fuchsia_acpi::HID;
-  std::string val_b = "GOOG";
-  std::string key_c = bind_fuchsia_device_fs::EXPORTER;
-  std::string val_c = bind_fuchsia_device_fs::EXPORTER_ZIRCONTRANSPORT;
-  std::string key_d = bind_fuchsia_examples_gizmo_bind::NAME;
-  std::string val_d = "GIZMO";
-  std::string key_e = bind_fuchsia_examples_gizmo::TESTINGPROTOCOL;
-  std::string val_e = bind_fuchsia_examples_gizmo::TESTINGPROTOCOL_ZIRCONTRANSPORT;
-  // [END add_properties]
-  auto properties = fidl::VectorView<fdf::wire::NodeProperty>(arena, 5);
+  auto properties = fidl::VectorView<fdf::wire::NodeProperty>(arena, 6);
+  // [START add_bind_properties]
   properties[0] = fdf::wire::NodeProperty::Builder(arena)
-                      .key(fdf::wire::NodePropertyKey::WithIntValue(key_a))
-                      .value(fdf::wire::NodePropertyValue::WithIntValue(val_a))
+                      .key(fdf::wire::NodePropertyKey::WithIntValue(1 /* BIND_PROTOCOL */))
+                      .value(fdf::wire::NodePropertyValue::WithIntValue(
+                          bind_fuchsia_acpi::BIND_PROTOCOL_DEVICE))
                       .Build();
   properties[1] = fdf::wire::NodeProperty::Builder(arena)
-                      .key(fdf::wire::NodePropertyKey::WithStringValue(arena, key_b))
-                      .value(fdf::wire::NodePropertyValue::WithStringValue(arena, val_b))
+                      .key(fdf::wire::NodePropertyKey::WithStringValue(
+                          arena, bind_fuchsia_acpi::HID))
+                      .value(fdf::wire::NodePropertyValue::WithStringValue(arena, "GOOG"))
                       .Build();
+  properties[2] = fdf::wire::NodeProperty::Builder(arena)
+                      .key(fdf::wire::NodePropertyKey::WithStringValue(
+                          arena, bind_fuchsia_examples_gizmo_bind::MODELNAME))
+                      .value(fdf::wire::NodePropertyValue::WithStringValue(arena, "GIZMO3000"))
+                      .Build();
+  properties[3] = fdf::wire::NodeProperty::Builder(arena)
+                      .key(fdf::wire::NodePropertyKey::WithStringValue(
+                          arena, bind_fuchsia_examples_gizmo_bind::GIZMOTYPE))
+                      .value(fdf::wire::NodePropertyValue::WithEnumValue(
+                          arena, bind_fuchsia_examples_gizmo_bind::GIZMOTYPE_MEM_64K))
+                      .Build();
+  // [END add_bind_properties]
 
   // We are not actually offering the Exporter protocol to the child, nor using it from the child.
   // This is just to demonstrate access to these values through the auto-generated bind library.
-  properties[2] = fdf::wire::NodeProperty::Builder(arena)
-                      .key(fdf::wire::NodePropertyKey::WithStringValue(arena, key_c))
-                      .value(fdf::wire::NodePropertyValue::WithEnumValue(arena, val_c))
-                      .Build();
-  properties[3] = fdf::wire::NodeProperty::Builder(arena)
-                      .key(fdf::wire::NodePropertyKey::WithStringValue(arena, key_d))
-                      .value(fdf::wire::NodePropertyValue::WithStringValue(arena, val_d))
-                      .Build();
+  // [START add_fidl_bind_properties]
   properties[4] = fdf::wire::NodeProperty::Builder(arena)
-                      .key(fdf::wire::NodePropertyKey::WithStringValue(arena, key_e))
-                      .value(fdf::wire::NodePropertyValue::WithEnumValue(arena, val_e))
+                      .key(fdf::wire::NodePropertyKey::WithStringValue(
+                          arena, bind_fuchsia_device_fs::EXPORTER))
+                      .value(fdf::wire::NodePropertyValue::WithEnumValue(
+                          arena, bind_fuchsia_device_fs::EXPORTER_ZIRCONTRANSPORT))
                       .Build();
+  properties[5] = fdf::wire::NodeProperty::Builder(arena)
+                      .key(fdf::wire::NodePropertyKey::WithStringValue(
+                          arena, bind_fuchsia_examples_gizmo::TESTINGPROTOCOL))
+                      .value(fdf::wire::NodePropertyValue::WithEnumValue(
+                          arena, bind_fuchsia_examples_gizmo::TESTINGPROTOCOL_ZIRCONTRANSPORT))
+                      .Build();
+  // [END add_fidl_bind_properties]
 
   auto args =
       fdf::wire::NodeAddArgs::Builder(arena)
