@@ -51,7 +51,7 @@ class AcpiMultiplier {
   void HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* irq, zx_status_t status,
                  const zx_packet_interrupt_t* interrupt);
 
-  void DoMultiply(Operation operation) __TA_REQUIRES(completer_lock_);
+  void DoMultiply(Operation operation);
 
   driver::Logger logger_;
   async_dispatcher_t* const dispatcher_;
@@ -61,11 +61,8 @@ class AcpiMultiplier {
   async::IrqMethod<AcpiMultiplier, &AcpiMultiplier::HandleIrq> irq_method_{this};
   fidl::WireSyncClient<fuchsia_hardware_acpi::Device> acpi_;
 
-  // TODO(fxbug.dev/99975): This will no longer be necessary once interrupts can be handled
-  // without spawning a separate dispatcher thread.
-  std::mutex completer_lock_;
-  std::optional<Operation> current_op_ __TA_GUARDED(completer_lock_);
-  std::list<Operation> operation_queue_ __TA_GUARDED(completer_lock_);
+  std::optional<Operation> current_op_;
+  std::list<Operation> operation_queue_;
 };
 
 }  // namespace acpi_multiply

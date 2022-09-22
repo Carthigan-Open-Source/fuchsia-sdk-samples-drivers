@@ -65,7 +65,6 @@ void AcpiMultiplier::DoMultiply(Operation operation) {
 void AcpiMultiplier::HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* irq,
                                zx_status_t status, const zx_packet_interrupt_t* interrupt) {
   irq_.ack();
-  std::scoped_lock lock(completer_lock_);
   if (!current_op_.has_value()) {
     FDF_LOG(ERROR, "Spurious interrupt!");
     return;
@@ -100,7 +99,6 @@ void AcpiMultiplier::HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* i
 
 // Enqueue a multiply operation received from a FIDL client.
 void AcpiMultiplier::QueueMultiplyOperation(Operation operation) {
-  std::scoped_lock lock(completer_lock_);
   // Queue operations if there is already one in-flight.
   if (current_op_.has_value()) {
     operation_queue_.emplace_back(std::move(operation));
