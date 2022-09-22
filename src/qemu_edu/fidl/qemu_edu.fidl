@@ -5,6 +5,8 @@
 // [START example_snippet]
 library fuchsia.examples.qemuedu;
 
+using zx;
+
 /// The Device protocol provides access to the functions of the QEMU edu hardware.
 protocol Device {
     /// Computes the factorial of 'input' using the edu device and returns the
@@ -13,12 +15,12 @@ protocol Device {
         input uint32;
     }) -> (struct {
         output uint32;
-    });
+    }) error zx.status;
 
     /// Performs a liveness check and return true if the device passes.
     LivenessCheck() -> (struct {
         result bool;
-    });
+    }) error zx.status;
 };
 
 /// The Service enables the driver framework to offer the Device protocol to

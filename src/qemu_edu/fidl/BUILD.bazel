@@ -18,6 +18,9 @@ fuchsia_fidl_library(
     ],
     library = "fuchsia.examples.qemuedu",
     visibility = ["//visibility:public"],
+    deps = [
+        "@fuchsia_sdk//fidl/zx",
+    ],
 )
 
 fuchsia_fidl_llcpp_library(

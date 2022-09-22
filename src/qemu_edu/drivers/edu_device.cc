@@ -40,7 +40,7 @@ zx::status<> QemuEduDevice::MapInterruptAndMmio() {
     mmio_ = *std::move(mmio);
   }
 
-  // Configure interrupt handling for the device
+  // Configure interrupt handling for the device using INTx
   auto result = pci_->SetInterruptMode(fuchsia_hardware_pci::wire::InterruptMode::kLegacy, 1);
   if (!result.ok()) {
     FDF_SLOG(ERROR, "failed configure interrupt mode", KV("status", result.status()));
@@ -62,39 +62,79 @@ zx::status<> QemuEduDevice::MapInterruptAndMmio() {
     return zx::error(interrupt->error_value());
   }
   irq_ = std::move(interrupt->value()->interrupt);
+  // Start listening for interrupts.
+  irq_method_.set_object(irq_.get());
+  irq_method_.Begin(dispatcher_);
 
   return zx::ok();
 }
 // [END interrupt_mmio]
 
 // [START compute_factorial]
-// Write data into the factorial register and return the result.
-uint32_t QemuEduDevice::ComputeFactorial(uint32_t input) {
-  // Write a value into the factorial register.
-  mmio_->Write32(input, kFactorialComputationOffset);
-
-  // Busy wait on the factorial status bit.
-  while (true) {
-    const auto status = StatusRegister();
-    if (!status.busy())
-      break;
+// Write data into the factorial register wait for an interrupt.
+void QemuEduDevice::ComputeFactorial(uint32_t input,
+                                     fit::callback<void(zx::status<uint32_t>)> callback) {
+  if (pending_callback_.has_value()) {
+    callback(zx::error(ZX_ERR_SHOULD_WAIT));
   }
 
-  // Return the result.
+  // Tell the device to raise an interrupt after computation.
+  auto status = StatusRegister();
+  status.set_irq_enable(true);
+  status.WriteTo(&*mmio_);
+
+  // Write the value into the factorial register to start computation.
+  mmio_->Write32(input, kFactorialComputationOffset);
+
+  // We will receive an interrupt when the computation completes.
+  pending_callback_ = std::move(callback);
+}
+
+// Respond to INTx interrupts triggered by the device, and return the compute result.
+void QemuEduDevice::HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* irq,
+                              zx_status_t status, const zx_packet_interrupt_t* interrupt) {
+  irq_.ack();
+  if (!pending_callback_.has_value()) {
+    FDF_LOG(ERROR, "Received unexpected interrupt!");
+    return;
+  }
+  auto callback = std::move(*pending_callback_);
+  pending_callback_ = std::nullopt;
+  if (status != ZX_OK) {
+    FDF_SLOG(ERROR, "Failed to wait for interrupt", KV("status", zx_status_get_string(status)));
+    callback(zx::error(status));
+    return;
+  }
+
+  // Acknowledge the interrupt with the edu device.
+  auto int_status = mmio_->Read32(kInterruptStatusRegisterOffset);
+  mmio_->Write32(int_status, kInterruptAcknowledgeRegisterOffset);
+
+  // Deassert the legacy INTx interrupt on the PCI bus.
+  auto irq_result = pci_->AckInterrupt();
+  if (!irq_result.ok() || irq_result->is_error()) {
+    FDF_SLOG(ERROR, "Failed to ack PCI interrupt",
+             KV("status", irq_result.ok() ? irq_result->error_value() : irq_result.status()));
+    callback(zx::error(ZX_ERR_IO));
+    return;
+  }
+
+  // Reply with the result.
   uint32_t factorial = mmio_->Read32(kFactorialComputationOffset);
-  return factorial;
+  FDF_SLOG(INFO, "Replying with", KV("factorial", factorial));
+  callback(zx::ok(factorial));
 }
 // [END compute_factorial]
 
 // [START liveness_check]
 // Write a challenge value to the liveness check register and return the result.
-uint32_t QemuEduDevice::LivenessCheck(uint32_t challenge) {
+zx::status<uint32_t> QemuEduDevice::LivenessCheck(uint32_t challenge) {
   // Write the challenge value to the liveness check register.
   mmio_->Write32(challenge, kLivenessCheckOffset);
 
   // Return the result.
   auto value = mmio_->Read32(kLivenessCheckOffset);
-  return value;
+  return zx::ok(value);
 }
 // [END liveness_check]
 

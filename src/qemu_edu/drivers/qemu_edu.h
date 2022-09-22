@@ -47,7 +47,9 @@ class QemuEduServer : public fidl::WireServer<fuchsia_examples_qemuedu::Device> 
   // This method is called when a server connection is torn down.
   void OnUnbound(fidl::UnbindInfo info,
                  fidl::ServerEnd<fuchsia_examples_qemuedu::Device> server_end) {
-    if (!info.is_user_initiated()) {
+    if (info.is_peer_closed()) {
+      FDF_LOG(DEBUG, "Client disconnected");
+    } else if (!info.is_user_initiated()) {
       FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
     }
   }

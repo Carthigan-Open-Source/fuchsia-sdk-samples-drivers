@@ -94,7 +94,7 @@ int liveness_check() {
     return -1;
   }
 
-  if (liveness_check_result->result) {
+  if (liveness_check_result->value()->result) {
     printf("Liveness check passed!\n");
     return 0;
   } else {
@@ -126,7 +126,7 @@ int compute_factorial(long n) {
     return -1;
   }
 
-  printf("Factorial(%u) = %u\n", input, compute_factorial_result->output);
+  printf("Factorial(%u) = %u\n", input, compute_factorial_result->value()->output);
 
   return 0;
 }

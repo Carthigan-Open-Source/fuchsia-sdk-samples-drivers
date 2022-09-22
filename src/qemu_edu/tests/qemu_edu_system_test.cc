@@ -39,7 +39,7 @@ class QemuEduSystemTest : public testing::Test {
 TEST_F(QemuEduSystemTest, LivenessCheck) {
   fidl::WireResult result = device()->LivenessCheck();
   ASSERT_EQ(result.status(), ZX_OK);
-  ASSERT_TRUE(result->result);
+  ASSERT_TRUE(result->value()->result);
 }
 
 TEST_F(QemuEduSystemTest, ComputeFactorial) {
@@ -49,7 +49,7 @@ TEST_F(QemuEduSystemTest, ComputeFactorial) {
   for (int i = 0; i < kExpected.size(); i++) {
     fidl::WireResult result = device()->ComputeFactorial(i);
     ASSERT_EQ(result.status(), ZX_OK);
-    EXPECT_EQ(result->output, kExpected[i]);
+    EXPECT_EQ(result->value()->output, kExpected[i]);
   }
 }
 
