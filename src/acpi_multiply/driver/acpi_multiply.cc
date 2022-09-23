@@ -4,13 +4,76 @@
 
 #include "acpi_multiply.h"
 
-#include <lib/async/cpp/irq.h>
 #include <lib/async/cpp/task.h>
-#include <lib/driver2/record_cpp.h>
-#include <lib/driver2/structured_logger.h>
-#include <lib/mmio/mmio-buffer.h>
-#include <zircon/errors.h>
-#include <zircon/types.h>
+
+namespace {
+
+// FIDL server implementation for the `fuchsia.examples.acpi.multiply/Device` protocol
+class AcpiMultiplyServer : public fidl::WireServer<fuchsia_examples_acpi_multiply::Device> {
+ public:
+  explicit AcpiMultiplyServer(driver::Namespace& ns, async_dispatcher_t* dispatcher,
+                              std::weak_ptr<acpi_multiply::AcpiMultiplier> multiplier)
+      : multiplier_(multiplier) {
+    auto logger_result = driver::Logger::Create(ns, dispatcher, "acpi-multiply-server");
+    ZX_ASSERT(logger_result.is_ok());
+    logger_ = std::move(*logger_result);
+  }
+
+  // Handle incoming connection requests from FIDL clients
+  static fidl::ServerBindingRef<fuchsia_examples_acpi_multiply::Device> BindDeviceClient(
+      driver::Namespace& ns, async_dispatcher_t* dispatcher,
+      std::weak_ptr<acpi_multiply::AcpiMultiplier> multiplier,
+      fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> request) {
+    // Bind each connection request to a unique FIDL server instance
+    auto server_impl = std::make_unique<AcpiMultiplyServer>(ns, dispatcher, multiplier);
+    return fidl::BindServer(dispatcher, std::move(request), std::move(server_impl),
+                            std::mem_fn(&AcpiMultiplyServer::OnUnbound));
+  }
+
+  // This method is called when a server connection is torn down.
+  void OnUnbound(fidl::UnbindInfo info,
+                 fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> server_end) {
+    if (info.is_peer_closed()) {
+      FDF_LOG(DEBUG, "Client disconnected");
+    } else if (!info.is_user_initiated()) {
+      FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
+    }
+  }
+
+  void Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) override;
+
+ private:
+  driver::Logger logger_;
+  std::weak_ptr<acpi_multiply::AcpiMultiplier> multiplier_;
+};
+
+// Protocol method in `fuchsia.examples.acpi.multiply` to execute a multiply operation
+void AcpiMultiplyServer::Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) {
+  auto multiplier = multiplier_.lock();
+  if (!multiplier) {
+    FDF_LOG(ERROR, "Unable to access ACPI resources.");
+    completer.ReplyError(ZX_ERR_BAD_STATE);
+    return;
+  }
+
+  multiplier->QueueMultiplyOperation(acpi_multiply::AcpiMultiplier::Operation{
+      .a = request->a,
+      .b = request->b,
+      .callback =
+          [completer = completer.ToAsync()](
+              zx::status<acpi_multiply::AcpiMultiplier::MultiplyResult> status) mutable {
+            if (status.is_error()) {
+              completer.ReplyError(status.error_value());
+              return;
+            }
+
+            acpi_multiply::AcpiMultiplier::MultiplyResult result = status.value();
+            completer.ReplySuccess(result.value, result.overflow);
+          },
+  });
+}
+
+}  // namespace
 
 namespace acpi_multiply {
 
@@ -51,13 +114,10 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
   component::ServiceHandler handler;
   fuchsia_examples_acpi_multiply::Service::Handler service(&handler);
 
-  auto device_handler =
+  auto result = service.add_device(
       [this](fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> request) -> void {
-    auto server_impl = std::make_unique<AcpiMultiplyServer>(ns_, dispatcher_, multiplier_);
-    fidl::BindServer(dispatcher_, std::move(request), std::move(server_impl),
-                     std::mem_fn(&AcpiMultiplyServer::OnUnbound));
-  };
-  auto result = service.add_device(device_handler);
+        AcpiMultiplyServer::BindDeviceClient(ns_, dispatcher_, multiplier_, std::move(request));
+      });
   ZX_ASSERT(result.is_ok());
 
   result = outgoing_.AddService<fuchsia_examples_acpi_multiply::Service>(std::move(handler));
@@ -115,32 +175,6 @@ zx::status<> AcpiMultiplyDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> outg
         });
   });
   return zx::ok();
-}
-
-// Protocol method in `fuchsia.examples.acpi.multiply` to execute a multiply operation
-void AcpiMultiplyServer::Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) {
-  auto multiplier = multiplier_.lock();
-  if (!multiplier) {
-    FDF_LOG(ERROR, "Unable to access ACPI resources.");
-    completer.ReplyError(ZX_ERR_BAD_STATE);
-    return;
-  }
-
-  multiplier->QueueMultiplyOperation(AcpiMultiplier::Operation{
-      .a = request->a,
-      .b = request->b,
-      .callback =
-          [completer =
-               completer.ToAsync()](zx::status<AcpiMultiplier::MultiplyResult> status) mutable {
-            if (status.is_error()) {
-              completer.ReplyError(status.error_value());
-              return;
-            }
-
-            AcpiMultiplier::MultiplyResult result = status.value();
-            completer.ReplySuccess(result.value, result.overflow);
-          },
-  });
 }
 
 }  // namespace acpi_multiply

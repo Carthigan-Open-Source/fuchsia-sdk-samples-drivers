@@ -10,6 +10,110 @@
 #include "driver_compat.h"
 // [END compat_imports]
 
+// [START fidl_imports]
+#include <fidl/fuchsia.examples.qemuedu/cpp/wire.h>
+// [END fidl_imports]
+
+namespace {
+
+// [START fidl_server]
+// FIDL server implementation for the `fuchsia.examples.qemuedu/Device` protocol.
+class QemuEduServer : public fidl::WireServer<fuchsia_examples_qemuedu::Device> {
+ public:
+  explicit QemuEduServer(driver::Namespace& ns, async_dispatcher_t* dispatcher,
+                         std::weak_ptr<edu_device::QemuEduDevice> device)
+      : device_(std::move(device)) {
+    auto logger_result = driver::Logger::Create(ns, dispatcher, "qemu-edu");
+    ZX_ASSERT(logger_result.is_ok());
+    logger_ = std::move(*logger_result);
+  }
+
+  void ComputeFactorial(ComputeFactorialRequestView request,
+                        ComputeFactorialCompleter::Sync& completer) override;
+  void LivenessCheck(LivenessCheckRequestView request,
+                     LivenessCheckCompleter::Sync& completer) override;
+
+  // Handle incoming connection requests from FIDL clients
+  static fidl::ServerBindingRef<fuchsia_examples_qemuedu::Device> BindDeviceClient(
+      driver::Namespace& ns, async_dispatcher_t* dispatcher,
+      std::weak_ptr<edu_device::QemuEduDevice> device,
+      fidl::ServerEnd<fuchsia_examples_qemuedu::Device> request) {
+    // Bind each connection request to a unique FIDL server instance
+    auto server_impl = std::make_shared<QemuEduServer>(ns, dispatcher, device);
+    return fidl::BindServer(dispatcher, std::move(request), std::move(server_impl),
+                            std::mem_fn(&QemuEduServer::OnUnbound));
+  }
+
+  // This method is called when a server connection is torn down.
+  void OnUnbound(fidl::UnbindInfo info,
+                 fidl::ServerEnd<fuchsia_examples_qemuedu::Device> server_end) {
+    if (info.is_peer_closed()) {
+      FDF_LOG(DEBUG, "Client disconnected");
+    } else if (!info.is_user_initiated()) {
+      FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
+    }
+  }
+
+ private:
+  driver::Logger logger_;
+  std::weak_ptr<edu_device::QemuEduDevice> device_;
+};
+// [END fidl_server]
+
+// [START compute_factorial]
+// Driver Service: Compute factorial on the edu device
+void QemuEduServer::ComputeFactorial(ComputeFactorialRequestView request,
+                                     ComputeFactorialCompleter::Sync& completer) {
+  auto edu_device = device_.lock();
+  if (!edu_device) {
+    FDF_LOG(ERROR, "Unable to access device resources.");
+    completer.ReplyError(ZX_ERR_BAD_STATE);
+    return;
+  }
+
+  uint32_t input = request->input;
+
+  edu_device->ComputeFactorial(
+      input, [completer = completer.ToAsync()](zx::status<uint32_t> result_status) mutable {
+        if (result_status.is_error()) {
+          completer.ReplyError(result_status.error_value());
+          return;
+        }
+        uint32_t factorial = result_status.value();
+        completer.ReplySuccess(factorial);
+      });
+}
+// [END compute_factorial]
+
+// [START liveness_check]
+// Driver Service: Complete a liveness check on the edu device
+void QemuEduServer::LivenessCheck(LivenessCheckRequestView request,
+                                  LivenessCheckCompleter::Sync& completer) {
+  auto edu_device = device_.lock();
+  if (!edu_device) {
+    FDF_LOG(ERROR, "Unable to access device resources.");
+    completer.ReplyError(ZX_ERR_BAD_STATE);
+    return;
+  }
+
+  constexpr uint32_t kChallenge = 0xdeadbeef;
+  constexpr uint32_t kExpectedResponse = ~(kChallenge);
+
+  auto status = edu_device->LivenessCheck(kChallenge);
+  if (status.is_error()) {
+    FDF_LOG(ERROR, "Unable to send liveness check request.");
+    completer.ReplyError(status.error_value());
+    return;
+  }
+  const bool alive = (status.value() == kExpectedResponse);
+
+  FDF_SLOG(INFO, "Replying with", KV("result", alive));
+  completer.ReplySuccess(alive);
+}
+// [END liveness_check]
+
+}  // namespace
+
 // [START namespace_start]
 namespace qemu_edu {
 // [END namespace_start]
@@ -83,13 +187,10 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   component::ServiceHandler handler;
   fuchsia_examples_qemuedu::Service::Handler service(&handler);
 
-  auto device_handler =
+  auto result = service.add_device(
       [this, dispatcher](fidl::ServerEnd<fuchsia_examples_qemuedu::Device> request) -> void {
-    auto server_impl_ = std::make_shared<QemuEduServer>(ns_, dispatcher, device_);
-    fidl::BindServer(dispatcher, std::move(request), std::move(server_impl_),
-                     std::mem_fn(&QemuEduServer::OnUnbound));
-  };
-  auto result = service.add_device(device_handler);
+        QemuEduServer::BindDeviceClient(ns_, dispatcher, device_, std::move(request));
+      });
   ZX_ASSERT(result.is_ok());
 
   result = outgoing_.AddService<fuchsia_examples_qemuedu::Service>(std::move(handler));
@@ -137,58 +238,6 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   return zx::ok();
 }
 // [END run_method_end]
-
-// [START compute_factorial]
-// Driver Service: Compute factorial on the edu device
-void QemuEduServer::ComputeFactorial(ComputeFactorialRequestView request,
-                                     ComputeFactorialCompleter::Sync& completer) {
-  auto edu_device = device_.lock();
-  if (!edu_device) {
-    FDF_LOG(ERROR, "Unable to access device resources.");
-    completer.ReplyError(ZX_ERR_BAD_STATE);
-    return;
-  }
-
-  uint32_t input = request->input;
-
-  edu_device->ComputeFactorial(
-      input, [completer = completer.ToAsync()](zx::status<uint32_t> result_status) mutable {
-        if (result_status.is_error()) {
-          completer.ReplyError(result_status.error_value());
-          return;
-        }
-        uint32_t factorial = result_status.value();
-        completer.ReplySuccess(factorial);
-      });
-}
-// [END compute_factorial]
-
-// [START liveness_check]
-// Driver Service: Complete a liveness check on the edu device
-void QemuEduServer::LivenessCheck(LivenessCheckRequestView request,
-                                  LivenessCheckCompleter::Sync& completer) {
-  auto edu_device = device_.lock();
-  if (!edu_device) {
-    FDF_LOG(ERROR, "Unable to access device resources.");
-    completer.ReplyError(ZX_ERR_BAD_STATE);
-    return;
-  }
-
-  constexpr uint32_t kChallenge = 0xdeadbeef;
-  constexpr uint32_t kExpectedResponse = ~(kChallenge);
-
-  auto status = edu_device->LivenessCheck(kChallenge);
-  if (status.is_error()) {
-    FDF_LOG(ERROR, "Unable to send liveness check request.");
-    completer.ReplyError(status.error_value());
-    return;
-  }
-  const bool alive = (status.value() == kExpectedResponse);
-
-  FDF_SLOG(INFO, "Replying with", KV("result", alive));
-  completer.ReplySuccess(alive);
-}
-// [END liveness_check]
 
 // [START namespace_end]
 }  // namespace qemu_edu

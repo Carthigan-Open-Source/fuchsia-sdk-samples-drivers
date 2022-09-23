@@ -19,46 +19,9 @@
 #include "edu_device.h"
 // [END hw_imports]
 
-// [START fidl_imports]
-#include <fidl/fuchsia.examples.qemuedu/cpp/wire.h>
-// [END fidl_imports]
-
 // [START namespace_start]
 namespace qemu_edu {
 // [END namespace_start]
-
-// [START fidl_server]
-// FIDL server implementation for the `fuchsia.examples.qemuedu/Device` protocol.
-class QemuEduServer : public fidl::WireServer<fuchsia_examples_qemuedu::Device> {
- public:
-  explicit QemuEduServer(driver::Namespace& ns, async_dispatcher_t* dispatcher,
-                         std::weak_ptr<edu_device::QemuEduDevice> device)
-      : device_(std::move(device)) {
-    auto logger_result = driver::Logger::Create(ns, dispatcher, "qemu-edu");
-    ZX_ASSERT(logger_result.is_ok());
-    logger_ = std::move(*logger_result);
-  }
-
-  void ComputeFactorial(ComputeFactorialRequestView request,
-                        ComputeFactorialCompleter::Sync& completer) override;
-  void LivenessCheck(LivenessCheckRequestView request,
-                     LivenessCheckCompleter::Sync& completer) override;
-
-  // This method is called when a server connection is torn down.
-  void OnUnbound(fidl::UnbindInfo info,
-                 fidl::ServerEnd<fuchsia_examples_qemuedu::Device> server_end) {
-    if (info.is_peer_closed()) {
-      FDF_LOG(DEBUG, "Client disconnected");
-    } else if (!info.is_user_initiated()) {
-      FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
-    }
-  }
-
- private:
-  driver::Logger logger_;
-  std::weak_ptr<edu_device::QemuEduDevice> device_;
-};
-// [END fidl_server]
 
 // [START class_header]
 class QemuEduDriver {

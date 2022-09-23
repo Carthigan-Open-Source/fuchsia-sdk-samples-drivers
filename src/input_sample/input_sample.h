@@ -10,17 +10,20 @@
 #include <fidl/fuchsia.input.report/cpp/wire.h>
 #include <lib/async/dispatcher.h>
 #include <lib/driver2/namespace.h>
+#include <lib/driver2/record_cpp.h>
 #include <lib/driver2/structured_logger.h>
 #include <lib/fdf/cpp/dispatcher.h>
 #include <lib/input_report_reader/reader.h>
 #include <lib/sys/component/llcpp/outgoing_directory.h>
 #include <lib/zx/status.h>
+#include <unistd.h>
 
 #include <memory>
 #include <mutex>
 
 namespace input_sample {
 
+// Used by the input report reader library to transform reports over FIDL
 struct SampleInputReport {
   zx::time event_time;
   uint8_t buttons = 0;
@@ -30,56 +33,6 @@ struct SampleInputReport {
   void ToFidlInputReport(
       fidl::WireTableBuilder<::fuchsia_input_report::wire::InputReport>& input_report,
       fidl::AnyArena& arena);
-};
-
-// FIDL server implementation for the `fuchsia.input.report/InputDevice` protocol
-class InputSampleServer : public fidl::WireServer<fuchsia_input_report::InputDevice> {
- public:
-  explicit InputSampleServer(
-      driver::Namespace& ns, async_dispatcher_t* dispatcher,
-      std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
-          input_report_readers)
-      : dispatcher_(dispatcher), input_report_readers_(input_report_readers) {
-    auto logger_result = driver::Logger::Create(ns, dispatcher, "input-sample-server");
-    ZX_ASSERT(logger_result.is_ok());
-    logger_ = std::move(*logger_result);
-  }
-
-  void GetInputReportsReader(GetInputReportsReaderRequestView request,
-                             GetInputReportsReaderCompleter::Sync& completer) override;
-  void GetDescriptor(GetDescriptorRequestView request,
-                     GetDescriptorCompleter::Sync& completer) override;
-
-  void SendOutputReport(SendOutputReportRequestView request,
-                        SendOutputReportCompleter::Sync& completer) override {
-    completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
-  }
-  void GetFeatureReport(GetFeatureReportRequestView request,
-                        GetFeatureReportCompleter::Sync& completer) override {
-    completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
-  }
-  void SetFeatureReport(SetFeatureReportRequestView request,
-                        SetFeatureReportCompleter::Sync& completer) override {
-    completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
-  }
-  void GetInputReport(GetInputReportRequestView request,
-                      GetInputReportCompleter::Sync& completer) override {
-    completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
-  }
-
-  // This method is called when a server connection is torn down.
-  void OnUnbound(fidl::UnbindInfo info,
-                 fidl::ServerEnd<fuchsia_input_report::InputDevice> server_end) {
-    if (!info.is_user_initiated()) {
-      FDF_LOG(ERROR, "Client connection unbound: %s", info.status_string());
-    }
-  }
-
- private:
-  driver::Logger logger_;
-  async_dispatcher_t* const dispatcher_;
-  std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
-      input_report_readers_;
 };
 
 // Sample driver for a virtual input device that generates input reports.
