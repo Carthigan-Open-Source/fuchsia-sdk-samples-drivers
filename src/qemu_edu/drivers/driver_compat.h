@@ -47,7 +47,7 @@ zx::status<fidl::ServerEnd<fuchsia_io::Directory>> ExportDevfsEntry(const driver
   if (exporter_client.is_error()) {
     return exporter_client.take_error();
   }
-  auto exporter = fidl::BindSyncClient(std::move(exporter_client.value()));
+  auto exporter = fidl::WireSyncClient(std::move(exporter_client.value()));
 
   // Serve a connection for devfs clients
   auto endpoints = fidl::CreateEndpoints<fuchsia_io::Directory>();

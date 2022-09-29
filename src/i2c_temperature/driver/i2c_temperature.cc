@@ -39,9 +39,8 @@ class I2cTemperatureServer : public fidl::WireServer<fuchsia_examples_i2c_temper
     }
   }
 
-  void ReadTemperature(ReadTemperatureRequestView request,
-                       ReadTemperatureCompleter::Sync& completer) override;
-  void ResetSensor(ResetSensorRequestView request, ResetSensorCompleter::Sync& completer) override;
+  void ReadTemperature(ReadTemperatureCompleter::Sync& completer) override;
+  void ResetSensor(ResetSensorCompleter::Sync& completer) override;
 
  private:
   driver::Logger logger_;
@@ -49,8 +48,7 @@ class I2cTemperatureServer : public fidl::WireServer<fuchsia_examples_i2c_temper
 };
 
 // Protocol method in `fuchsia.examples.i2c.temperature` to return the current temperature
-void I2cTemperatureServer::ReadTemperature(ReadTemperatureRequestView request,
-                                           ReadTemperatureCompleter::Sync& completer) {
+void I2cTemperatureServer::ReadTemperature(ReadTemperatureCompleter::Sync& completer) {
   auto channel = i2c_channel_.lock();
   if (!channel) {
     FDF_LOG(ERROR, "Unable to access I2C channel.");
@@ -80,8 +78,7 @@ void I2cTemperatureServer::ReadTemperature(ReadTemperatureRequestView request,
 }
 
 // Protocol method in `fuchsia.examples.i2c.temperature` to reset the temperature sensor
-void I2cTemperatureServer::ResetSensor(ResetSensorRequestView request,
-                                       ResetSensorCompleter::Sync& completer) {
+void I2cTemperatureServer::ResetSensor(ResetSensorCompleter::Sync& completer) {
   auto channel = i2c_channel_.lock();
   if (!channel) {
     FDF_LOG(ERROR, "Unable to access I2C channel.");

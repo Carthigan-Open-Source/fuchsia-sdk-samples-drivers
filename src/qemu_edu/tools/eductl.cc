@@ -74,7 +74,7 @@ fidl::WireSyncClient<fuchsia_examples_qemuedu::Device> OpenDevice() {
     return {};
   }
 
-  return fidl::BindSyncClient(std::move(client_end));
+  return fidl::WireSyncClient(std::move(client_end));
 }
 // [END device_client]
 

@@ -12,7 +12,7 @@
 #include <lib/driver2/namespace.h>
 #include <lib/fdf/cpp/dispatcher.h>
 #include <lib/mmio/mmio-buffer.h>
-#include <lib/sys/component/llcpp/outgoing_directory.h>
+#include <lib/sys/component/cpp/outgoing_directory.h>
 #include <lib/zx/status.h>
 
 namespace acpi_multiply {
@@ -49,9 +49,7 @@ class AcpiMultiplyController : public fidl::WireServer<fuchsia_hardware_acpi::De
   void GetMmio(GetMmioRequestView request, GetMmioCompleter::Sync& completer);
   void EvaluateObject(EvaluateObjectRequestView request, EvaluateObjectCompleter::Sync& completer);
 
-  void GetBusId(GetBusIdRequestView request, GetBusIdCompleter::Sync& completer) {
-    completer.ReplyError(ZX_ERR_BAD_STATE);
-  }
+  void GetBusId(GetBusIdCompleter::Sync& completer) { completer.ReplyError(ZX_ERR_BAD_STATE); }
 
   void GetPio(GetPioRequestView request, GetPioCompleter::Sync& completer) {
     completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
@@ -65,13 +63,11 @@ class AcpiMultiplyController : public fidl::WireServer<fuchsia_hardware_acpi::De
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
   }
 
-  void RemoveNotifyHandler(RemoveNotifyHandlerRequestView request,
-                           RemoveNotifyHandlerCompleter::Sync& completer) {
+  void RemoveNotifyHandler(RemoveNotifyHandlerCompleter::Sync& completer) {
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
   }
 
-  void AcquireGlobalLock(AcquireGlobalLockRequestView request,
-                         AcquireGlobalLockCompleter::Sync& completer) {
+  void AcquireGlobalLock(AcquireGlobalLockCompleter::Sync& completer) {
     completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
   }
 

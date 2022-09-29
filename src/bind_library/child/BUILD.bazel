@@ -6,7 +6,7 @@ load(
     "@rules_fuchsia//fuchsia:defs.bzl",
     "fuchsia_cc_binary",
     "fuchsia_component_manifest",
-    "fuchsia_driver_bytecode_bind_rules",
+    "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
     "fuchsia_package",
 )
@@ -20,13 +20,13 @@ cc_binary(
     linkshared = True,
     deps = [
         "//src/bind_library/lib:fuchsia.examples.gizmo_cc",
-        "@fuchsia_sdk//pkg/driver2-llcpp",
-        "@fuchsia_sdk//pkg/sys_component_llcpp",
+        "@fuchsia_sdk//pkg/driver2_cpp",
+        "@fuchsia_sdk//pkg/sys_component_cpp",
     ],
 )
 
 #[START bind_rules]
-fuchsia_driver_bytecode_bind_rules(
+fuchsia_driver_bind_bytecode(
     name = "bind_bytecode",
     output = "child-driver.bindbc",
     rules = "child-driver.bind",

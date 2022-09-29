@@ -14,7 +14,7 @@
 #include <lib/driver2/structured_logger.h>
 #include <lib/fdf/cpp/dispatcher.h>
 #include <lib/input_report_reader/reader.h>
-#include <lib/sys/component/llcpp/outgoing_directory.h>
+#include <lib/sys/component/cpp/outgoing_directory.h>
 #include <lib/zx/status.h>
 #include <unistd.h>
 

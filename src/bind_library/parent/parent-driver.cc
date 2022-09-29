@@ -134,7 +134,7 @@ zx::status<> ParentDriver::AddChild() {
   return zx::ok();
 }
 
-void ParentDriver::Get(GetRequestView request, GetCompleter::Sync& completer) {
+void ParentDriver::Get(GetCompleter::Sync& completer) {
   FDF_LOG(INFO, "Received TestingProtocol.Get request.");
 }
 

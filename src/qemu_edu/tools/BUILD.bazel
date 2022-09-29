@@ -8,6 +8,7 @@ load(
     "fuchsia_cc_binary",
     "fuchsia_component",
     "fuchsia_component_manifest",
+    "fuchsia_driver_tool",
     "fuchsia_package",
 )
 # [END imports]
@@ -35,6 +36,12 @@ fuchsia_component_manifest(
     ],
 )
 
+fuchsia_driver_tool(
+    name = "eductl_tool",
+    binary = ":eductl",
+    visibility = ["//visibility:public"],
+)
+
 fuchsia_component(
     name = "component",
     manifest = ":manifest",
@@ -51,6 +58,7 @@ fuchsia_package(
     visibility = ["//visibility:public"],
     deps = [
         ":component",
+        ":eductl_tool",
     ],
 )
 # [END package]

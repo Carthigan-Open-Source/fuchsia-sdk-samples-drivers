@@ -27,7 +27,7 @@ class QemuEduSystemTest : public testing::Test {
 
     fidl::ClientEnd<fuchsia_examples_qemuedu::Device> client_end;
     ASSERT_EQ(fdio_get_service_handle(device, client_end.channel().reset_and_get_address()), ZX_OK);
-    device_ = fidl::BindSyncClient(std::move(client_end));
+    device_ = fidl::WireSyncClient(std::move(client_end));
   }
 
   fidl::WireSyncClient<fuchsia_examples_qemuedu::Device>& device() { return device_; }

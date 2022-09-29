@@ -30,8 +30,7 @@ class QemuEduServer : public fidl::WireServer<fuchsia_examples_qemuedu::Device> 
 
   void ComputeFactorial(ComputeFactorialRequestView request,
                         ComputeFactorialCompleter::Sync& completer) override;
-  void LivenessCheck(LivenessCheckRequestView request,
-                     LivenessCheckCompleter::Sync& completer) override;
+  void LivenessCheck(LivenessCheckCompleter::Sync& completer) override;
 
   // Handle incoming connection requests from FIDL clients
   static fidl::ServerBindingRef<fuchsia_examples_qemuedu::Device> BindDeviceClient(
@@ -87,8 +86,7 @@ void QemuEduServer::ComputeFactorial(ComputeFactorialRequestView request,
 
 // [START liveness_check]
 // Driver Service: Complete a liveness check on the edu device
-void QemuEduServer::LivenessCheck(LivenessCheckRequestView request,
-                                  LivenessCheckCompleter::Sync& completer) {
+void QemuEduServer::LivenessCheck(LivenessCheckCompleter::Sync& completer) {
   auto edu_device = device_.lock();
   if (!edu_device) {
     FDF_LOG(ERROR, "Unable to access device resources.");

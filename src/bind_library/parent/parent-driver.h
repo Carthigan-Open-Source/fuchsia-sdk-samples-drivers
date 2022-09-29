@@ -6,8 +6,9 @@
 #define SRC_BIND_LIBRARY_PARENT_DRIVER_H_
 
 #include <fidl/fuchsia.examples.gizmo/cpp/wire.h>
-#include <lib/driver2/driver2.h>
-#include <lib/sys/component/llcpp/outgoing_directory.h>
+#include <lib/driver2/driver2_cpp.h>
+#include <lib/driver2/record_cpp.h>
+#include <lib/sys/component/cpp/outgoing_directory.h>
 
 namespace parent_driver {
 
@@ -36,7 +37,7 @@ class ParentDriver : public fidl::WireServer<fuchsia_examples_gizmo::TestingProt
   zx::status<> AddChild();
 
   // fidl::WireServer<fuchsia_examples_gizmo::TestingProtocol>
-  void Get(GetRequestView request, GetCompleter::Sync& completer);
+  void Get(GetCompleter::Sync& completer);
 
   async_dispatcher_t* const dispatcher_;
   component::OutgoingDirectory outgoing_;
