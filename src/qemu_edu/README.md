@@ -27,25 +27,30 @@ device:
     tools/bazel run --config=fuchsia_x64 //src/qemu_edu/drivers:pkg.component
     ```
 
-1.  Run the `eductl` tools component:
+1.  Run the `eductl` tools component, pass the arguments `fact 12` to compute a factorial:
 
     ```
-    tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.component
+    tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- fact 12
+    ```
+
+    You should see the tool print the factorial result:
+    
+    ```
+    Factorial(12) = 479001600
     ```
 
 1.  Open the device log viewer:
 
     ```
-    tools/ffx log --filter qemu_edu --filter eductl
+    tools/ffx log --tags qemu-edu
     ```
 
-You should see the factorial requested by the tools component and processed by the
-driver component.
+    You should see log messages printed by the driver as it loads and responds to requests:
 
-```
-[qemu-edu,driver][I]: [fuchsia-codelab/qemu_edu/qemu_edu.cc:232] Replying with factorial=479001600
-[][I] Factorial(12) = 479001600
-```
+    ```
+    [qemu-edu,driver][I]: [src/qemu_edu/drivers/qemu_edu.cc:179] edu device version major=1 minor=0
+    [qemu-edu,driver][I]: [src/qemu_edu/drivers/edu_device.cc:124] Replying with factorial=479001600
+    ```
 
 ## Testing
 

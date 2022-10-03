@@ -113,7 +113,7 @@ main() {
   print_and_run tools/ffx driver list --loaded | grep qemu_edu
 
   # interact with driver
-  print_and_run tools/bazel run src/qemu_edu/tools:pkg.component
+  print_and_run tools/bazel run src/qemu_edu/tools:pkg.eductl_tool -- fact 12
 
   # run tests on the emulator
   print_and_run tools/bazel test src/qemu_edu/tests:pkg

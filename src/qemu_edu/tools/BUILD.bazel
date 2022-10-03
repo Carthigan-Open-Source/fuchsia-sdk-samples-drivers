@@ -28,26 +28,10 @@ fuchsia_cc_binary(
 # [END binary]
 
 # [START component]
-fuchsia_component_manifest(
-    name = "manifest",
-    src = "meta/eductl.cml",
-    includes = [
-        "@fuchsia_sdk//pkg/syslog:client",
-    ],
-)
-
 fuchsia_driver_tool(
     name = "eductl_tool",
     binary = ":eductl",
     visibility = ["//visibility:public"],
-)
-
-fuchsia_component(
-    name = "component",
-    manifest = ":manifest",
-    deps = [
-        ":eductl",
-    ],
 )
 # [END component]
 
@@ -57,7 +41,6 @@ fuchsia_package(
     package_name = "eductl",
     visibility = ["//visibility:public"],
     deps = [
-        ":component",
         ":eductl_tool",
     ],
 )
