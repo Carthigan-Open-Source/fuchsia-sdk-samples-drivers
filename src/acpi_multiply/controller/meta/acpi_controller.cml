@@ -13,14 +13,13 @@
     use: [
         { service: 'fuchsia.driver.compat.Service' },
     ],
-    // Provide the ACPI device capability to other components
-    // TODO(fxbug.dev/106665): Route as a service capability from the SDK
+    // Provide the ACPI service capability to other components
     capabilities: [
-        { protocol: 'fuchsia.hardware.acpi.Device' },
+        { service: 'fuchsia.hardware.acpi.Service' },
     ],
     expose: [
         {
-            protocol: 'fuchsia.hardware.acpi.Device',
+            service: 'fuchsia.hardware.acpi.Service',
             from: 'self',
         },
     ],

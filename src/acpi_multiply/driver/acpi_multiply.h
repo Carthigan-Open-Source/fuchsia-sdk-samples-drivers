@@ -5,54 +5,24 @@
 #ifndef SRC_ACPI_MULTIPLY_ACPI_MULTIPLY_H_
 #define SRC_ACPI_MULTIPLY_ACPI_MULTIPLY_H_
 
-#include <fidl/fuchsia.driver.framework/cpp/wire.h>
 #include <fidl/fuchsia.examples.acpi.multiply/cpp/wire.h>
-#include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <lib/driver2/logger.h>
-#include <lib/driver2/namespace.h>
-#include <lib/driver2/record_cpp.h>
-#include <lib/driver2/structured_logger.h>
-#include <lib/fdf/cpp/dispatcher.h>
-#include <lib/sys/component/cpp/outgoing_directory.h>
-#include <lib/zx/status.h>
+#include <lib/driver2/driver2_cpp.h>
 
 #include "multiplier.h"
 
 namespace acpi_multiply {
 
 // Sample driver for a virtual "multiplier" device described using ACPI.
-class AcpiMultiplyDriver {
+class AcpiMultiplyDriver : public driver::DriverBase {
  public:
-  AcpiMultiplyDriver(async_dispatcher_t* dispatcher,
-                     fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
-                     driver::Namespace ns, driver::Logger logger)
-      : dispatcher_(dispatcher),
-        node_(std::move(node)),
-        outgoing_(component::OutgoingDirectory::Create(dispatcher)),
-        ns_(std::move(ns)),
-        logger_(std::move(logger)) {}
+  AcpiMultiplyDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
+      : driver::DriverBase("acpi-multiply", std::move(start_args), std::move(driver_dispatcher)) {}
 
   virtual ~AcpiMultiplyDriver() = default;
 
-  static constexpr const char* Name() { return "acpi-multiply"; }
-
-  static zx::status<std::unique_ptr<AcpiMultiplyDriver>> Start(
-      fuchsia_driver_framework::wire::DriverStartArgs& start_args,
-      fdf::UnownedDispatcher dispatcher,
-      fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
-      driver::Logger logger);
+  zx::status<> Start() override;
 
  private:
-  zx::status<> Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
-
-  async_dispatcher_t* const dispatcher_;
-
-  fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
-
-  component::OutgoingDirectory outgoing_;
-  driver::Namespace ns_;
-  driver::Logger logger_;
-
   std::shared_ptr<AcpiMultiplier> multiplier_;
 
   // Used by the self-test.

@@ -7,4 +7,5 @@ cc_library(
     hdrs = ["include/registers.h"],
     includes = ["include"],
     visibility = ["//visibility:public"],
+    deps = ["@fuchsia_sdk//pkg/hwreg"],
 )

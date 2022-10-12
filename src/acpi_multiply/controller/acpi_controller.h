@@ -5,15 +5,9 @@
 #ifndef SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_
 #define SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_
 
-#include <fidl/fuchsia.driver.framework/cpp/markers.h>
-#include <fidl/fuchsia.driver.framework/cpp/wire_types.h>
-#include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <lib/driver2/logger.h>
-#include <lib/driver2/namespace.h>
-#include <lib/fdf/cpp/dispatcher.h>
-#include <lib/mmio/mmio-buffer.h>
-#include <lib/sys/component/cpp/outgoing_directory.h>
-#include <lib/zx/status.h>
+#include <lib/driver2/driver2_cpp.h>
+
+#include "acpi_server.h"
 
 namespace acpi_multiply {
 
@@ -24,77 +18,25 @@ namespace acpi_multiply {
 // for an interrupt.
 // 3. This driver performs the multiplication, writes the result (64-bit) to 0x08
 // and triggers an interrupt.
-class AcpiMultiplyController : public fidl::WireServer<fuchsia_hardware_acpi::Device> {
+class AcpiMultiplyController : public driver::DriverBase {
  public:
-  AcpiMultiplyController(async_dispatcher_t* dispatcher,
-                         fidl::WireSharedClient<fuchsia_driver_framework::Node> node,
-                         driver::Namespace ns, driver::Logger logger)
-      : dispatcher_(dispatcher),
-        outgoing_(component::OutgoingDirectory::Create(dispatcher)),
-        ns_(std::move(ns)),
-        logger_(std::move(logger)),
-        node_(std::move(node)) {}
+  AcpiMultiplyController(driver::DriverStartArgs start_args,
+                         fdf::UnownedDispatcher driver_dispatcher)
+      : driver::DriverBase("sample-acpi-controller", std::move(start_args),
+                           std::move(driver_dispatcher)) {}
 
   virtual ~AcpiMultiplyController() = default;
 
-  static constexpr const char* Name() { return "sample-acpi-controller"; }
-  static zx::status<std::unique_ptr<AcpiMultiplyController>> Start(
-      fuchsia_driver_framework::wire::DriverStartArgs& start_args,
-      fdf::UnownedDispatcher dispatcher,
-      fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns,
-      driver::Logger logger);
-
-  // fuchsia.hardware.acpi/Device:
-  void MapInterrupt(MapInterruptRequestView request, MapInterruptCompleter::Sync& completer);
-  void GetMmio(GetMmioRequestView request, GetMmioCompleter::Sync& completer);
-  void EvaluateObject(EvaluateObjectRequestView request, EvaluateObjectCompleter::Sync& completer);
-
-  void GetBusId(GetBusIdCompleter::Sync& completer) { completer.ReplyError(ZX_ERR_BAD_STATE); }
-
-  void GetPio(GetPioRequestView request, GetPioCompleter::Sync& completer) {
-    completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
-  }
-  void GetBti(GetBtiRequestView request, GetBtiCompleter::Sync& completer) {
-    completer.ReplyError(ZX_ERR_NOT_SUPPORTED);
-  }
-
-  void InstallNotifyHandler(InstallNotifyHandlerRequestView request,
-                            InstallNotifyHandlerCompleter::Sync& completer) {
-    completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
-  }
-
-  void RemoveNotifyHandler(RemoveNotifyHandlerCompleter::Sync& completer) {
-    completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
-  }
-
-  void AcquireGlobalLock(AcquireGlobalLockCompleter::Sync& completer) {
-    completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
-  }
-
-  void InstallAddressSpaceHandler(InstallAddressSpaceHandlerRequestView request,
-                                  InstallAddressSpaceHandlerCompleter::Sync& completer) {
-    completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
-  }
-
-  void SetWakeDevice(SetWakeDeviceRequestView request, SetWakeDeviceCompleter::Sync& completer) {
-    completer.ReplyError(fuchsia_hardware_acpi::wire::Status::kNotImplemented);
-  }
+  zx::status<> Start() override;
 
  private:
-  zx::status<> Run(fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir);
+  zx::status<> InitializeServer();
   zx::status<> AddChild();
 
-  async_dispatcher_t* const dispatcher_;
-  component::OutgoingDirectory outgoing_;
-  driver::Namespace ns_;
-  driver::Logger logger_;
+  fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
+  fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
 
-  zx::interrupt irq_;
-
-  std::optional<fdf::MmioBuffer> buffer_;
-
-  fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
-  fidl::WireSharedClient<fuchsia_driver_framework::NodeController> controller_;
+  std::shared_ptr<AcpiDeviceServer> server_;
 };
 
 }  // namespace acpi_multiply
