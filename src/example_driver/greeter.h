@@ -10,7 +10,7 @@
 namespace example_driver {
 
 // Return a greeting from this driver component
-std::string greeting(std::string name) {
+std::string greeting(std::string_view name) {
   std::string greeting("Hello from ");
   return greeting.append(name);
 }

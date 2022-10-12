@@ -5,50 +5,34 @@
 #include "example_driver.h"
 
 #include <fidl/fuchsia.driver.compat/cpp/wire.h>
+#include <lib/driver2/service_client.h>
 
 #include "greeter.h"
 
 namespace example_driver {
 
-namespace {
-
-zx::status<fidl::ClientEnd<fuchsia_driver_compat::Device>> ConnectToParentDevice(
-    const driver::Namespace* ns, std::string_view name) {
-  auto result = ns->OpenService<fuchsia_driver_compat::Service>(name);
-  if (result.is_error()) {
-    return result.take_error();
-  }
-  return result.value().connect_device();
-}
-
-}  // namespace
-
-// static
-zx::status<std::unique_ptr<ExampleDriver>> ExampleDriver::Start(
-    fuchsia_driver_framework::wire::DriverStartArgs& start_args, fdf::UnownedDispatcher dispatcher,
-    fidl::WireSharedClient<fuchsia_driver_framework::Node> node, driver::Namespace ns, driver::Logger logger) {
-  auto driver = std::make_unique<ExampleDriver>(dispatcher->async_dispatcher(), std::move(node),
-                                                std::move(ns), std::move(logger));
-  auto result = driver->Run(dispatcher->async_dispatcher(), std::move(start_args.outgoing_dir()));
-  if (result.is_error()) {
-    return result.take_error();
-  }
-  return zx::ok(std::move(driver));
-}
-
-zx::status<> ExampleDriver::Run(async_dispatcher* dispatcher,
-                                fidl::ServerEnd<fuchsia_io::Directory> outgoing_dir) {
+zx::status<> ExampleDriver::Start() {
   // Connect to the parent device node.
-  auto parent = ConnectToParentDevice(&ns_, "default");
+  auto parent =
+      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), "default");
   if (parent.status_value() != ZX_OK) {
     FDF_SLOG(ERROR, "Failed to connect to parent", KV("status", parent.status_string()));
     return parent.take_error();
   }
 
-  FDF_SLOG(INFO, example_driver::greeting(Name()).c_str());
+  auto client = fidl::WireSyncClient(std::move(parent.value()));
+  auto topological_path = client->GetTopologicalPath();
+  if (!topological_path.ok()) {
+    FDF_SLOG(ERROR, "Failed to get topological path",
+             KV("error_desc", topological_path.FormatDescription().c_str()));
+    return zx::error(ZX_ERR_INTERNAL);
+  }
+
+  FDF_SLOG(INFO, example_driver::greeting(NAME).c_str());
+  FDF_SLOG(INFO, example_driver::greeting(topological_path.value().path.get()).c_str());
   return zx::ok();
 }
 
 }  // namespace example_driver
 
-FUCHSIA_DRIVER_RECORD_CPP_V1(example_driver::ExampleDriver);
+FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<example_driver::ExampleDriver>);

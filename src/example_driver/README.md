@@ -29,8 +29,9 @@ Use the following commands to load the driver component on a target device:
 You should see the driver component say hello:
 
 ```
-[driver_manager.cm][I]: [driver_runner.cc:377] Binding fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm to acpi-FWCF-passthrough
-[example-driver,driver][I]: [example_driver.cc:51] **** Hello world ****
+[driver_manager.cm][I]: [node.cc:608] Binding fuchsia-pkg://bazel.pkg.component/example_driver#meta/example_driver.cm to  acpi-FWCF-passthrough
+[example-driver,driver][I]: [src/example_driver/example_driver.cc:30] Hello from example-driver
+[example-driver,driver][I]: [src/example_driver/example_driver.cc:31] Hello from sys/platform/platform-passthrough/acpi/acpi-_SB_/acpi-PCI0/acpi-FWCF/acpi-FWCF-passthrough
 ```
 
 ## Testing
