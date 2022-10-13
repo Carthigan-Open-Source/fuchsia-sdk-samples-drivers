@@ -14,7 +14,7 @@ fuchsia_driver_bind_bytecode(
     name = "bind_bytecode",
     output = "input_sample.bindbc",
     rules = "input_sample.bind",
-    deps = [ "@fuchsia_sdk//bind/fuchsia.acpi" ],
+    deps = ["@fuchsia_sdk//bind/fuchsia.acpi"],
 )
 
 cc_binary(
@@ -23,20 +23,17 @@ cc_binary(
         "driver_compat.h",
         "input_sample.cc",
         "input_sample.h",
+        "input_server.cc",
+        "input_server.h",
     ],
     linkshared = True,
     deps = [
         "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_llcpp_cc",
         "@fuchsia_sdk//fidl/fuchsia.driver.compat:fuchsia.driver.compat_llcpp_cc",
         "@fuchsia_sdk//fidl/fuchsia.input.report:fuchsia.input.report_llcpp_cc",
-        "@fuchsia_sdk//fidl/zx:zx_cc",
         "@fuchsia_sdk//pkg/async-cpp",
         "@fuchsia_sdk//pkg/driver2_cpp",
-        "@fuchsia_sdk//pkg/driver_runtime_cpp",
-        "@fuchsia_sdk//pkg/fidl_cpp_wire",
         "@fuchsia_sdk//pkg/input_report_reader",
-        "@fuchsia_sdk//pkg/sys_component_cpp",
-        "@fuchsia_sdk//pkg/zx",
     ],
 )
 
