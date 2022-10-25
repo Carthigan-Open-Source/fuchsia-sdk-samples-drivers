@@ -1,0 +1,24 @@
+# Copyright 2022 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+load(
+    "@rules_fuchsia//fuchsia:defs.bzl",
+    "fuchsia_bind_cc_library",
+    "fuchsia_bind_library",
+)
+
+# TODO(fxbug.dev/106882): Apply visibility to rules once available
+package(default_visibility = ["//visibility:public"])
+
+fuchsia_bind_library(
+    name = "fuchsia.driver.test",
+    srcs = [
+        "fuchsia_driver_test.bind",
+    ],
+)
+
+fuchsia_bind_cc_library(
+    name = "fuchsia.driver.test_cc",
+    library = ":fuchsia.driver.test",
+)

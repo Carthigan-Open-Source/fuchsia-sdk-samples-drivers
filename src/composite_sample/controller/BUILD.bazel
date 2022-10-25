@@ -4,42 +4,38 @@
 
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
-    "fuchsia_cc_binary",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
     "fuchsia_package",
 )
 
-fuchsia_driver_bind_bytecode(
-    name = "bind_bytecode",
-    output = "composite_sample.bindbc",
-    rules = "composite_sample.bind",
-    deps = [
-        "@fuchsia_sdk//bind/fuchsia.acpi",
-    ],
-)
-
 cc_binary(
-    name = "composite_sample",
+    name = "controller_driver",
     srcs = [
-        "composite_sample.cc",
-        "composite_sample.h",
+        "controller.cc",
+        "controller.h",
     ],
     linkshared = True,
     deps = [
-        "@fuchsia_sdk//fidl/fuchsia.driver.compat:fuchsia.driver.compat_llcpp_cc",
-        "@fuchsia_sdk//fidl/zx:zx_cc",
+        "//src/composite_sample/lib:fuchsia.driver.test_cc",
         "@fuchsia_sdk//pkg/driver2_cpp",
-        "@fuchsia_sdk//pkg/fidl_cpp_wire",
-        "@fuchsia_sdk//pkg/sys_component_cpp",
-        "@fuchsia_sdk//pkg/zx",
+        "@fuchsia_sdk//pkg/driver_compat",
+    ],
+)
+
+fuchsia_driver_bind_bytecode(
+    name = "bind_bytecode",
+    output = "controller-driver.bindbc",
+    rules = "controller-driver.bind",
+    deps = [
+        "//src/composite_sample/lib:fuchsia.driver.test",
     ],
 )
 
 fuchsia_component_manifest(
     name = "manifest",
-    src = "meta/composite_sample.cml",
+    src = "meta/controller-driver.cml",
     includes = [
         "@fuchsia_sdk//pkg/syslog:client",
     ],
@@ -48,13 +44,13 @@ fuchsia_component_manifest(
 fuchsia_driver_component(
     name = "component",
     bind_bytecode = ":bind_bytecode",
-    driver_lib = ":composite_sample",
+    driver_lib = ":controller_driver",
     manifest = ":manifest",
 )
 
 fuchsia_package(
     name = "pkg",
-    package_name = "composite_sample",
+    package_name = "controller_pkg",
     visibility = ["//visibility:public"],
     deps = [
         ":component",

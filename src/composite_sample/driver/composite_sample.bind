@@ -1,0 +1,15 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+composite composite_sample;
+
+using fuchsia.driver.test;
+
+primary node "acpi-GFBY" {
+    fuchsia.driver.test.property == "node-one";
+}
+
+node "acpi-GFRT" {
+    fuchsia.driver.test.property == "node-two";
+}
