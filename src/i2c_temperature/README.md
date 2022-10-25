@@ -39,7 +39,7 @@ Use the following commands to load the driver components on a target device:
 1.  Open the device log viewer:
 
     ```
-    tools/ffx log --filter i2c_controller --filter i2c_temperature
+    tools/ffx log --tags i2c-temperature --tags i2c-temperature-controller
     ```
 
 You should see the `i2c_controller` driver log the requests it receives from `i2c_temperature`

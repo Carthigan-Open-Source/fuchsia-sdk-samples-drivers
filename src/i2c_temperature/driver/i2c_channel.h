@@ -2,7 +2,12 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
+#ifndef FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_I2C_CHANNELH_
+#define FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_I2C_CHANNELH_
+
 #include <fidl/fuchsia.hardware.i2c/cpp/wire.h>
+
+namespace i2c_temperature {
 
 // Sends read and write transactions through a fuchsia.hardware.i2c client.
 class I2cChannel {
@@ -25,3 +30,7 @@ class I2cChannel {
 
   fidl::WireClient<fuchsia_hardware_i2c::Device> fidl_client_;
 };
+
+}  // namespace i2c_temperature
+
+#endif  // FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_I2C_CHANNELH_

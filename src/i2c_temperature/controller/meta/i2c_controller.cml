@@ -13,14 +13,12 @@
     use: [
         { service: 'fuchsia.driver.compat.Service' },
     ],
-    // Provide the I2C device capability to other components
-    // TODO(fxbug.dev/106665): Route as a service capability from the SDK
     capabilities: [
-        { protocol: 'fuchsia.hardware.i2c.Device' },
+        { service: 'fuchsia.hardware.i2c.Service' },
     ],
     expose: [
         {
-            protocol: 'fuchsia.hardware.i2c.Device',
+            service: 'fuchsia.hardware.i2c.Service',
             from: 'self',
         },
     ],
