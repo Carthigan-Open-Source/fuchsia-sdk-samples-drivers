@@ -23,15 +23,15 @@ zx::status<> InputSampleDriver::Start() {
   // Add the fuchsia.input.report/InputDevice protocol to be served as "/svc/input-sample"
   auto result = context().outgoing()->component().AddProtocol<fuchsia_input_report::InputDevice>(
       [this](fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
-        InputSampleServer::BindDeviceClient(logger_, async_dispatcher(), input_report_readers_,
+        InputSampleServer::BindDeviceClient(logger_, dispatcher(), input_report_readers_,
                                             std::move(request));
       },
-      kName);
+      name());
   if (result.status_value() != ZX_OK) {
     return result;
   }
 
-  auto service_dir = fidl::StringView::FromExternal(std::string("svc/").append(kName));
+  auto service_dir = fidl::StringView::FromExternal(std::string("svc/").append(name()));
 
   // Construct a devfs path that matches the device nodes topological path
   auto path_result = fidl::WireCall(*parent)->GetTopologicalPath();
@@ -40,7 +40,7 @@ zx::status<> InputSampleDriver::Start() {
     return zx::error(path_result.status());
   }
   std::string parent_path(path_result->path.data(), path_result->path.size());
-  auto devfs_path = fidl::StringView::FromExternal(parent_path.append("/").append(kName));
+  auto devfs_path = fidl::StringView::FromExternal(parent_path.append("/").append(name()));
 
   // Export an entry to devfs for fuchsia.input.report as an input device class
   auto devfs_dir = input_driver_compat::ExportDevfsEntry(context().incoming().get(), service_dir,
@@ -78,7 +78,7 @@ void InputSampleDriver::SendFakeReport() {
 
   // Run again in 1 second
   async::PostDelayedTask(
-      async_dispatcher(), [this]() mutable { SendFakeReport(); }, zx::sec(1));
+      dispatcher(), [this]() mutable { SendFakeReport(); }, zx::sec(1));
 }
 
 }  // namespace input_sample

@@ -13,11 +13,9 @@ namespace input_sample {
 
 // Sample driver for a virtual input device that generates input reports.
 class InputSampleDriver : public driver::DriverBase {
-  static constexpr std::string_view kName = "input-sample";
-
  public:
   InputSampleDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase(kName, std::move(start_args), std::move(driver_dispatcher)) {}
+      : driver::DriverBase("input-sample", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~InputSampleDriver() = default;
 
   zx::status<> Start() override;

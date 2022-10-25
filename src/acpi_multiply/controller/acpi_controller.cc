@@ -25,7 +25,7 @@ zx::status<> AcpiMultiplyController::Start() {
   fuchsia_hardware_acpi::Service::Handler service(&handler);
   auto result =
       service.add_device([this](fidl::ServerEnd<fuchsia_hardware_acpi::Device> request) -> void {
-        AcpiDeviceServer::BindDeviceClient(server_, async_dispatcher(), std::move(request));
+        AcpiDeviceServer::BindDeviceClient(server_, dispatcher(), std::move(request));
       });
   if (result.is_error()) {
     return result.take_error();
@@ -70,7 +70,7 @@ zx::status<> AcpiMultiplyController::InitializeServer() {
   }
 
   server_ = std::make_shared<AcpiDeviceServer>(std::move(irq), std::move(buffer.value()), logger_,
-                                               async_dispatcher());
+                                               dispatcher());
   return zx::ok();
 }
 

@@ -43,6 +43,9 @@ fuchsia_clang_repository(
     name = "fuchsia_clang",
 )
 
+load("@fuchsia_clang//:defs.bzl", "register_clang_toolchains")
+register_clang_toolchains()
+
 # gTest.
 local_repository(
     name = "com_google_googletest",

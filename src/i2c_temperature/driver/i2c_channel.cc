@@ -32,7 +32,7 @@ zx::status<> I2cChannel::WriteReadSync(const uint8_t* tx_buf, size_t tx_len, uin
   fidl::Arena arena;
   fidl::VectorView<uint8_t> write_data(arena, tx_len);
   if (tx_len) {
-    memcpy(write_data.mutable_data(), tx_buf, tx_len);
+    memcpy(write_data.data(), tx_buf, tx_len);
   }
 
   auto write_transfer = fuchsia_hardware_i2c::wire::DataTransfer::WithWriteData(arena, write_data);

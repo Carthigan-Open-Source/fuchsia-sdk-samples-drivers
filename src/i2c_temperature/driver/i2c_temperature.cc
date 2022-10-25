@@ -123,7 +123,7 @@ zx::status<> I2cTemperatureDriver::Run(fidl::ServerEnd<fuchsia_io::Directory> ou
 
   // Serve the fuchsia.examples.i2c.temperature/Device protocol to clients through the
   // fuchsia.examples.i2c.temperature/Service wrapper.
-  component::ServiceHandler handler;
+  component::ServiceInstanceHandler handler;
   fuchsia_examples_i2c_temperature::Service::Handler service(&handler);
 
   auto result = service.add_device(

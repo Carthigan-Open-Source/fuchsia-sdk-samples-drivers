@@ -10,11 +10,9 @@
 namespace example_driver {
 
 class ExampleDriver : public driver::DriverBase {
-  static constexpr std::string_view NAME = "example-driver";
-
  public:
   ExampleDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase(NAME, std::move(start_args), std::move(driver_dispatcher)) {}
+      : driver::DriverBase("example-driver", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~ExampleDriver() = default;
 
   zx::status<> Start() override;

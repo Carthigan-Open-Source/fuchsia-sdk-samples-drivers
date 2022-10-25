@@ -28,7 +28,7 @@ zx::status<> ExampleDriver::Start() {
     return zx::error(ZX_ERR_INTERNAL);
   }
 
-  FDF_SLOG(INFO, example_driver::greeting(NAME).c_str());
+  FDF_SLOG(INFO, example_driver::greeting(name()).c_str());
   FDF_SLOG(INFO, example_driver::greeting(topological_path.value().path.get()).c_str());
   return zx::ok();
 }

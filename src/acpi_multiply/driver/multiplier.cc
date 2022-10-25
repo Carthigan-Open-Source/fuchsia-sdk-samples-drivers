@@ -51,8 +51,9 @@ void AcpiMultiplier::DoMultiply(Operation operation) {
                             fidl::VectorView<fuchsia_hardware_acpi::wire::Object>(arena, 0));
   if (!result.ok() || result->is_error()) {
     FDF_SLOG(ERROR, "Failed to send EvaluateObject",
-             KV("error", (const char*)(result.ok() ? std::to_string(result->error_value()).data()
-                                                   : result.FormatDescription().data())));
+             KV("error", (const char*)(result.ok()
+                 ? std::to_string(fidl::ToUnderlying(result->error_value())).data()
+                 : result.FormatDescription().data())));
     current_op_->callback(zx::error(ZX_ERR_INTERNAL));
     current_op_ = std::nullopt;
     return;

@@ -182,7 +182,7 @@ zx::status<> QemuEduDriver::Run(async_dispatcher* dispatcher,
   // [START devfs_export]
   // Add the fuchsia.examples.qemuedu/Device protocol to be served as
   // "/svc/fuchsia.examples.qemuedu/default/device"
-  component::ServiceHandler handler;
+  component::ServiceInstanceHandler handler;
   fuchsia_examples_qemuedu::Service::Handler service(&handler);
 
   auto result = service.add_device(

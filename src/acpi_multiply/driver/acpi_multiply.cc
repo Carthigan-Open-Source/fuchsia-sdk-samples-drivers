@@ -23,8 +23,7 @@ zx::status<> AcpiMultiplyDriver::Start() {
   auto acpi_client = fidl::WireSyncClient(std::move(*client_endpoint));
 
   // Initialize ACPI hardware resources
-  multiplier_ =
-      std::make_shared<AcpiMultiplier>(logger_, async_dispatcher(), std::move(acpi_client));
+  multiplier_ = std::make_shared<AcpiMultiplier>(logger_, dispatcher(), std::move(acpi_client));
   auto init_result = multiplier_->SetupMmioAndInterrupts();
   if (init_result.is_error()) {
     FDF_SLOG(ERROR, "Failed to initialize ACPI resources.",
@@ -39,7 +38,7 @@ zx::status<> AcpiMultiplyDriver::Start() {
 
   auto result = service.add_device(
       [this](fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> request) -> void {
-        AcpiMultiplyServer::BindDeviceClient(logger_, async_dispatcher(), multiplier_,
+        AcpiMultiplyServer::BindDeviceClient(logger_, dispatcher(), multiplier_,
                                              std::move(request));
       });
   ZX_ASSERT(result.is_ok());
@@ -53,7 +52,7 @@ zx::status<> AcpiMultiplyDriver::Start() {
 
   // This is not strictly necessary, but it does a multiplication to prove that the driver
   // behaves as expected.
-  async::PostTask(async_dispatcher(), [this]() {
+  async::PostTask(dispatcher(), [this]() {
     auto endpoints = fidl::CreateEndpoints<fuchsia_examples_acpi_multiply::Device>();
     if (endpoints.is_error()) {
       FDF_LOG(ERROR, "Failed to create endpoints");
@@ -61,9 +60,9 @@ zx::status<> AcpiMultiplyDriver::Start() {
     }
 
     auto server_impl = std::make_unique<AcpiMultiplyServer>(logger_, multiplier_);
-    fidl::BindServer(async_dispatcher(), std::move(endpoints->server), std::move(server_impl),
+    fidl::BindServer(dispatcher(), std::move(endpoints->server), std::move(server_impl),
                      std::mem_fn(&AcpiMultiplyServer::OnUnbound));
-    client_.Bind(std::move(endpoints->client), async_dispatcher());
+    client_.Bind(std::move(endpoints->client), dispatcher());
     // Do the multiply
     client_->Multiply(UINT32_MAX, 9)
         .Then([this](fidl::WireUnownedResult<fuchsia_examples_acpi_multiply::Device::Multiply>&
