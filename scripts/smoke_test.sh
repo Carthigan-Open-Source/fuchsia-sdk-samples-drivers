@@ -35,12 +35,6 @@ wait_for_emu_rcs() {
   echo
 }
 
-bootstrap_ssh() {
-  mkdir -p "$HOME/.ssh"
-  [[ -f "$HOME/.ssh/fuchsia_ed25519" ]] || ssh-keygen -P "" -t ed25519 -f "$HOME/.ssh/fuchsia_ed25519" 
-  [[ -f "$HOME/.ssh/fuchsia_authorized_keys" ]] || ssh-keygen -y -f "$HOME/.ssh/fuchsia_ed25519" > "$HOME/.ssh/fuchsia_authorized_keys"
-}
-
 main() {
   trap 'failure $LINENO' ERR
   local keep_emu=0
@@ -71,8 +65,6 @@ main() {
   print_and_run tools/bazel build src:samples_repository
   # other build commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
   print_and_run tools/bazel build --config=fuchsia_x64 //src/qemu_edu/drivers:qemu_edu
-
-  bootstrap_ssh
 
   print_and_run tools/ffx doctor --restart-daemon
   print_and_run tools/ffx sdk version
