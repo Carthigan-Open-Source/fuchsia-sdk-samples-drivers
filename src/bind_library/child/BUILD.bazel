@@ -4,7 +4,6 @@
 
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
-    "fuchsia_cc_binary",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -21,7 +20,6 @@ cc_binary(
     deps = [
         "//src/bind_library/lib:fuchsia.examples.gizmo_cc",
         "@fuchsia_sdk//pkg/driver2_cpp",
-        "@fuchsia_sdk//pkg/sys_component_cpp",
     ],
 )
 

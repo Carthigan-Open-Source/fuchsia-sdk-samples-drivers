@@ -14,8 +14,8 @@ the node properties the parent driver has specified.
 To build the driver components, run the following commands:
 
 ```
-tools/bazel build --config=fuchsia_x64 //src/bind_library:parent_pkg
-tools/bazel build --config=fuchsia_x64 //src/bind_library:child_pkg
+tools/bazel build --config=fuchsia_x64 //src/bind_library/parent:pkg
+tools/bazel build --config=fuchsia_x64 //src/bind_library/child:pkg
 ```
 
 ## Running
@@ -43,8 +43,8 @@ Use the following commands to load the driver components on a target device:
 You should see the following logs:
 
 ```
-[parent-driver.cc:128] Received TestingProtocol.Get request.
-[child-driver.cc:46] Succeeded!
+[gizmo_server.h:38] Received TestingProtocol.Get request.
+[child-driver.cc:29] Succeeded!
 ```
 
 ## Source layout

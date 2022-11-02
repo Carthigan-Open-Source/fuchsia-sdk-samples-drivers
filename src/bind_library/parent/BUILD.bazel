@@ -15,6 +15,7 @@ load(
 cc_binary(
     name = "parent_driver",
     srcs = [
+        "gizmo_server.h",
         "parent-driver.cc",
         "parent-driver.h",
     ],
