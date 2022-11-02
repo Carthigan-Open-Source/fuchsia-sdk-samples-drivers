@@ -5,7 +5,6 @@
 # [START imports]
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
-    "fuchsia_cc_binary",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -28,27 +27,21 @@ fuchsia_driver_bind_bytecode(
 cc_binary(
     name = "qemu_edu",
     srcs = [
-        "qemu_edu.cc",
-        "qemu_edu.h",
         "edu_device.cc",
         "edu_device.h",
-        "driver_compat.h",
+        "edu_server.cc",
+        "edu_server.h",
+        "qemu_edu.cc",
+        "qemu_edu.h",
     ],
     linkshared = True,
     deps = [
         "//src/qemu_edu/fidl:fuchsia.examples.qemuedu_cc",
-        "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_llcpp_cc",
-        "@fuchsia_sdk//fidl/fuchsia.driver.compat:fuchsia.driver.compat_llcpp_cc",
         "@fuchsia_sdk//fidl/fuchsia.hardware.pci:fuchsia.hardware.pci_llcpp_cc",
-        "@fuchsia_sdk//fidl/zx:zx_cc",
         "@fuchsia_sdk//pkg/driver2_cpp",
-        "@fuchsia_sdk//pkg/async-cpp",
-        "@fuchsia_sdk//pkg/driver_runtime_cpp",
-        "@fuchsia_sdk//pkg/fidl_cpp_wire",
+        "@fuchsia_sdk//pkg/driver_compat",
         "@fuchsia_sdk//pkg/hwreg",
         "@fuchsia_sdk//pkg/mmio",
-        "@fuchsia_sdk//pkg/sys_component_cpp",
-        "@fuchsia_sdk//pkg/zx",
     ],
 )
 # [END binary]

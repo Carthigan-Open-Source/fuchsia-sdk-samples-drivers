@@ -12,7 +12,6 @@
 // [START hw_imports]
 #include <fidl/fuchsia.hardware.pci/cpp/wire.h>
 #include <lib/async/cpp/irq.h>
-#include <lib/driver2/namespace.h>
 #include <lib/driver2/structured_logger.h>
 #include <lib/mmio/mmio.h>
 #include <lib/zx/interrupt.h>
@@ -60,13 +59,9 @@ class QemuEduDevice {
   // [END class_header]
   // [START public_main]
  public:
-  explicit QemuEduDevice(driver::Namespace& ns, async_dispatcher_t* dispatcher,
-                         fidl::WireSyncClient<fuchsia_hardware_pci::Device> pci)
-      : dispatcher_(dispatcher), pci_(std::move(pci)) {
-    auto logger_result = driver::Logger::Create(ns, dispatcher, "qemu-edu");
-    ZX_ASSERT(logger_result.is_ok());
-    logger_ = std::move(*logger_result);
-  }
+  explicit QemuEduDevice(driver::Logger& logger, async_dispatcher_t* dispatcher,
+                         fidl::ClientEnd<fuchsia_hardware_pci::Device> pci)
+      : dispatcher_(dispatcher), logger_(logger), pci_(std::move(pci)) {}
 
   zx::status<> MapInterruptAndMmio();
   // [END public_main]
@@ -86,7 +81,7 @@ class QemuEduDevice {
 
   async_dispatcher_t* const dispatcher_;
 
-  driver::Logger logger_;
+  driver::Logger& logger_;
   fidl::WireSyncClient<fuchsia_hardware_pci::Device> pci_;
   std::optional<fdf::MmioBuffer> mmio_;
   zx::interrupt irq_;

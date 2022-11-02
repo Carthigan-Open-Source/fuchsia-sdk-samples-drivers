@@ -11,8 +11,8 @@ consume.
 To build the `qemu_edu` driver and related components, run the following command:
 
 ```
-tools/bazel build --config=fuchsia_x64 //src/qemu_edu/driver:pkg
-tools/bazel build --config=fuchsia_x64 //src/qemu_edu/test:pkg
+tools/bazel build --config=fuchsia_x64 //src/qemu_edu/drivers:pkg
+tools/bazel build --config=fuchsia_x64 //src/qemu_edu/tests:pkg
 tools/bazel build --config=fuchsia_x64 //src/qemu_edu/tools:pkg
 ```
 

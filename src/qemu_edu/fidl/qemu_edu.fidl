@@ -8,6 +8,7 @@ library fuchsia.examples.qemuedu;
 using zx;
 
 /// The Device protocol provides access to the functions of the QEMU edu hardware.
+@discoverable
 protocol Device {
     /// Computes the factorial of 'input' using the edu device and returns the
     /// result.
@@ -26,6 +27,6 @@ protocol Device {
 /// The Service enables the driver framework to offer the Device protocol to
 /// other components.
 service Service {
-  device client_end:Device;
+    device client_end:Device;
 };
 // [END example_snippet]
