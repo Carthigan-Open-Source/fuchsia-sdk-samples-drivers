@@ -12,7 +12,7 @@
 
 namespace i2c_temperature {
 
-zx::status<> I2cTemperatureDriver::Start() {
+zx::result<> I2cTemperatureDriver::Start() {
   // Connect to the I2C bus controller.
   auto channel_result = SetupI2cChannel();
   if (channel_result.is_error()) {
@@ -26,7 +26,7 @@ zx::status<> I2cTemperatureDriver::Start() {
 
   auto result = service.add_device(
       [this](fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> request) -> void {
-        I2cTemperatureServer::BindDeviceClient(dispatcher(), logger_, i2c_channel_,
+        I2cTemperatureServer::BindDeviceClient(dispatcher(), &logger(), i2c_channel_,
                                                std::move(request));
       });
   ZX_ASSERT(result.is_ok());
@@ -59,7 +59,7 @@ zx::status<> I2cTemperatureDriver::Start() {
 }
 
 // Connect to the `fuchsia.hardware.i2c/Device` protocol offered by the parent device node.
-zx::status<> I2cTemperatureDriver::SetupI2cChannel() {
+zx::result<> I2cTemperatureDriver::SetupI2cChannel() {
   auto client_endpoint =
       driver::Connect<fuchsia_hardware_i2c::Service::Device>(*context().incoming(), "default");
   if (client_endpoint.status_value() != ZX_OK) {

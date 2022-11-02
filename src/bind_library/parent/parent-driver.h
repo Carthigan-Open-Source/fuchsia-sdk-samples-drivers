@@ -17,10 +17,10 @@ class ParentDriver : public driver::DriverBase {
       : driver::DriverBase("parent-driver", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~ParentDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
-  zx::status<> AddChild();
+  zx::result<> AddChild();
 
   fidl::WireClient<fuchsia_driver_framework::Node> node_;
   std::shared_ptr<GizmoServer> gizmo_server_;

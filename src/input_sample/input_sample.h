@@ -18,7 +18,7 @@ class InputSampleDriver : public driver::DriverBase {
       : driver::DriverBase("input-sample", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~InputSampleDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
   void SendFakeReport();

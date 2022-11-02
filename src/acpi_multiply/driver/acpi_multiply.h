@@ -20,7 +20,7 @@ class AcpiMultiplyDriver : public driver::DriverBase {
 
   virtual ~AcpiMultiplyDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
   std::shared_ptr<AcpiMultiplier> multiplier_;

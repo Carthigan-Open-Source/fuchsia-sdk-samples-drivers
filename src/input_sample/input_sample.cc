@@ -11,7 +11,7 @@
 
 namespace input_sample {
 
-zx::status<> InputSampleDriver::Start() {
+zx::result<> InputSampleDriver::Start() {
   // Connect to the parent device node.
   auto parent =
       driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), "default");
@@ -23,7 +23,7 @@ zx::status<> InputSampleDriver::Start() {
   // Add the fuchsia.input.report/InputDevice protocol to be served as "/svc/input-sample"
   auto result = context().outgoing()->component().AddProtocol<fuchsia_input_report::InputDevice>(
       [this](fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
-        InputSampleServer::BindDeviceClient(logger_, dispatcher(), input_report_readers_,
+        InputSampleServer::BindDeviceClient(&logger(), dispatcher(), input_report_readers_,
                                             std::move(request));
       },
       name());

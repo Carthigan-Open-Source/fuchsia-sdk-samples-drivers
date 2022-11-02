@@ -12,9 +12,9 @@
 
 namespace parent_driver {
 
-zx::status<> ParentDriver::Start() {
+zx::result<> ParentDriver::Start() {
   node_.Bind(std::move(node()), dispatcher());
-  gizmo_server_ = std::make_shared<GizmoServer>(logger_);
+  gizmo_server_ = std::make_shared<GizmoServer>(&logger());
 
   // Add gizmo fuchsia_examples_gizmo::Service to outgoing.
   {
@@ -41,7 +41,7 @@ zx::status<> ParentDriver::Start() {
   return zx::ok();
 }
 
-zx::status<> ParentDriver::AddChild() {
+zx::result<> ParentDriver::AddChild() {
   fidl::Arena arena;
 
   // Offer `fuchsia.examples.gizmo.Service` to the driver that binds to the node.

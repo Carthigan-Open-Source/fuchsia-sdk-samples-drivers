@@ -11,7 +11,7 @@
 
 namespace example_driver {
 
-zx::status<> ExampleDriver::Start() {
+zx::result<> ExampleDriver::Start() {
   // Connect to the parent device node.
   auto parent =
       driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), "default");

@@ -20,10 +20,10 @@ class I2cTemperatureDriver : public driver::DriverBase {
 
   virtual ~I2cTemperatureDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
-  zx::status<> SetupI2cChannel();
+  zx::result<> SetupI2cChannel();
 
   std::shared_ptr<I2cChannel> i2c_channel_;
 };

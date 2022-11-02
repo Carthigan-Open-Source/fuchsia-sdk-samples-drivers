@@ -9,7 +9,7 @@
 namespace acpi_multiply {
 
 // Configure the hardware resources for the ACPI multiplier device.
-zx::status<> AcpiMultiplier::SetupMmioAndInterrupts() {
+zx::result<> AcpiMultiplier::SetupMmioAndInterrupts() {
   // Get interrupt.
   auto irq_result = acpi_->MapInterrupt(0);
   if (!irq_result.ok() || irq_result->is_error()) {
@@ -51,9 +51,10 @@ void AcpiMultiplier::DoMultiply(Operation operation) {
                             fidl::VectorView<fuchsia_hardware_acpi::wire::Object>(arena, 0));
   if (!result.ok() || result->is_error()) {
     FDF_SLOG(ERROR, "Failed to send EvaluateObject",
-             KV("error", (const char*)(result.ok()
-                 ? std::to_string(fidl::ToUnderlying(result->error_value())).data()
-                 : result.FormatDescription().data())));
+             KV("error",
+                (const char*)(result.ok()
+                                  ? std::to_string(fidl::ToUnderlying(result->error_value())).data()
+                                  : result.FormatDescription().data())));
     current_op_->callback(zx::error(ZX_ERR_INTERNAL));
     current_op_ = std::nullopt;
     return;

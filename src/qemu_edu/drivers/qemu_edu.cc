@@ -20,7 +20,7 @@ namespace qemu_edu {
 
 // [START start_method_start]
 // Initialize this driver instance
-zx::status<> QemuEduDriver::Start() {
+zx::result<> QemuEduDriver::Start() {
   // [END start_method_start]
   // [START connect_device]
   // Connect to the parent device node.
@@ -50,7 +50,7 @@ zx::status<> QemuEduDriver::Start() {
 
   // [START hw_resources]
   // Map hardware resources from the PCI device
-  device_ = std::make_shared<edu_device::QemuEduDevice>(logger(), dispatcher(),
+  device_ = std::make_shared<edu_device::QemuEduDevice>(&logger(), dispatcher(),
                                                         std::move(pci_endpoints->client));
   auto pci_status = device_->MapInterruptAndMmio();
   if (pci_status.is_error()) {
@@ -72,7 +72,7 @@ zx::status<> QemuEduDriver::Start() {
 
   auto result =
       service.add_device([this](fidl::ServerEnd<fuchsia_examples_qemuedu::Device> request) -> void {
-        QemuEduServer::BindDeviceClient(logger(), dispatcher(), device_, std::move(request));
+        QemuEduServer::BindDeviceClient(&logger(), dispatcher(), device_, std::move(request));
       });
   ZX_ASSERT(result.is_ok());
 
@@ -112,6 +112,9 @@ zx::status<> QemuEduDriver::Start() {
           node().reset();
           return;
         }
+
+        FDF_SLOG(INFO, "Exported", KV("service_path", service_path.c_str()),
+                 KV("devfs_path", devfs_path.c_str()));
       });
   // [END devfs_export]
 

@@ -11,13 +11,11 @@ namespace child_driver {
 
 class ChildDriver : public driver::DriverBase {
  public:
-  ChildDriver(driver::DriverStartArgs start_args,
-                           fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("child-driver", std::move(start_args),
-                           std::move(driver_dispatcher)) {}
+  ChildDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
+      : driver::DriverBase("child-driver", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~ChildDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 };
 
 }  // namespace child_driver

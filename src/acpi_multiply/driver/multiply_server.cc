@@ -9,7 +9,7 @@ namespace acpi_multiply {
 // Static
 // Handle incoming connection requests from FIDL clients
 fidl::ServerBindingRef<fuchsia_examples_acpi_multiply::Device> AcpiMultiplyServer::BindDeviceClient(
-    driver::Logger& logger, async_dispatcher_t* dispatcher,
+    driver::Logger* logger, async_dispatcher_t* dispatcher,
     std::weak_ptr<AcpiMultiplier> multiplier,
     fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> request) {
   // Bind each connection request to a unique FIDL server instance

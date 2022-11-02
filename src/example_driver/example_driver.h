@@ -15,7 +15,7 @@ class ExampleDriver : public driver::DriverBase {
       : driver::DriverBase("example-driver", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~ExampleDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 };
 
 }  // namespace example_driver

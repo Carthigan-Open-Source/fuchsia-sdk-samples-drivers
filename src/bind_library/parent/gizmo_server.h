@@ -12,7 +12,7 @@ namespace parent_driver {
 
 class GizmoServer : public fidl::WireServer<fuchsia_examples_gizmo::TestingProtocol> {
  public:
-  GizmoServer(driver::Logger& logger) : logger_(logger) {}
+  GizmoServer(driver::Logger* logger) : logger_(logger) {}
   virtual ~GizmoServer() = default;
 
   static fidl::ServerBindingRef<fuchsia_examples_gizmo::TestingProtocol> BindDeviceClient(
@@ -39,7 +39,7 @@ class GizmoServer : public fidl::WireServer<fuchsia_examples_gizmo::TestingProto
   }
 
  private:
-  driver::Logger& logger_;
+  driver::Logger* logger_;
 };
 
 }  // namespace parent_driver

@@ -9,7 +9,7 @@
 
 namespace composite_sample {
 
-zx::status<> CompositeSampleDriver::Start() {
+zx::result<> CompositeSampleDriver::Start() {
   auto result = PrintTopologicalPath("acpi-GFBY");
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to print topological path for \"acpi-GFBY\"",
@@ -28,7 +28,7 @@ zx::status<> CompositeSampleDriver::Start() {
 }
 
 // Print the topological path for a given parent device node.
-zx::status<> CompositeSampleDriver::PrintTopologicalPath(std::string_view name) {
+zx::result<> CompositeSampleDriver::PrintTopologicalPath(std::string_view name) {
   // Connect to the parent device node.
   auto parent =
       driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), name);

@@ -12,7 +12,7 @@ namespace edu_device {
 
 // [START interrupt_mmio]
 // Initialize PCI device hardware resources
-zx::status<> QemuEduDevice::MapInterruptAndMmio() {
+zx::result<> QemuEduDevice::MapInterruptAndMmio() {
   // Retrieve the Base Address Register (BAR) for PCI Region 0
   auto bar = pci_->GetBar(0);
   if (!bar.ok()) {

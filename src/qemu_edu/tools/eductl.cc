@@ -21,8 +21,7 @@
 // [END fidl_imports]
 
 // [START device_path]
-constexpr char kEduDevicePath[] =
-    "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0_/qemu-edu";
+constexpr char kEduDevicePath[] = "/dev/sys/platform/pt/PCI0/bus/00:06.0_/qemu-edu";
 // [END device_path]
 
 // [START cli_helpers]

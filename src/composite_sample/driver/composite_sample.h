@@ -18,10 +18,10 @@ class CompositeSampleDriver : public driver::DriverBase {
 
   virtual ~CompositeSampleDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
-  zx::status<> PrintTopologicalPath(std::string_view name);
+  zx::result<> PrintTopologicalPath(std::string_view name);
 };
 
 }  // namespace composite_sample

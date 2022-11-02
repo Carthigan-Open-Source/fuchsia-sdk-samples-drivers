@@ -16,8 +16,7 @@ class I2cDeviceServer : public fidl::WireServer<fuchsia_hardware_i2c::Device> {
   static constexpr uint32_t kTempIncrement = 5;
 
  public:
-  I2cDeviceServer(driver::Logger& logger)
-      : logger_(logger), temperature_(kStartingTemp) {}
+  I2cDeviceServer(driver::Logger* logger) : logger_(logger), temperature_(kStartingTemp) {}
 
   static fidl::ServerBindingRef<fuchsia_hardware_i2c::Device> BindDeviceClient(
       std::shared_ptr<I2cDeviceServer> server_impl, async_dispatcher_t* dispatcher,
@@ -31,7 +30,7 @@ class I2cDeviceServer : public fidl::WireServer<fuchsia_hardware_i2c::Device> {
  private:
   void HandleWrite(const fidl::VectorView<uint8_t> write_data);
 
-  driver::Logger& logger_;
+  driver::Logger* logger_;
   uint32_t temperature_;
 };
 

@@ -13,7 +13,7 @@ namespace controller_driver {
 const std::string_view kNodeOne = "node-one";
 const std::string_view kNodeTwo = "node-two";
 
-zx::status<> ControllerDriver::Start() {
+zx::result<> ControllerDriver::Start() {
   node_.Bind(std::move(node()), dispatcher());
 
   compat_server_one_ = compat::DeviceServer(std::string(kNodeOne), 0, "/topo/one");
@@ -37,7 +37,7 @@ zx::status<> ControllerDriver::Start() {
   return zx::ok();
 }
 
-zx::status<> ControllerDriver::AddChild(
+zx::result<> ControllerDriver::AddChild(
     std::string_view name, compat::DeviceServer& compat,
     fidl::WireClient<fuchsia_driver_framework::NodeController>& controller) {
   fidl::Arena arena;

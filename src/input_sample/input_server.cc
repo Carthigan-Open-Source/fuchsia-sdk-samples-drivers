@@ -34,7 +34,7 @@ void SampleInputReport::ToFidlInputReport(
 // Static
 // Handle incoming connection requests from FIDL clients
 fidl::ServerBindingRef<fuchsia_input_report::InputDevice> InputSampleServer::BindDeviceClient(
-    driver::Logger& logger, async_dispatcher_t* dispatcher,
+    driver::Logger* logger, async_dispatcher_t* dispatcher,
     std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
         input_report_readers,
     fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {

@@ -17,10 +17,10 @@ class ControllerDriver : public driver::DriverBase {
                            std::move(driver_dispatcher)) {}
   virtual ~ControllerDriver() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
-  zx::status<> AddChild(std::string_view name, compat::DeviceServer& compat,
+  zx::result<> AddChild(std::string_view name, compat::DeviceServer& compat,
                         fidl::WireClient<fuchsia_driver_framework::NodeController>& controller);
 
   fidl::WireClient<fuchsia_driver_framework::Node> node_;

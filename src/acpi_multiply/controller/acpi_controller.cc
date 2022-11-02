@@ -9,7 +9,7 @@
 
 namespace acpi_multiply {
 
-zx::status<> AcpiMultiplyController::Start() {
+zx::result<> AcpiMultiplyController::Start() {
   node_.Bind(std::move(node()));
 
   auto server_result = InitializeServer();
@@ -45,7 +45,7 @@ zx::status<> AcpiMultiplyController::Start() {
   return zx::ok();
 }
 
-zx::status<> AcpiMultiplyController::InitializeServer() {
+zx::result<> AcpiMultiplyController::InitializeServer() {
   // Allocate an MMIO buffer representing the ACPI multiply device
   zx::vmo vmo;
   zx_status_t raw_status = zx::vmo::create(zx_system_get_page_size(), 0, &vmo);
@@ -69,12 +69,12 @@ zx::status<> AcpiMultiplyController::InitializeServer() {
     return zx::error(raw_status);
   }
 
-  server_ = std::make_shared<AcpiDeviceServer>(std::move(irq), std::move(buffer.value()), logger_,
+  server_ = std::make_shared<AcpiDeviceServer>(std::move(irq), std::move(buffer.value()), &logger(),
                                                dispatcher());
   return zx::ok();
 }
 
-zx::status<> AcpiMultiplyController::AddChild() {
+zx::result<> AcpiMultiplyController::AddChild() {
   fidl::Arena arena;
   // Offer fuchsia.hardware.acpi.Service to the driver that binds to the node.
   auto offers = fidl::VectorView<fuchsia_component_decl::wire::Offer>(arena, 1);

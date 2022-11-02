@@ -27,11 +27,11 @@ class AcpiMultiplyController : public driver::DriverBase {
 
   virtual ~AcpiMultiplyController() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
-  zx::status<> InitializeServer();
-  zx::status<> AddChild();
+  zx::result<> InitializeServer();
+  zx::result<> AddChild();
 
   fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
   fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;

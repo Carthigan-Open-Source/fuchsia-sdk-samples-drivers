@@ -19,12 +19,12 @@ zx::status<uint16_t> I2cChannel::Read16() {
   return zx::ok(be16toh(value));
 }
 
-zx::status<> I2cChannel::Write16(uint16_t value) {
+zx::result<> I2cChannel::Write16(uint16_t value) {
   value = htobe16(value);
   return WriteReadSync(reinterpret_cast<uint8_t*>(&value), sizeof(value), nullptr, 0);
 }
 
-zx::status<> I2cChannel::WriteReadSync(const uint8_t* tx_buf, size_t tx_len, uint8_t* rx_buf,
+zx::result<> I2cChannel::WriteReadSync(const uint8_t* tx_buf, size_t tx_len, uint8_t* rx_buf,
                                        size_t rx_len) {
   if (tx_len > fuchsia_hardware_i2c::wire::kMaxTransferSize ||
       rx_len > fuchsia_hardware_i2c::wire::kMaxTransferSize) {

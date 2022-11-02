@@ -9,7 +9,7 @@
 
 namespace child_driver {
 
-zx::status<> ChildDriver::Start() {
+zx::result<> ChildDriver::Start() {
   auto connect_result =
       driver::Connect<fuchsia_examples_gizmo::Service::Testing>(*context().incoming());
   if (connect_result.is_error()) {

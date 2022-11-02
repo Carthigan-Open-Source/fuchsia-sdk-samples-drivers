@@ -12,7 +12,7 @@
 
 namespace acpi_multiply {
 
-zx::status<> AcpiMultiplyDriver::Start() {
+zx::result<> AcpiMultiplyDriver::Start() {
   // Connect to the ACPI protocol exposed by the parent driver.
   auto client_endpoint =
       driver::Connect<fuchsia_hardware_acpi::Service::Device>(*context().incoming(), "default");
@@ -23,7 +23,7 @@ zx::status<> AcpiMultiplyDriver::Start() {
   auto acpi_client = fidl::WireSyncClient(std::move(*client_endpoint));
 
   // Initialize ACPI hardware resources
-  multiplier_ = std::make_shared<AcpiMultiplier>(logger_, dispatcher(), std::move(acpi_client));
+  multiplier_ = std::make_shared<AcpiMultiplier>(&logger(), dispatcher(), std::move(acpi_client));
   auto init_result = multiplier_->SetupMmioAndInterrupts();
   if (init_result.is_error()) {
     FDF_SLOG(ERROR, "Failed to initialize ACPI resources.",
@@ -38,7 +38,7 @@ zx::status<> AcpiMultiplyDriver::Start() {
 
   auto result = service.add_device(
       [this](fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> request) -> void {
-        AcpiMultiplyServer::BindDeviceClient(logger_, dispatcher(), multiplier_,
+        AcpiMultiplyServer::BindDeviceClient(&logger(), dispatcher(), multiplier_,
                                              std::move(request));
       });
   ZX_ASSERT(result.is_ok());
@@ -59,7 +59,7 @@ zx::status<> AcpiMultiplyDriver::Start() {
       return;
     }
 
-    auto server_impl = std::make_unique<AcpiMultiplyServer>(logger_, multiplier_);
+    auto server_impl = std::make_unique<AcpiMultiplyServer>(&logger(), multiplier_);
     fidl::BindServer(dispatcher(), std::move(endpoints->server), std::move(server_impl),
                      std::mem_fn(&AcpiMultiplyServer::OnUnbound));
     client_.Bind(std::move(endpoints->client), dispatcher());

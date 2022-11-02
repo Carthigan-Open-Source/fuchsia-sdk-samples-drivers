@@ -5,19 +5,17 @@
 // [START imports]
 #include <dirent.h>
 #include <fcntl.h>
+#include <fidl/fuchsia.examples.qemuedu/cpp/wire.h>
 #include <lib/fdio/directory.h>
 #include <sys/types.h>
 
 #include <gtest/gtest.h>
-
-#include <fidl/fuchsia.examples.qemuedu/cpp/wire.h>
 // [END imports]
 
 // [START main_body]
 namespace {
 
-constexpr char kEduDevicePath[] =
-    "/dev/sys/platform/platform-passthrough/PCI0/bus/00:06.0_/qemu-edu";
+constexpr char kEduDevicePath[] = "/dev/sys/platform/pt/PCI0/bus/00:06.0_/qemu-edu";
 
 class QemuEduSystemTest : public testing::Test {
  public:

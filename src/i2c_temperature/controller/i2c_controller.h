@@ -22,10 +22,10 @@ class I2cTemperatureController : public driver::DriverBase {
 
   virtual ~I2cTemperatureController() = default;
 
-  zx::status<> Start() override;
+  zx::result<> Start() override;
 
  private:
-  zx::status<> AddChild();
+  zx::result<> AddChild();
 
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
   fidl::WireSharedClient<fuchsia_driver_framework::NodeController> controller_;

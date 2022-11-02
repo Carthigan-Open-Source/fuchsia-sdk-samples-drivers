@@ -10,9 +10,9 @@
 
 namespace i2c_temperature {
 
-zx::status<> I2cTemperatureController::Start() {
+zx::result<> I2cTemperatureController::Start() {
   node_.Bind(std::move(node()), dispatcher());
-  i2c_server_ = std::make_shared<I2cDeviceServer>(logger_);
+  i2c_server_ = std::make_shared<I2cDeviceServer>(&logger());
 
   // Serve the fuchsia.hardware.i2c/Device protocol to clients through the
   // fuchsia.hardware.i2c/Service wrapper.
@@ -39,7 +39,7 @@ zx::status<> I2cTemperatureController::Start() {
   return zx::ok();
 }
 
-zx::status<> I2cTemperatureController::AddChild() {
+zx::result<> I2cTemperatureController::AddChild() {
   fidl::Arena arena;
 
   // [START add_child_offer]

@@ -15,7 +15,7 @@ namespace i2c_temperature {
 // Handle incoming connection requests from FIDL clients
 fidl::ServerBindingRef<fuchsia_examples_i2c_temperature::Device>
 I2cTemperatureServer::BindDeviceClient(
-    async_dispatcher_t* dispatcher, driver::Logger& logger, std::weak_ptr<I2cChannel> i2c_channel,
+    async_dispatcher_t* dispatcher, driver::Logger* logger, std::weak_ptr<I2cChannel> i2c_channel,
     fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> request) {
   // Bind each connection request to the shared instance.
   auto server_impl = std::make_unique<I2cTemperatureServer>(logger, i2c_channel);

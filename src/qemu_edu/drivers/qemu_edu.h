@@ -29,7 +29,7 @@ class QemuEduDriver : public driver::DriverBase {
   virtual ~QemuEduDriver() = default;
 
   // Start hook called by the driver factory.
-  zx::status<> Start() override;
+  zx::result<> Start() override;
   // [END public_main]
 
   // [START private_main]
