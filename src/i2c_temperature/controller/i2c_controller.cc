@@ -45,7 +45,7 @@ zx::result<> I2cTemperatureController::AddChild() {
   // [START add_child_offer]
   // Offer `fuchsia.hardware.i2c.Device` to the driver that binds to the node.
   auto offers = fidl::VectorView<fuchsia_component_decl::wire::Offer>(arena, 1);
-  offers[0] = driver::MakeOffer<fuchsia_hardware_i2c::Service>(arena, "default");
+  offers[0] = driver::MakeOffer<fuchsia_hardware_i2c::Service>(arena, component::kDefaultInstance);
   // [END add_child_offer]
 
   // [START add_child_properties]

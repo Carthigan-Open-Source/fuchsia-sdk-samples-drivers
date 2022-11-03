@@ -14,7 +14,7 @@ namespace input_sample {
 zx::result<> InputSampleDriver::Start() {
   // Connect to the parent device node.
   auto parent =
-      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), "default");
+      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming());
   if (parent.status_value() != ZX_OK) {
     FDF_SLOG(ERROR, "Failed to connect to parent", KV("status", parent.status_string()));
     return parent.take_error();

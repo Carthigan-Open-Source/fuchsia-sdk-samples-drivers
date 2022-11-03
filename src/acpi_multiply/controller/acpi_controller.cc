@@ -78,7 +78,7 @@ zx::result<> AcpiMultiplyController::AddChild() {
   fidl::Arena arena;
   // Offer fuchsia.hardware.acpi.Service to the driver that binds to the node.
   auto offers = fidl::VectorView<fuchsia_component_decl::wire::Offer>(arena, 1);
-  offers[0] = driver::MakeOffer<fuchsia_hardware_acpi::Service>(arena, "default");
+  offers[0] = driver::MakeOffer<fuchsia_hardware_acpi::Service>(arena, component::kDefaultInstance);
 
   // Set the properties of the node that a driver binds to.
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 2);

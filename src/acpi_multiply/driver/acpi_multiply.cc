@@ -15,7 +15,7 @@ namespace acpi_multiply {
 zx::result<> AcpiMultiplyDriver::Start() {
   // Connect to the ACPI protocol exposed by the parent driver.
   auto client_endpoint =
-      driver::Connect<fuchsia_hardware_acpi::Service::Device>(*context().incoming(), "default");
+      driver::Connect<fuchsia_hardware_acpi::Service::Device>(*context().incoming());
   if (client_endpoint.is_error()) {
     FDF_SLOG(ERROR, "Failed to connect to ACPI", KV("status", client_endpoint.status_string()));
     return client_endpoint.take_error();

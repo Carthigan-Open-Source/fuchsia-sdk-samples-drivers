@@ -61,7 +61,7 @@ zx::result<> I2cTemperatureDriver::Start() {
 // Connect to the `fuchsia.hardware.i2c/Device` protocol offered by the parent device node.
 zx::result<> I2cTemperatureDriver::SetupI2cChannel() {
   auto client_endpoint =
-      driver::Connect<fuchsia_hardware_i2c::Service::Device>(*context().incoming(), "default");
+      driver::Connect<fuchsia_hardware_i2c::Service::Device>(*context().incoming());
   if (client_endpoint.status_value() != ZX_OK) {
     FDF_SLOG(ERROR, "Failed to setup I2cChannel", KV("status", client_endpoint.status_string()));
     return client_endpoint.take_error();

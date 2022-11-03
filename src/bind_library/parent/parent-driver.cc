@@ -46,7 +46,8 @@ zx::result<> ParentDriver::AddChild() {
 
   // Offer `fuchsia.examples.gizmo.Service` to the driver that binds to the node.
   auto offers = fidl::VectorView<fuchsia_component_decl::wire::Offer>(arena, 1);
-  offers[0] = driver::MakeOffer<fuchsia_examples_gizmo::Service>(arena, "default");
+  offers[0] =
+      driver::MakeOffer<fuchsia_examples_gizmo::Service>(arena, component::kDefaultInstance);
 
   // Set the properties of the node that the child will bind to based on the child-driver.bind
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 6);

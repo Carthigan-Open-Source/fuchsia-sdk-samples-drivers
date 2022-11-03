@@ -25,7 +25,7 @@ zx::result<> QemuEduDriver::Start() {
   // [START connect_device]
   // Connect to the parent device node.
   auto compat_parent =
-      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), "default");
+      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming());
   if (compat_parent.is_error()) {
     FDF_SLOG(ERROR, "Failed to connect to compat", KV("status", compat_parent.status_string()));
     return compat_parent.take_error();
