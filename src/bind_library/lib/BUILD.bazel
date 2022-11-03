@@ -11,9 +11,6 @@ load(
     "fuchsia_fidl_llcpp_library",
 )
 
-# TODO(fxbug.dev/106882): Apply visibility to rules once available
-package(default_visibility = ["//visibility:public"])
-
 #[START fuchsia_gizmo_library]
 # This is a bind library that we manually define.
 fuchsia_bind_library(
@@ -21,6 +18,7 @@ fuchsia_bind_library(
     srcs = [
         "testlibrary.bind",
     ],
+    visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//bind/fuchsia.acpi",  # An SDK bind library.
     ],
@@ -30,6 +28,7 @@ fuchsia_bind_library(
 fuchsia_bind_cc_library(
     name = "fuchsia.examples.gizmo.bind_cc",
     library = ":fuchsia.examples.gizmo.bind",
+    visibility = ["//visibility:public"],
     # Has to have the C++ libraries of all the deps of the bind library.
     deps = [
         "@fuchsia_sdk//bind/fuchsia.acpi:fuchsia.acpi_cc",  # An SDK bind library's C++ lib.
@@ -51,9 +50,10 @@ fuchsia_fidl_library(
 fuchsia_fidl_llcpp_library(
     name = "fuchsia.examples.gizmo_cc",
     library = ":fuchsia.examples.gizmo",
+    visibility = ["//visibility:public"],
     deps = [
-        "@fuchsia_sdk//pkg/fidl_cpp_wire",
         "@fuchsia_sdk//pkg/fidl_cpp_v2",
+        "@fuchsia_sdk//pkg/fidl_cpp_wire",
     ],
 )
 
@@ -61,11 +61,13 @@ fuchsia_fidl_llcpp_library(
 fuchsia_fidl_bind_library(
     name = "fuchsia.examples.gizmo_bindlib",
     library = ":fuchsia.examples.gizmo",
+    visibility = ["//visibility:public"],
 )
 
 # We have to manually create the C++ lib for the FIDL based bind library we created.
 fuchsia_bind_cc_library(
     name = "fuchsia.examples.gizmo_bindlib_cc",
     library = ":fuchsia.examples.gizmo_bindlib",
+    visibility = ["//visibility:public"],
 )
 #[END fuchsia_gizmo_protocol]
