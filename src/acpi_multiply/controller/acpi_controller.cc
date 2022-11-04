@@ -82,8 +82,8 @@ zx::result<> AcpiMultiplyController::AddChild() {
 
   // Set the properties of the node that a driver binds to.
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 2);
-  properties[0] = driver::MakeEnumProperty(arena, bind_fuchsia_hardware_acpi::DEVICE,
-                                           bind_fuchsia_hardware_acpi::DEVICE_ZIRCONTRANSPORT);
+  properties[0] = driver::MakeEnumProperty(arena, bind_fuchsia_hardware_acpi::SERVICE,
+                                           bind_fuchsia_hardware_acpi::SERVICE_ZIRCONTRANSPORT);
   properties[1] = driver::MakeProperty(arena, bind_fuchsia_acpi::HID, "FDFS0001");
 
   auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
