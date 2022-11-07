@@ -9,11 +9,11 @@ load(
 )
 
 fuchsia_fidl_library(
-    name = "fuchsia.examples.acpi.multiply",
+    name = "examples.acpi.multiply",
     srcs = [
         "acpi_multiply.fidl",
     ],
-    library = "fuchsia.examples.acpi.multiply",
+    library = "examples.acpi.multiply",
     visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//fidl/zx",
@@ -21,8 +21,8 @@ fuchsia_fidl_library(
 )
 
 fuchsia_fidl_llcpp_library(
-    name = "fuchsia.examples.acpi.multiply_cc",
-    library = ":fuchsia.examples.acpi.multiply",
+    name = "examples.acpi.multiply_cc",
+    library = ":examples.acpi.multiply",
     visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//fidl/zx:zx_llcpp_cc",

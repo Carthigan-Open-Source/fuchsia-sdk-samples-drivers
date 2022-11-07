@@ -14,7 +14,7 @@ load(
 #[START fuchsia_gizmo_library]
 # This is a bind library that we manually define.
 fuchsia_bind_library(
-    name = "fuchsia.examples.gizmo.bind",
+    name = "examples.gizmo.bind",
     srcs = [
         "testlibrary.bind",
     ],
@@ -26,8 +26,8 @@ fuchsia_bind_library(
 
 # We have to create the C++ library for it manually as well.
 fuchsia_bind_cc_library(
-    name = "fuchsia.examples.gizmo.bind_cc",
-    library = ":fuchsia.examples.gizmo.bind",
+    name = "examples.gizmo.bind_cc",
+    library = ":examples.gizmo.bind",
     visibility = ["//visibility:public"],
     # Has to have the C++ libraries of all the deps of the bind library.
     deps = [
@@ -39,17 +39,17 @@ fuchsia_bind_cc_library(
 #[START fuchsia_gizmo_protocol]
 # This is a FIDL library that we manually define.
 fuchsia_fidl_library(
-    name = "fuchsia.examples.gizmo",
+    name = "examples.gizmo",
     srcs = [
         "testfidl.fidl",
     ],
-    library = "fuchsia.examples.gizmo",
+    library = "examples.gizmo",
 )
 
 # The C++ bindings for the FIDL library.
 fuchsia_fidl_llcpp_library(
-    name = "fuchsia.examples.gizmo_cc",
-    library = ":fuchsia.examples.gizmo",
+    name = "examples.gizmo_cc",
+    library = ":examples.gizmo",
     visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//pkg/fidl_cpp_v2",
@@ -59,15 +59,15 @@ fuchsia_fidl_llcpp_library(
 
 # We have to manually create the bind library from it.
 fuchsia_fidl_bind_library(
-    name = "fuchsia.examples.gizmo_bindlib",
-    library = ":fuchsia.examples.gizmo",
+    name = "examples.gizmo_bindlib",
+    library = ":examples.gizmo",
     visibility = ["//visibility:public"],
 )
 
 # We have to manually create the C++ lib for the FIDL based bind library we created.
 fuchsia_bind_cc_library(
-    name = "fuchsia.examples.gizmo_bindlib_cc",
-    library = ":fuchsia.examples.gizmo_bindlib",
+    name = "examples.gizmo_bindlib_cc",
+    library = ":examples.gizmo_bindlib",
     visibility = ["//visibility:public"],
 )
 #[END fuchsia_gizmo_protocol]

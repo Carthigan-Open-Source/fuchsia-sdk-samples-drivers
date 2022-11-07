@@ -5,7 +5,7 @@
 #ifndef SRC_ACPI_MULTIPLY_ACPI_MULTIPLY_H_
 #define SRC_ACPI_MULTIPLY_ACPI_MULTIPLY_H_
 
-#include <fidl/fuchsia.examples.acpi.multiply/cpp/wire.h>
+#include <fidl/examples.acpi.multiply/cpp/wire.h>
 #include <lib/driver2/driver2_cpp.h>
 
 #include "multiplier.h"
@@ -26,7 +26,7 @@ class AcpiMultiplyDriver : public driver::DriverBase {
   std::shared_ptr<AcpiMultiplier> multiplier_;
 
   // Used by the self-test.
-  fidl::WireClient<fuchsia_examples_acpi_multiply::Device> client_;
+  fidl::WireClient<examples_acpi_multiply::Device> client_;
 };
 
 }  // namespace acpi_multiply

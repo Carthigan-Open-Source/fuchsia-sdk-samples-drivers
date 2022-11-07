@@ -5,7 +5,7 @@
 // [START imports]
 #include <dirent.h>
 #include <fcntl.h>
-#include <fidl/fuchsia.examples.qemuedu/cpp/wire.h>
+#include <fidl/examples.qemuedu/cpp/wire.h>
 #include <lib/fdio/directory.h>
 #include <sys/types.h>
 
@@ -23,15 +23,15 @@ class QemuEduSystemTest : public testing::Test {
     int device = open(kEduDevicePath, O_RDWR);
     ASSERT_GE(device, 0);
 
-    fidl::ClientEnd<fuchsia_examples_qemuedu::Device> client_end;
+    fidl::ClientEnd<examples_qemuedu::Device> client_end;
     ASSERT_EQ(fdio_get_service_handle(device, client_end.channel().reset_and_get_address()), ZX_OK);
     device_ = fidl::WireSyncClient(std::move(client_end));
   }
 
-  fidl::WireSyncClient<fuchsia_examples_qemuedu::Device>& device() { return device_; }
+  fidl::WireSyncClient<examples_qemuedu::Device>& device() { return device_; }
 
  private:
-  fidl::WireSyncClient<fuchsia_examples_qemuedu::Device> device_;
+  fidl::WireSyncClient<examples_qemuedu::Device> device_;
 };
 
 TEST_F(QemuEduSystemTest, LivenessCheck) {

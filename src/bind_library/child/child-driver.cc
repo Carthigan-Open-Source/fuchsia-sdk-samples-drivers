@@ -4,14 +4,13 @@
 
 #include "child-driver.h"
 
-#include <fidl/fuchsia.examples.gizmo/cpp/wire.h>
+#include <fidl/examples.gizmo/cpp/wire.h>
 #include <lib/driver2/service_client.h>
 
 namespace child_driver {
 
 zx::result<> ChildDriver::Start() {
-  auto connect_result =
-      driver::Connect<fuchsia_examples_gizmo::Service::Testing>(*context().incoming());
+  auto connect_result = driver::Connect<examples_gizmo::Service::Testing>(*context().incoming());
   if (connect_result.is_error()) {
     FDF_SLOG(WARNING, "Failed to connect to gizmo service.",
              KV("status", connect_result.status_string()));

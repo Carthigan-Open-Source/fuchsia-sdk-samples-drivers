@@ -9,11 +9,11 @@ load(
 )
 
 fuchsia_fidl_library(
-    name = "fuchsia.examples.i2c.temperature",
+    name = "examples.i2c.temperature",
     srcs = [
         "i2c_temperature.fidl",
     ],
-    library = "fuchsia.examples.i2c.temperature",
+    library = "examples.i2c.temperature",
     visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//fidl/zx:zx",
@@ -21,8 +21,8 @@ fuchsia_fidl_library(
 )
 
 fuchsia_fidl_llcpp_library(
-    name = "fuchsia.examples.i2c.temperature_cc",
-    library = ":fuchsia.examples.i2c.temperature",
+    name = "examples.i2c.temperature_cc",
+    library = ":examples.i2c.temperature",
     visibility = ["//visibility:public"],
     deps = [
         "@fuchsia_sdk//fidl/zx:zx_llcpp_cc",

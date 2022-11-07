@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // [START bind_library]
-library fuchsia.examples.gizmo.bind;
+library examples.gizmo.bind;
 
 // Include properties from other libraries
 using fuchsia.acpi;

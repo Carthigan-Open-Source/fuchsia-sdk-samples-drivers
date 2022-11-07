@@ -4,7 +4,7 @@
 
 #include "i2c_temperature.h"
 
-#include <fidl/fuchsia.examples.i2c.temperature/cpp/wire.h>
+#include <fidl/examples.i2c.temperature/cpp/wire.h>
 #include <lib/driver2/service_client.h>
 
 #include "constants.h"
@@ -19,20 +19,19 @@ zx::result<> I2cTemperatureDriver::Start() {
     return channel_result.take_error();
   }
 
-  // Serve the fuchsia.examples.i2c.temperature/Device protocol to clients through the
-  // fuchsia.examples.i2c.temperature/Service wrapper.
+  // Serve the examples.i2c.temperature/Device protocol to clients through the
+  // examples.i2c.temperature/Service wrapper.
   driver::ServiceInstanceHandler handler;
-  fuchsia_examples_i2c_temperature::Service::Handler service(&handler);
+  examples_i2c_temperature::Service::Handler service(&handler);
 
-  auto result = service.add_device(
-      [this](fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> request) -> void {
+  auto result =
+      service.add_device([this](fidl::ServerEnd<examples_i2c_temperature::Device> request) -> void {
         I2cTemperatureServer::BindDeviceClient(dispatcher(), &logger(), i2c_channel_,
                                                std::move(request));
       });
   ZX_ASSERT(result.is_ok());
 
-  result = context().outgoing()->AddService<fuchsia_examples_i2c_temperature::Service>(
-      std::move(handler));
+  result = context().outgoing()->AddService<examples_i2c_temperature::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
     return result.take_error();

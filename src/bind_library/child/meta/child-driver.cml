@@ -11,6 +11,6 @@
         bind: 'meta/bind/child-driver.bindbc'
     },
     use: [
-        { service: 'fuchsia.examples.gizmo.Service' },
+        { service: 'examples.gizmo.Service' },
     ],
 }

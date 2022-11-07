@@ -31,20 +31,19 @@ zx::result<> AcpiMultiplyDriver::Start() {
     return init_result.take_error();
   }
 
-  // Serve the fuchsia.examples.acpi.multiply/Device protocol to clients through the
-  // fuchsia.examples.acpi.multiply/Service wrapper.
+  // Serve the examples.acpi.multiply/Device protocol to clients through the
+  // examples.acpi.multiply/Service wrapper.
   driver::ServiceInstanceHandler handler;
-  fuchsia_examples_acpi_multiply::Service::Handler service(&handler);
+  examples_acpi_multiply::Service::Handler service(&handler);
 
-  auto result = service.add_device(
-      [this](fidl::ServerEnd<fuchsia_examples_acpi_multiply::Device> request) -> void {
+  auto result =
+      service.add_device([this](fidl::ServerEnd<examples_acpi_multiply::Device> request) -> void {
         AcpiMultiplyServer::BindDeviceClient(&logger(), dispatcher(), multiplier_,
                                              std::move(request));
       });
   ZX_ASSERT(result.is_ok());
 
-  result =
-      context().outgoing()->AddService<fuchsia_examples_acpi_multiply::Service>(std::move(handler));
+  result = context().outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
     return result.take_error();
@@ -53,7 +52,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
   // This is not strictly necessary, but it does a multiplication to prove that the driver
   // behaves as expected.
   async::PostTask(dispatcher(), [this]() {
-    auto endpoints = fidl::CreateEndpoints<fuchsia_examples_acpi_multiply::Device>();
+    auto endpoints = fidl::CreateEndpoints<examples_acpi_multiply::Device>();
     if (endpoints.is_error()) {
       FDF_LOG(ERROR, "Failed to create endpoints");
       return;
@@ -65,8 +64,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
     client_.Bind(std::move(endpoints->client), dispatcher());
     // Do the multiply
     client_->Multiply(UINT32_MAX, 9)
-        .Then([this](fidl::WireUnownedResult<fuchsia_examples_acpi_multiply::Device::Multiply>&
-                         response) {
+        .Then([this](fidl::WireUnownedResult<examples_acpi_multiply::Device::Multiply>& response) {
           if (response.ok() && response->is_ok()) {
             FDF_SLOG(INFO, "UINT32_MAX*9: Got result",
                      KV("result", response.value().value()->result),
@@ -79,8 +77,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
           }
         });
     client_->Multiply(2, 9).Then(
-        [this](
-            fidl::WireUnownedResult<fuchsia_examples_acpi_multiply::Device::Multiply>& response) {
+        [this](fidl::WireUnownedResult<examples_acpi_multiply::Device::Multiply>& response) {
           if (response.ok() && response->is_ok()) {
             FDF_SLOG(INFO, "2*9: Got result", KV("result", response.value().value()->result),
                      KV("overflowed", response.value().value()->overflowed));

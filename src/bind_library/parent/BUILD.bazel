@@ -22,10 +22,10 @@ cc_binary(
     linkshared = True,
     deps = [
         # This is a C++ lib from our manually created bind library.
-        "//src/bind_library/lib:fuchsia.examples.gizmo.bind_cc",
+        "//src/bind_library/lib:examples.gizmo.bind_cc",
         # This is a C++ lib from our manually created FIDL based bind library.
-        "//src/bind_library/lib:fuchsia.examples.gizmo_bindlib_cc",
-        "//src/bind_library/lib:fuchsia.examples.gizmo_cc",
+        "//src/bind_library/lib:examples.gizmo_bindlib_cc",
+        "//src/bind_library/lib:examples.gizmo_cc",
         # This is a C++ lib from an SDK FIDL based bind library.
         "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_bindlib_cc",
         "@fuchsia_sdk//pkg/driver2_cpp",

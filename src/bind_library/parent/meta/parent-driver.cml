@@ -11,11 +11,11 @@
         bind: 'meta/bind/parent-driver.bindbc'
     },
     capabilities: [
-        { service: 'fuchsia.examples.gizmo.Service' },
+        { service: 'examples.gizmo.Service' },
     ],
     expose: [
         {
-            service: 'fuchsia.examples.gizmo.Service',
+            service: 'examples.gizmo.Service',
             from: 'self',
         },
     ],

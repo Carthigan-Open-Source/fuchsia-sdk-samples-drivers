@@ -4,7 +4,7 @@
 
 #include "controller.h"
 
-#include <bind/fuchsia/driver/test/cpp/bind.h>
+#include <bind/examples/driver/test/cpp/bind.h>
 
 namespace controller_driver {
 
@@ -45,7 +45,7 @@ zx::result<> ControllerDriver::AddChild(
   auto offers = compat.CreateOffers(arena);
 
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 1);
-  properties[0] = driver::MakeProperty(arena, bind_fuchsia_driver_test::PROPERTY, name);
+  properties[0] = driver::MakeProperty(arena, bind_examples_driver_test::PROPERTY, name);
 
   auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
                   .name(arena, name)

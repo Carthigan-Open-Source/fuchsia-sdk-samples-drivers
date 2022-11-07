@@ -13,10 +13,9 @@ namespace i2c_temperature {
 
 // Static
 // Handle incoming connection requests from FIDL clients
-fidl::ServerBindingRef<fuchsia_examples_i2c_temperature::Device>
-I2cTemperatureServer::BindDeviceClient(
+fidl::ServerBindingRef<examples_i2c_temperature::Device> I2cTemperatureServer::BindDeviceClient(
     async_dispatcher_t* dispatcher, driver::Logger* logger, std::weak_ptr<I2cChannel> i2c_channel,
-    fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> request) {
+    fidl::ServerEnd<examples_i2c_temperature::Device> request) {
   // Bind each connection request to the shared instance.
   auto server_impl = std::make_unique<I2cTemperatureServer>(logger, i2c_channel);
   return fidl::BindServer(dispatcher, std::move(request), std::move(server_impl),
@@ -24,8 +23,8 @@ I2cTemperatureServer::BindDeviceClient(
 }
 
 // This method is called when a server connection is torn down.
-void I2cTemperatureServer::OnUnbound(
-    fidl::UnbindInfo info, fidl::ServerEnd<fuchsia_examples_i2c_temperature::Device> server_end) {
+void I2cTemperatureServer::OnUnbound(fidl::UnbindInfo info,
+                                     fidl::ServerEnd<examples_i2c_temperature::Device> server_end) {
   if (info.is_peer_closed()) {
     FDF_LOG(DEBUG, "Client disconnected");
   } else if (!info.is_user_initiated()) {
@@ -33,7 +32,7 @@ void I2cTemperatureServer::OnUnbound(
   }
 }
 
-// Protocol method in `fuchsia.examples.i2c.temperature` to return the current temperature
+// Protocol method in `examples.i2c.temperature` to return the current temperature
 void I2cTemperatureServer::ReadTemperature(ReadTemperatureCompleter::Sync& completer) {
   auto channel = i2c_channel_.lock();
   if (!channel) {
@@ -63,7 +62,7 @@ void I2cTemperatureServer::ReadTemperature(ReadTemperatureCompleter::Sync& compl
   return completer.ReplySuccess(temp_value);
 }
 
-// Protocol method in `fuchsia.examples.i2c.temperature` to reset the temperature sensor
+// Protocol method in `examples.i2c.temperature` to reset the temperature sensor
 void I2cTemperatureServer::ResetSensor(ResetSensorCompleter::Sync& completer) {
   auto channel = i2c_channel_.lock();
   if (!channel) {

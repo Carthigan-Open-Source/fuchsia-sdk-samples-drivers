@@ -19,7 +19,7 @@ Use the following commands to load the driver component on a target device:
 1.  Add a test node for the controller:
 
     ```
-    tools/ffx driver test-node add controller-node fuchsia.driver.test.property=controller
+    tools/ffx driver test-node add controller-node examples.driver.test.property=controller
     ```
 
 1.  Load the `controller` driver component:

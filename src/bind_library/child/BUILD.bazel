@@ -18,7 +18,7 @@ cc_binary(
     ],
     linkshared = True,
     deps = [
-        "//src/bind_library/lib:fuchsia.examples.gizmo_cc",
+        "//src/bind_library/lib:examples.gizmo_cc",
         "@fuchsia_sdk//pkg/driver2_cpp",
     ],
 )
@@ -30,9 +30,9 @@ fuchsia_driver_bind_bytecode(
     rules = "child-driver.bind",
     deps = [
         # This bind library is one we created manually.
-        "//src/bind_library/lib:fuchsia.examples.gizmo.bind",
+        "//src/bind_library/lib:examples.gizmo.bind",
         # This bind library is from a FIDL library that we created manually.
-        "//src/bind_library/lib:fuchsia.examples.gizmo_bindlib",
+        "//src/bind_library/lib:examples.gizmo_bindlib",
         # This bind library is from an SDK FIDL library.
         "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_bindlib",
     ],

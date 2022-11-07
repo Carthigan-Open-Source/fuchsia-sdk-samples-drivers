@@ -9,7 +9,7 @@ load(
 )
 
 fuchsia_bind_library(
-    name = "fuchsia.driver.test",
+    name = "examples.driver.test",
     srcs = [
         "fuchsia_driver_test.bind",
     ],
@@ -17,7 +17,7 @@ fuchsia_bind_library(
 )
 
 fuchsia_bind_cc_library(
-    name = "fuchsia.driver.test_cc",
-    library = ":fuchsia.driver.test",
+    name = "examples.driver.test_cc",
+    library = ":examples.driver.test",
     visibility = ["//visibility:public"],
 )

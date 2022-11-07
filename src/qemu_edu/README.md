@@ -3,7 +3,7 @@
 This sample project contains a Fuchsia driver for the QEMU `edu` device, a virtual PCI
 device built into the Fuchsia emulator (based on QEMU) that computes factorial values.
 The driver interacts with the device hardware using the `fuchsia.hardware.pci` protocol,
-and exposes a custom FIDL protocol (`fuchsia.examples.qemuedu`) for other components to
+and exposes a custom FIDL protocol (`examples.qemuedu`) for other components to
 consume.
 
 ## Building
@@ -86,6 +86,6 @@ Running main() from gmock_main.cc
 ## Source layout
 
 *   `driver/` — Source code of the `qemu_edu` PCI device driver.
-*   `fidl/` — FIDL library definition for `fuchsia.examples.qemuedu`.
+*   `fidl/` — FIDL library definition for `examples.qemuedu`.
 *   `test/` — System test component that exercises the `qemu_edu` driver.
 *   `tools/` — Command line tool (`eductl`) that interacts with the `qemu_edu` driver.

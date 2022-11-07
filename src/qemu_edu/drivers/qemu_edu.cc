@@ -66,17 +66,17 @@ zx::result<> QemuEduDriver::Start() {
   // [END device_registers]
 
   // [START serve_outgoing]
-  // Serve the fuchsia.examples.qemuedu/Service capability.
+  // Serve the examples.qemuedu/Service capability.
   driver::ServiceInstanceHandler handler;
-  fuchsia_examples_qemuedu::Service::Handler service(&handler);
+  examples_qemuedu::Service::Handler service(&handler);
 
   auto result =
-      service.add_device([this](fidl::ServerEnd<fuchsia_examples_qemuedu::Device> request) -> void {
+      service.add_device([this](fidl::ServerEnd<examples_qemuedu::Device> request) -> void {
         QemuEduServer::BindDeviceClient(&logger(), dispatcher(), device_, std::move(request));
       });
   ZX_ASSERT(result.is_ok());
 
-  result = context().outgoing()->AddService<fuchsia_examples_qemuedu::Service>(std::move(handler));
+  result = context().outgoing()->AddService<examples_qemuedu::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add Device service", KV("status", result.status_string()));
     return result.take_error();
@@ -98,11 +98,11 @@ zx::result<> QemuEduDriver::Start() {
 
         // Construct a devfs path that matches the device nodes topological path
         auto devfs_path = compat_context_->TopologicalPath(name());
-        auto service_path = std::string(fuchsia_examples_qemuedu::Service::Name) + "/" +
+        auto service_path = std::string(examples_qemuedu::Service::Name) + "/" +
                             component::kDefaultInstance + "/" +
-                            fuchsia_examples_qemuedu::Service::Device::Name;
+                            examples_qemuedu::Service::Device::Name;
 
-        // Export an entry to devfs for fuchsia.examples.qemuedu as a generic device
+        // Export an entry to devfs for examples.qemuedu as a generic device
         auto status = compat_context_->devfs_exporter().ExportSync(
             service_path, devfs_path, fuchsia_device_fs::ExportOptions(), 0);
         if (status != ZX_OK) {

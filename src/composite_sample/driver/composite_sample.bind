@@ -4,12 +4,12 @@
 
 composite composite_sample;
 
-using fuchsia.driver.test;
+using examples.driver.test;
 
 primary node "acpi-GFBY" {
-    fuchsia.driver.test.property == "node-one";
+    examples.driver.test.property == "node-one";
 }
 
 node "acpi-GFRT" {
-    fuchsia.driver.test.property == "node-two";
+    examples.driver.test.property == "node-two";
 }
