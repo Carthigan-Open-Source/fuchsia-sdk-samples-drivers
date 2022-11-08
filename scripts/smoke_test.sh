@@ -71,9 +71,9 @@ main() {
 
   current_target="$(tools/ffx target default get)"
 
-  product_name="workstation_eng.qemu-x64"
-  repo_name="workstation-repo"
-  pb_name="gs://fuchsia/development/$(tools/ffx sdk version)/sdk/product_bundles.json#${product_name}"
+  repo_name="workstation-packages"
+  pb_name="workstation_eng.qemu-x64"
+
   # fetch an emulator image of workstation and start an emulator
   print_and_run tools/ffx product-bundle get "$pb_name" --repository "$repo_name"
   stop_emu
@@ -90,7 +90,12 @@ main() {
   wait_for_emu_rcs
 
   # CQ actually uses mawk and not awk or gawk, so does not support symbols in search string
-  check_output() { awk -v SEARCH="$@" '$0 ~ SEARCH{rc=1; print "Found match: "$0}{print $0}; END{exit !rc}' || { echo "Failed to find expected string: $@"; exit 1; } }
+  check_output() {
+    if ! awk -v SEARCH="$@" '$0 ~ SEARCH{rc=1; print "Found match: "$0}{print $0}; END{exit !rc}'; then
+      echo "Failed to find expected string: $@"
+      exit 1
+    fi
+  }
 
   # start the package server
   print_and_run tools/ffx repository server start

@@ -39,7 +39,7 @@ The repository is ready to build the samples.
    1. Fetch the system images
 
       ```
-      tools/ffx product-bundle get workstation_eng.qemu-x64 --repository workstation-repo
+      tools/ffx product-bundle get workstation_eng.qemu-x64 --repository workstation-packages
       ```
 
    > Note: if the command above fails with an error message that
@@ -63,7 +63,7 @@ The repository is ready to build the samples.
       Use the following command to register it with the emulator:
 
       ```
-      tools/ffx target repository register -r workstation-repo --alias fuchsia.com
+      tools/ffx target repository register -r workstation-packages --alias fuchsia.com --alias chromium.org
       ```
 
 1. If using a physical device like a Pixelbook Go:
@@ -71,7 +71,7 @@ The repository is ready to build the samples.
    1. Fetch the system images
 
       ```
-      tools/ffx product-bundle get workstation_eng.qemu-x64-dfv2 --repository workstation
+      tools/ffx product-bundle get workstation_eng.qemu-x64-dfv2 --repository workstation-packages
       ```
 
    1. Prepare and connect the Pixelbook Go, by flashing and/or paving it (not
@@ -81,7 +81,7 @@ The repository is ready to build the samples.
       Use the following command to register it with the device:
 
       ```
-      tools/ffx target repository register -r workstation.qemu-x64-dfv2 --alias fuchsia.com
+      tools/ffx target repository register -r workstation.qemu-x64-dfv2 --alias fuchsia.com --alias chromium.org
       ```
 
    1. Update (OTA) the device to the version of the SDK:
