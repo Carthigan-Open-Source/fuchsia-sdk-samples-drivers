@@ -37,10 +37,21 @@ zx::result<> AcpiMultiplyController::Start() {
     return result.take_error();
   }
 
-  // Initialize the driver compat service context.
-  compat::Context::ConnectAndCreate(
-      &context(), dispatcher(),
-      fit::bind_member<&AcpiMultiplyController::InitializeCompatService>(this));
+  // Publish `fuchsia.driver.compat.Service` to the outgoing directory.
+  child_ = compat::DeviceServer(std::string(name()), 0, std::string(name()));
+  auto status = child_->Serve(dispatcher(), context().outgoing().get());
+  if (status != ZX_OK) {
+    FDF_SLOG(ERROR, "Failed to serve compat device server.",
+             KV("status", zx_status_get_string(status)));
+    return zx::error(status);
+  }
+
+  // Create a child node and offer capabilities to bound drivers.
+  result = AddChild();
+  if (!result.is_ok()) {
+    FDF_SLOG(ERROR, "Failed to create child node.", KV("status", result.status_string()));
+    return result.take_error();
+  }
 
   return zx::ok();
 }
@@ -117,36 +128,6 @@ zx::result<> AcpiMultiplyController::AddChild() {
   controller_.Bind(std::move(endpoints->client));
 
   return zx::ok();
-}
-
-// Construct and serve the `fuchsia.driver.compat.Service` after the context is initialized.
-void AcpiMultiplyController::InitializeCompatService(
-    zx::result<std::shared_ptr<compat::Context>> compat_result) {
-  if (!compat_result.is_ok()) {
-    FDF_SLOG(ERROR, "Failed to create compat context.",
-             KV("status", compat_result.status_string()));
-    node().reset();
-    return;
-  }
-  compat_context_ = std::move(*compat_result);
-
-  // Publish `fuchsia.driver.compat.Service` to the outgoing directory.
-  child_ = compat::DeviceServer(std::string(name()), 0, compat_context_->TopologicalPath(name()));
-  auto status = child_->Serve(dispatcher(), context().outgoing().get());
-  if (status != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to serve compat device server.",
-             KV("status", zx_status_get_string(status)));
-    node().reset();
-    return;
-  }
-
-  // Create a child node and offer capabilities to bound drivers.
-  auto result = AddChild();
-  if (!result.is_ok()) {
-    FDF_SLOG(ERROR, "Failed to create child node.", KV("status", result.status_string()));
-    node().reset();
-    return;
-  }
 }
 
 }  // namespace acpi_multiply

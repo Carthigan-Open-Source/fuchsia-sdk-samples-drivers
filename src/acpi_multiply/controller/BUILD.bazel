@@ -15,7 +15,7 @@ fuchsia_driver_bind_bytecode(
     output = "acpi_controller.bindbc",
     rules = "acpi_controller.bind",
     deps = [
-        "@fuchsia_sdk//bind/fuchsia.acpi",
+        "//src/testing/lib:examples.driver.test",
     ],
 )
 

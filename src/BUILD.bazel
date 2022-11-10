@@ -12,6 +12,7 @@ fuchsia_package_group(
     testonly = True,
 
     deps = [
+        "//src/acpi_multiply/client:pkg",
         "//src/acpi_multiply/controller:pkg",
         "//src/acpi_multiply/driver:pkg",
         "//src/bind_library/child:pkg",
@@ -20,6 +21,7 @@ fuchsia_package_group(
         "//src/composite_sample/driver:pkg",
         "//src/example_driver:pkg",
         "//src/example_driver:test_pkg",
+        "//src/i2c_temperature/client:pkg",
         "//src/i2c_temperature/controller:pkg",
         "//src/i2c_temperature/driver:pkg",
         "//src/input_sample:pkg",

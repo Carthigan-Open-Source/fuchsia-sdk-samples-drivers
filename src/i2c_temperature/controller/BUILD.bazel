@@ -16,7 +16,7 @@ fuchsia_driver_bind_bytecode(
     output = "i2c_controller.bindbc",
     rules = "i2c_controller.bind",
     deps = [
-        "@fuchsia_sdk//bind/fuchsia.acpi",
+        "//src/testing/lib:examples.driver.test",
     ],
 )
 # [END bind_rules]

@@ -23,6 +23,13 @@ tools/bazel build --config=fuchsia_x64 //src/acpi_multiply/driver:pkg
 
 Use the following commands to load the driver components on a target device:
 
+1.  Add a test node for the `acpi_controller` driver:
+
+    ```
+    tools/ffx driver test-node add controller-node \
+      examples.driver.test.property=acpi-multiply-controller
+    ```
+
 1.  Load the `acpi_controller` driver component to create a virtual ACPI device node:
 
     ```
@@ -42,13 +49,27 @@ Use the following commands to load the driver components on a target device:
     tools/ffx log --tags acpi-multiply --tags acpi-multiply-controller
     ```
 
-You should see the `acpi_controller` driver log the request it receives `acpi_multiply` after
-the driver has successfully bound.
+### Driver client
+
+After the drivers are loaded, use the following commands to run the multiplier client:
+
+1.  Load the `multiply_client` component:
+
+    ```
+    tools/bazel run --config=fuchsia_x64 //src/acpi_multiply/client:pkg.component
+    ```
+
+1.  Open the device log viewer:
+
+    ```
+    tools/ffx log --filter multiply_client
+    ```
+
+You should see the client respond with an incrementing temperature value on each run:
 
 ```
-[acpi-multiply-controller,driver,acpi-multiply-controller][I]: [acpi_server.cc:42] Received map interrupt request.
-[acpi-multiply-controller,driver,acpi-multiply-controller][I]: [acpi_server.cc:60] Received MMIO region request.
-[acpi-multiply,driver,acpi-multiply][I]: [acpi_multiply.cc:32] Hardware resources initialized.
+[ffx-laboratory:multiply_client][I] Multiply(4294967295, 9): Invalid result: Overflow
+[ffx-laboratory:multiply_client][I] Multiply(2, 9) = 18
 ```
 
 ## Source layout

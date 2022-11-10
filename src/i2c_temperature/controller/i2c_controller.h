@@ -7,7 +7,6 @@
 
 #include <lib/driver2/driver2_cpp.h>
 #include <lib/driver_compat/compat.h>
-#include <lib/driver_compat/context.h>
 
 #include "i2c_server.h"
 
@@ -28,10 +27,8 @@ class I2cTemperatureController : public driver::DriverBase {
 
  private:
   zx::result<> AddChild();
-  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
 
   std::optional<compat::DeviceServer> child_;
-  std::shared_ptr<compat::Context> compat_context_;
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
   fidl::WireSharedClient<fuchsia_driver_framework::NodeController> controller_;
   std::shared_ptr<I2cDeviceServer> i2c_server_;

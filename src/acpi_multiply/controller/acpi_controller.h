@@ -7,7 +7,6 @@
 
 #include <lib/driver2/driver2_cpp.h>
 #include <lib/driver_compat/compat.h>
-#include <lib/driver_compat/context.h>
 
 #include "acpi_server.h"
 
@@ -34,10 +33,8 @@ class AcpiMultiplyController : public driver::DriverBase {
  private:
   zx::result<> InitializeServer();
   zx::result<> AddChild();
-  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
 
   std::optional<compat::DeviceServer> child_;
-  std::shared_ptr<compat::Context> compat_context_;
   fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
   fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
 

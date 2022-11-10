@@ -23,6 +23,13 @@ tools/bazel build --config=fuchsia_x64 //src/i2c_temperature/driver:pkg
 
 Use the following commands to load the driver components on a target device:
 
+1.  Add a test node for the `i2c_controller` driver:
+
+    ```
+    tools/ffx driver test-node add controller-node \
+      examples.driver.test.property=i2c-temperature-controller
+    ```
+
 1.  Load the `i2c_controller` driver component to create a virtual I2C device node:
 
     ```
@@ -48,6 +55,28 @@ after the driver has successfully bound.
 ```
 [i2c-temperature-controller,driver][I]: [i2c_controller.cc:139] Received transfer request
 [i2c-temperature-controller,driver][I]: [i2c_controller.cc:126] Reset command received
+```
+
+### Driver client
+
+After the drivers are loaded, use the following commands to run the temperature client:
+
+1.  Load the `temperature_client` component:
+
+    ```
+    tools/bazel run --config=fuchsia_x64 //src/i2c_temperature/client:pkg.component
+    ```
+
+1.  Open the device log viewer:
+
+    ```
+    tools/ffx log --filter temperature_client
+    ```
+
+You should see the client respond with an incrementing temperature value on each run:
+
+```
+[ffx-laboratory:temperature_client][I] Current temperature: 25.000000
 ```
 
 ## Source layout

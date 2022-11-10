@@ -15,7 +15,7 @@ fuchsia_driver_bind_bytecode(
     output = "composite_sample.bindbc",
     rules = "composite_sample.bind",
     deps = [
-        "//src/composite_sample/lib:examples.driver.test",
+        "//src/testing/lib:examples.driver.test",
     ],
 )
 
