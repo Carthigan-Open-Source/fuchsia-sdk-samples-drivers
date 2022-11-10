@@ -39,6 +39,7 @@ void AcpiDeviceServer::MapInterrupt(MapInterruptRequestView request,
     completer.ReplyError(ZX_ERR_OUT_OF_RANGE);
     return;
   }
+  FDF_LOG(INFO, "Received map interrupt request.");
 
   zx::interrupt clone;
   zx_status_t status = irq_.duplicate(ZX_RIGHT_SAME_RIGHTS, &clone);
@@ -56,6 +57,7 @@ void AcpiDeviceServer::GetMmio(GetMmioRequestView request, GetMmioCompleter::Syn
     completer.ReplyError(ZX_ERR_OUT_OF_RANGE);
     return;
   }
+  FDF_LOG(INFO, "Received MMIO region request.");
 
   zx::vmo clone;
   zx_status_t status = buffer_.get_vmo()->duplicate(ZX_RIGHT_SAME_RIGHTS, &clone);

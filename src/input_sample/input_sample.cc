@@ -5,20 +5,14 @@
 #include "input_sample.h"
 
 #include <lib/async/cpp/task.h>
-#include <lib/driver2/service_client.h>
-
-#include "driver_compat.h"
 
 namespace input_sample {
 
 zx::result<> InputSampleDriver::Start() {
-  // Connect to the parent device node.
-  auto parent =
-      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming());
-  if (parent.status_value() != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to connect to parent", KV("status", parent.status_string()));
-    return parent.take_error();
-  }
+  // Start sending fake reports
+  input_report_readers_ =
+      std::make_shared<input_report_reader::InputReportReaderManager<SampleInputReport>>();
+  SendFakeReport();
 
   // Add the fuchsia.input.report/InputDevice protocol to be served as "/svc/input-sample"
   auto result = context().outgoing()->component().AddProtocol<fuchsia_input_report::InputDevice>(
@@ -27,42 +21,39 @@ zx::result<> InputSampleDriver::Start() {
                                             std::move(request));
       },
       name());
-  if (result.status_value() != ZX_OK) {
-    return result;
+  if (result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to add protocol.", KV("status", result.status_string()));
+    return result.take_error();
   }
 
-  auto service_dir = fidl::StringView::FromExternal(std::string("svc/").append(name()));
-
-  // Construct a devfs path that matches the device nodes topological path
-  auto path_result = fidl::WireCall(*parent)->GetTopologicalPath();
-  if (!path_result.ok()) {
-    FDF_SLOG(ERROR, "Failed to get topological path", KV("status", path_result.status_string()));
-    return zx::error(path_result.status());
-  }
-  std::string parent_path(path_result->path.data(), path_result->path.size());
-  auto devfs_path = fidl::StringView::FromExternal(parent_path.append("/").append(name()));
-
-  // Export an entry to devfs for fuchsia.input.report as an input device class
-  auto devfs_dir = input_driver_compat::ExportDevfsEntry(context().incoming().get(), service_dir,
-                                                         devfs_path, /* INPUT_REPORT */ 26);
-  if (devfs_dir.is_error()) {
-    FDF_SLOG(ERROR, "Failed to export service", KV("status", devfs_dir.status_string()));
-    return devfs_dir.take_error();
-  }
-
-  // Serve the driver's FIDL protocol to clients.
-  auto status = context().outgoing()->Serve(std::move(devfs_dir.value()));
-  if (status.is_error()) {
-    FDF_SLOG(ERROR, "Failed to serve devfs directory", KV("status", status.status_string()));
-    return status.take_error();
-  }
-
-  // Start sending fake reports
-  input_report_readers_ =
-      std::make_shared<input_report_reader::InputReportReaderManager<SampleInputReport>>();
-  SendFakeReport();
+  // Initialize the driver compat service context.
+  compat::Context::ConnectAndCreate(
+      &context(), dispatcher(),
+      fit::bind_member<&InputSampleDriver::InitializeCompatService>(this));
 
   return zx::ok();
+}
+
+// Initialize the driver compat context and export `fuchsia.input.report` to devfs.
+void InputSampleDriver::InitializeCompatService(
+    zx::result<std::shared_ptr<compat::Context>> compat_result) {
+  if (!compat_result.is_ok()) {
+    FDF_SLOG(ERROR, "Failed to create compat context.",
+             KV("status", compat_result.status_string()));
+    node().reset();
+    return;
+  }
+  compat_context_ = std::move(*compat_result);
+  child_ = compat::DeviceServer(std::string(name()), 0, compat_context_->TopologicalPath(name()));
+
+  auto status = compat_context_->devfs_exporter().ExportSync(name(), child_->topological_path(),
+                                                             fuchsia_device_fs::ExportOptions(),
+                                                             /* INPUT_REPORT */ 26);
+  if (status != ZX_OK) {
+    FDF_SLOG(ERROR, "Failed to export to devfs.", KV("status", zx_status_get_string(status)));
+    node().reset();
+    return;
+  }
 }
 
 // Periodically send a new input report with fake data.

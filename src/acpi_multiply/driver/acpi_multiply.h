@@ -7,6 +7,8 @@
 
 #include <fidl/examples.acpi.multiply/cpp/wire.h>
 #include <lib/driver2/driver2_cpp.h>
+#include <lib/driver_compat/compat.h>
+#include <lib/driver_compat/context.h>
 
 #include "multiplier.h"
 
@@ -23,10 +25,10 @@ class AcpiMultiplyDriver : public driver::DriverBase {
   zx::result<> Start() override;
 
  private:
-  std::shared_ptr<AcpiMultiplier> multiplier_;
+  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
 
-  // Used by the self-test.
-  fidl::WireClient<examples_acpi_multiply::Device> client_;
+  std::shared_ptr<compat::Context> compat_context_;
+  std::shared_ptr<AcpiMultiplier> multiplier_;
 };
 
 }  // namespace acpi_multiply

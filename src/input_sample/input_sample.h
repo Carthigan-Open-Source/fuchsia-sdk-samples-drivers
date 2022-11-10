@@ -6,6 +6,8 @@
 #define FUCHSIA_SDK_EXAMPLES_CC_INPUT_SAMPLE_H_
 
 #include <lib/driver2/driver2_cpp.h>
+#include <lib/driver_compat/compat.h>
+#include <lib/driver_compat/context.h>
 
 #include "input_server.h"
 
@@ -22,7 +24,10 @@ class InputSampleDriver : public driver::DriverBase {
 
  private:
   void SendFakeReport();
+  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
 
+  std::optional<compat::DeviceServer> child_;
+  std::shared_ptr<compat::Context> compat_context_;
   std::shared_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
       input_report_readers_;
   SampleInputReport report_;

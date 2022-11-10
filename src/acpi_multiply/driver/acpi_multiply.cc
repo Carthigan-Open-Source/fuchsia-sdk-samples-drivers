@@ -5,7 +5,6 @@
 #include "acpi_multiply.h"
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <lib/async/cpp/task.h>
 #include <lib/driver2/service_client.h>
 
 #include "multiply_server.h"
@@ -17,7 +16,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
   auto client_endpoint =
       driver::Connect<fuchsia_hardware_acpi::Service::Device>(*context().incoming());
   if (client_endpoint.is_error()) {
-    FDF_SLOG(ERROR, "Failed to connect to ACPI", KV("status", client_endpoint.status_string()));
+    FDF_SLOG(ERROR, "Failed to connect to ACPI.", KV("status", client_endpoint.status_string()));
     return client_endpoint.take_error();
   }
   auto acpi_client = fidl::WireSyncClient(std::move(*client_endpoint));
@@ -30,6 +29,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
              KV("status", init_result.status_string()));
     return init_result.take_error();
   }
+  FDF_LOG(INFO, "Hardware resources initialized.");
 
   // Serve the examples.acpi.multiply/Device protocol to clients through the
   // examples.acpi.multiply/Service wrapper.
@@ -45,51 +45,40 @@ zx::result<> AcpiMultiplyDriver::Start() {
 
   result = context().outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
   if (result.is_error()) {
-    FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
+    FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();
   }
 
-  // This is not strictly necessary, but it does a multiplication to prove that the driver
-  // behaves as expected.
-  async::PostTask(dispatcher(), [this]() {
-    auto endpoints = fidl::CreateEndpoints<examples_acpi_multiply::Device>();
-    if (endpoints.is_error()) {
-      FDF_LOG(ERROR, "Failed to create endpoints");
-      return;
-    }
+  // Initialize the driver compat service context.
+  compat::Context::ConnectAndCreate(
+      &context(), dispatcher(),
+      fit::bind_member<&AcpiMultiplyDriver::InitializeCompatService>(this));
 
-    auto server_impl = std::make_unique<AcpiMultiplyServer>(&logger(), multiplier_);
-    fidl::BindServer(dispatcher(), std::move(endpoints->server), std::move(server_impl),
-                     std::mem_fn(&AcpiMultiplyServer::OnUnbound));
-    client_.Bind(std::move(endpoints->client), dispatcher());
-    // Do the multiply
-    client_->Multiply(UINT32_MAX, 9)
-        .Then([this](fidl::WireUnownedResult<examples_acpi_multiply::Device::Multiply>& response) {
-          if (response.ok() && response->is_ok()) {
-            FDF_SLOG(INFO, "UINT32_MAX*9: Got result",
-                     KV("result", response.value().value()->result),
-                     KV("overflowed", response.value().value()->overflowed));
-          } else {
-            FDF_SLOG(ERROR, "Multiply failed",
-                     KV("fidl status", (const char*)response.FormatDescription().data()),
-                     KV("device status",
-                        (const char*)(response.ok() ? response.status_string() : "N/A")));
-          }
-        });
-    client_->Multiply(2, 9).Then(
-        [this](fidl::WireUnownedResult<examples_acpi_multiply::Device::Multiply>& response) {
-          if (response.ok() && response->is_ok()) {
-            FDF_SLOG(INFO, "2*9: Got result", KV("result", response.value().value()->result),
-                     KV("overflowed", response.value().value()->overflowed));
-          } else {
-            FDF_SLOG(ERROR, "Multiply failed",
-                     KV("fidl status", (const char*)response.FormatDescription().data()),
-                     KV("device status",
-                        (const char*)(response.ok() ? response.status_string() : "N/A")));
-          }
-        });
-  });
   return zx::ok();
+}
+
+// Initialize the driver compat context and export `examples.acpi.multiply/Service` to
+// devfs.
+void AcpiMultiplyDriver::InitializeCompatService(
+    zx::result<std::shared_ptr<compat::Context>> compat_result) {
+  if (!compat_result.is_ok()) {
+    FDF_SLOG(ERROR, "Failed to create compat context.",
+             KV("status", compat_result.status_string()));
+    node().reset();
+    return;
+  }
+  compat_context_ = std::move(*compat_result);
+
+  auto service_path = std::string(examples_acpi_multiply::Service::Name) + "/" +
+                      component::kDefaultInstance + "/" +
+                      examples_acpi_multiply::Service::Device::Name;
+  auto status = compat_context_->devfs_exporter().ExportSync(
+      service_path, compat_context_->TopologicalPath(name()), fuchsia_device_fs::ExportOptions());
+  if (status != ZX_OK) {
+    FDF_SLOG(ERROR, "Failed to export to devfs.", KV("status", zx_status_get_string(status)));
+    node().reset();
+    return;
+  }
 }
 
 }  // namespace acpi_multiply

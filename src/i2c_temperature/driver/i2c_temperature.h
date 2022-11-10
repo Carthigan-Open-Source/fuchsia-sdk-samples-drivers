@@ -6,6 +6,8 @@
 #define FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_H_
 
 #include <lib/driver2/driver2_cpp.h>
+#include <lib/driver_compat/compat.h>
+#include <lib/driver_compat/context.h>
 
 #include "i2c_channel.h"
 
@@ -24,7 +26,9 @@ class I2cTemperatureDriver : public driver::DriverBase {
 
  private:
   zx::result<> SetupI2cChannel();
+  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
 
+  std::shared_ptr<compat::Context> compat_context_;
   std::shared_ptr<I2cChannel> i2c_channel_;
 };
 

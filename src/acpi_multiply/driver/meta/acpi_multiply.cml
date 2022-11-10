@@ -12,8 +12,13 @@
     },
     // Consume the ACPI service capability from the parent
     use: [
-        { service: 'fuchsia.driver.compat.Service' },
-        { service: 'fuchsia.hardware.acpi.Service' },
+        { protocol: 'fuchsia.device.fs.Exporter' },
+        {
+            service: [
+                'fuchsia.driver.compat.Service',
+                'fuchsia.hardware.acpi.Service',
+            ]
+        },
     ],
     // Provide the multiply device capability to other components
     capabilities: [

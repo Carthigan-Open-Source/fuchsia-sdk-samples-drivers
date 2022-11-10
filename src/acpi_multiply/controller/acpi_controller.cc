@@ -14,8 +14,8 @@ zx::result<> AcpiMultiplyController::Start() {
 
   auto server_result = InitializeServer();
   if (server_result.is_error()) {
-    FDF_LOG(ERROR, "Failed to initialize ACPI Server: %s",
-            zx_status_get_string(server_result.error_value()));
+    FDF_SLOG(ERROR, "Failed to initialize ACPI Server.",
+             KV("status", server_result.status_string()));
     return server_result.take_error();
   }
 
@@ -33,14 +33,14 @@ zx::result<> AcpiMultiplyController::Start() {
 
   result = context().outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
   if (result.is_error()) {
-    FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
+    FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();
   }
 
-  result = AddChild();
-  if (result.is_error()) {
-    return result.take_error();
-  }
+  // Initialize the driver compat service context.
+  compat::Context::ConnectAndCreate(
+      &context(), dispatcher(),
+      fit::bind_member<&AcpiMultiplyController::InitializeCompatService>(this));
 
   return zx::ok();
 }
@@ -50,14 +50,14 @@ zx::result<> AcpiMultiplyController::InitializeServer() {
   zx::vmo vmo;
   zx_status_t raw_status = zx::vmo::create(zx_system_get_page_size(), 0, &vmo);
   if (raw_status != ZX_OK) {
-    FDF_LOG(ERROR, "Failed to create vmo: %s.", zx_status_get_string(raw_status));
+    FDF_SLOG(ERROR, "Failed to create vmo.", KV("status", zx_status_get_string(raw_status)));
     return zx::error(raw_status);
   }
 
   auto buffer = fdf::MmioBuffer::Create(0, zx_system_get_page_size(), std::move(vmo),
                                         ZX_CACHE_POLICY_UNCACHED_DEVICE);
   if (buffer.is_error()) {
-    FDF_LOG(ERROR, "Failed to create mmio buffer: %s.", zx_status_get_string(buffer.error_value()));
+    FDF_SLOG(ERROR, "Failed to create mmio buffer.", KV("status", buffer.status_string()));
     return buffer.take_error();
   }
 
@@ -65,7 +65,7 @@ zx::result<> AcpiMultiplyController::InitializeServer() {
   zx::interrupt irq;
   raw_status = zx::interrupt::create(zx::resource(), 0, ZX_INTERRUPT_VIRTUAL, &irq);
   if (raw_status != ZX_OK) {
-    FDF_LOG(ERROR, "Failed to create interrupt: %s.", zx_status_get_string(raw_status));
+    FDF_SLOG(ERROR, "Failed to create interrupt.", KV("status", zx_status_get_string(raw_status)));
     return zx::error(raw_status);
   }
 
@@ -76,9 +76,12 @@ zx::result<> AcpiMultiplyController::InitializeServer() {
 
 zx::result<> AcpiMultiplyController::AddChild() {
   fidl::Arena arena;
+
+  auto offers = child_->CreateOffers(arena);
   // Offer fuchsia.hardware.acpi.Service to the driver that binds to the node.
-  auto offers = fidl::VectorView<fuchsia_component_decl::wire::Offer>(arena, 1);
-  offers[0] = driver::MakeOffer<fuchsia_hardware_acpi::Service>(arena, component::kDefaultInstance);
+  auto service_offer =
+      driver::MakeOffer<fuchsia_hardware_acpi::Service>(arena, component::kDefaultInstance);
+  offers.push_back(service_offer);
 
   // Set the properties of the node that a driver binds to.
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 2);
@@ -95,18 +98,18 @@ zx::result<> AcpiMultiplyController::AddChild() {
   // Create endpoints of the `NodeController` for the node.
   auto endpoints = fidl::CreateEndpoints<fuchsia_driver_framework::NodeController>();
   if (endpoints.is_error()) {
-    FDF_SLOG(ERROR, "Failed to create endpoint", KV("status", endpoints.status_string()));
+    FDF_SLOG(ERROR, "Failed to create endpoint.", KV("status", endpoints.status_string()));
     return endpoints.take_error();
   }
 
   auto result = node_->AddChild(args, std::move(endpoints->server), {});
   if (!result.ok()) {
-    FDF_SLOG(ERROR, "Failed to add child", KV("error_desc", result.FormatDescription().c_str()));
+    FDF_SLOG(ERROR, "Failed to add child.", KV("error_desc", result.FormatDescription().c_str()));
     return zx::error(result.status());
   }
 
   if (result->is_error()) {
-    FDF_SLOG(ERROR, "Failed to add child",
+    FDF_SLOG(ERROR, "Failed to add child.",
              KV("status", std::to_string(static_cast<uint32_t>(result->error_value())).c_str()));
     return zx::error(ZX_ERR_INTERNAL);
   }
@@ -114,6 +117,36 @@ zx::result<> AcpiMultiplyController::AddChild() {
   controller_.Bind(std::move(endpoints->client));
 
   return zx::ok();
+}
+
+// Construct and serve the `fuchsia.driver.compat.Service` after the context is initialized.
+void AcpiMultiplyController::InitializeCompatService(
+    zx::result<std::shared_ptr<compat::Context>> compat_result) {
+  if (!compat_result.is_ok()) {
+    FDF_SLOG(ERROR, "Failed to create compat context.",
+             KV("status", compat_result.status_string()));
+    node().reset();
+    return;
+  }
+  compat_context_ = std::move(*compat_result);
+
+  // Publish `fuchsia.driver.compat.Service` to the outgoing directory.
+  child_ = compat::DeviceServer(std::string(name()), 0, compat_context_->TopologicalPath(name()));
+  auto status = child_->Serve(dispatcher(), context().outgoing().get());
+  if (status != ZX_OK) {
+    FDF_SLOG(ERROR, "Failed to serve compat device server.",
+             KV("status", zx_status_get_string(status)));
+    node().reset();
+    return;
+  }
+
+  // Create a child node and offer capabilities to bound drivers.
+  auto result = AddChild();
+  if (!result.is_ok()) {
+    FDF_SLOG(ERROR, "Failed to create child node.", KV("status", result.status_string()));
+    node().reset();
+    return;
+  }
 }
 
 }  // namespace acpi_multiply

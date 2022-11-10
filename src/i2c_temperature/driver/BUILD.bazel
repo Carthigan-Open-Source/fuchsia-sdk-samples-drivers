@@ -37,6 +37,7 @@ cc_binary(
         "//src/i2c_temperature/fidl:examples.i2c.temperature_cc",
         "//src/i2c_temperature/lib",
         "@fuchsia_sdk//fidl/fuchsia.hardware.i2c:fuchsia.hardware.i2c_llcpp_cc",
+        "@fuchsia_sdk//pkg/driver_compat",
         "@fuchsia_sdk//pkg/driver2_cpp",
     ],
 )

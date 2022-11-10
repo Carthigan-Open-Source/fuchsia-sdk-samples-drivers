@@ -39,15 +39,16 @@ Use the following commands to load the driver components on a target device:
 1.  Open the device log viewer:
 
     ```
-    tools/ffx log --filter acpi_controller --filter acpi_multiply
+    tools/ffx log --tags acpi-multiply --tags acpi-multiply-controller
     ```
 
-You should see the `acpi_multiply` driver log multiplication operations it performs after the
-driver has successfully bound.
+You should see the `acpi_controller` driver log the request it receives `acpi_multiply` after
+the driver has successfully bound.
 
 ```
-[acpi-multiply,driver][I]: [acpi_multiply.cc:93] UINT32_MAX*9: Got result overflowed=true result=4294967287
-[acpi-multiply,driver][I]: [acpi_multiply.cc:105] 2*9: Got result overflowed=false result=18
+[acpi-multiply-controller,driver,acpi-multiply-controller][I]: [acpi_server.cc:42] Received map interrupt request.
+[acpi-multiply-controller,driver,acpi-multiply-controller][I]: [acpi_server.cc:60] Received MMIO region request.
+[acpi-multiply,driver,acpi-multiply][I]: [acpi_multiply.cc:32] Hardware resources initialized.
 ```
 
 ## Source layout

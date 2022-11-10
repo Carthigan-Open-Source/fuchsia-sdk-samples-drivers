@@ -48,8 +48,6 @@ after the driver has successfully bound.
 ```
 [i2c-temperature-controller,driver][I]: [i2c_controller.cc:139] Received transfer request
 [i2c-temperature-controller,driver][I]: [i2c_controller.cc:126] Reset command received
-[i2c-temperature-controller,driver][I]: [i2c_controller.cc:139] Received transfer request
-[i2c-temperature,driver][I]: [i2c_temperature.cc:62] I2C temperature:  temperature=20
 ```
 
 ## Source layout

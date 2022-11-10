@@ -11,6 +11,7 @@
         bind: 'meta/bind/example_driver.bindbc'
     },
     use: [
+        { protocol: 'fuchsia.device.fs.Exporter' },
         { service: 'fuchsia.driver.compat.Service' },
     ],
 }

@@ -6,6 +6,8 @@
 #define FUCHSIA_SDK_EXAMPLES_CC_EXAMPLE_DRIVER_H_
 
 #include <lib/driver2/driver2_cpp.h>
+#include <lib/driver_compat/compat.h>
+#include <lib/driver_compat/context.h>
 
 namespace example_driver {
 
@@ -16,6 +18,12 @@ class ExampleDriver : public driver::DriverBase {
   virtual ~ExampleDriver() = default;
 
   zx::result<> Start() override;
+
+ private:
+  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
+
+  std::optional<compat::DeviceServer> child_;
+  std::shared_ptr<compat::Context> compat_context_;
 };
 
 }  // namespace example_driver

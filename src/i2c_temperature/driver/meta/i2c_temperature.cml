@@ -12,8 +12,13 @@
     },
     // Consume the I2C Service capability from the parent
     use: [
-        { service: 'fuchsia.hardware.i2c.Service' },
-        { service: 'fuchsia.driver.compat.Service' },
+        { protocol: 'fuchsia.device.fs.Exporter' },
+        {
+            service: [
+                'fuchsia.driver.compat.Service',
+                'fuchsia.hardware.i2c.Service',
+            ],
+        },
     ],
     // Provide the temperature device capability to other components
     capabilities: [

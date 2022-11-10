@@ -4,33 +4,33 @@
 
 #include "example_driver.h"
 
-#include <fidl/fuchsia.driver.compat/cpp/wire.h>
-#include <lib/driver2/service_client.h>
-
 #include "greeter.h"
 
 namespace example_driver {
 
 zx::result<> ExampleDriver::Start() {
-  // Connect to the parent device node.
-  auto parent =
-      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming());
-  if (parent.status_value() != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to connect to parent", KV("status", parent.status_string()));
-    return parent.take_error();
-  }
+  // Initialize the driver compat service context.
+  compat::Context::ConnectAndCreate(
+      &context(), dispatcher(), fit::bind_member<&ExampleDriver::InitializeCompatService>(this));
 
-  auto client = fidl::WireSyncClient(std::move(parent.value()));
-  auto topological_path = client->GetTopologicalPath();
-  if (!topological_path.ok()) {
-    FDF_SLOG(ERROR, "Failed to get topological path",
-             KV("error_desc", topological_path.FormatDescription().c_str()));
-    return zx::error(ZX_ERR_INTERNAL);
-  }
-
-  FDF_SLOG(INFO, example_driver::greeting(name()).c_str());
-  FDF_SLOG(INFO, example_driver::greeting(topological_path.value().path.get()).c_str());
   return zx::ok();
+}
+
+// Complete driver initialization using the driver compat service.
+void ExampleDriver::InitializeCompatService(
+    zx::result<std::shared_ptr<compat::Context>> compat_result) {
+  if (!compat_result.is_ok()) {
+    FDF_SLOG(ERROR, "Failed to create compat context.",
+             KV("status", compat_result.status_string()));
+    node().reset();
+    return;
+  }
+  compat_context_ = std::move(*compat_result);
+  child_ = compat::DeviceServer(std::string(name()), 0, compat_context_->TopologicalPath(name()));
+
+  // Say hello
+  FDF_SLOG(INFO, example_driver::greeting(name()).c_str());
+  FDF_SLOG(INFO, example_driver::greeting(child_->topological_path()).c_str());
 }
 
 }  // namespace example_driver

@@ -34,6 +34,7 @@ cc_binary(
         "@fuchsia_sdk//fidl/fuchsia.hardware.acpi:fuchsia.hardware.acpi_bindlib_cc",
         "@fuchsia_sdk//fidl/fuchsia.hardware.acpi:fuchsia.hardware.acpi_llcpp_cc",
         "@fuchsia_sdk//pkg/async-cpp",
+        "@fuchsia_sdk//pkg/driver_compat",
         "@fuchsia_sdk//pkg/driver2_cpp",
         "@fuchsia_sdk//pkg/mmio",
     ],

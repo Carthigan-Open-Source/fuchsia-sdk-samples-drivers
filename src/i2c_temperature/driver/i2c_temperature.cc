@@ -44,15 +44,10 @@ zx::result<> I2cTemperatureDriver::Start() {
     return write_result.take_error();
   }
 
-  // Read the initial temperature value.
-  auto read_result = i2c_channel_->Read16();
-  if (read_result.is_error()) {
-    FDF_SLOG(ERROR, "Failed to read temperature: ", KV("status", read_result.status_string()));
-    return read_result.take_error();
-  }
-
-  uint32_t temperature = read_result.value();
-  FDF_SLOG(INFO, "I2C temperature: ", KV("temperature", temperature));
+  // Initialize the driver compat service context.
+  compat::Context::ConnectAndCreate(
+      &context(), dispatcher(),
+      fit::bind_member<&I2cTemperatureDriver::InitializeCompatService>(this));
 
   return zx::ok();
 }
@@ -69,6 +64,30 @@ zx::result<> I2cTemperatureDriver::SetupI2cChannel() {
   auto i2c_client = fidl::WireClient(std::move(*client_endpoint), dispatcher());
   i2c_channel_ = std::make_shared<I2cChannel>(std::move(i2c_client));
   return zx::ok();
+}
+
+// Initialize the driver compat context and export `examples.i2.temperature/Service` to
+// devfs.
+void I2cTemperatureDriver::InitializeCompatService(
+    zx::result<std::shared_ptr<compat::Context>> compat_result) {
+  if (!compat_result.is_ok()) {
+    FDF_SLOG(ERROR, "Failed to create compat context.",
+             KV("status", compat_result.status_string()));
+    node().reset();
+    return;
+  }
+  compat_context_ = std::move(*compat_result);
+
+  auto service_path = std::string(examples_i2c_temperature::Service::Name) + "/" +
+                      component::kDefaultInstance + "/" +
+                      examples_i2c_temperature::Service::Device::Name;
+  auto status = compat_context_->devfs_exporter().ExportSync(
+      service_path, compat_context_->TopologicalPath(name()), fuchsia_device_fs::ExportOptions());
+  if (status != ZX_OK) {
+    FDF_SLOG(ERROR, "Failed to export to devfs.", KV("status", zx_status_get_string(status)));
+    node().reset();
+    return;
+  }
 }
 
 }  // namespace i2c_temperature
