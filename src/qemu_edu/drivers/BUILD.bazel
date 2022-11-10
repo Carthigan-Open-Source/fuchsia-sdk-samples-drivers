@@ -70,7 +70,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "qemu_edu",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )

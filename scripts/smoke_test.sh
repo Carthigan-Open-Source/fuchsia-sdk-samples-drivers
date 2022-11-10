@@ -62,7 +62,7 @@ main() {
   fi
 
   # build all samples in this repository
-  print_and_run tools/bazel build src:samples_repository
+  print_and_run tools/bazel build src:fuchsia_samples
   # other build commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
   print_and_run tools/bazel build --config=fuchsia_x64 //src/qemu_edu/drivers:qemu_edu
 

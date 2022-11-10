@@ -61,7 +61,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "i2c_temperature",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )

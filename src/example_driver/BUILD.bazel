@@ -55,7 +55,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "example_driver",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )
@@ -77,7 +77,7 @@ fuchsia_test_package(
     name = "test_pkg",
     package_name = "example_driver_test",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":example_driver_unittest",
     ],
 )

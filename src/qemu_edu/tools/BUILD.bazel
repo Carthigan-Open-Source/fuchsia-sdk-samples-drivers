@@ -40,7 +40,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "eductl",
     visibility = ["//visibility:public"],
-    deps = [
+    tools = [
         ":eductl_tool",
     ],
 )

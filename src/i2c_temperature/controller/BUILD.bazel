@@ -59,7 +59,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "i2c_controller",
     visibility = ["//visibility:public"],
-    deps = [
-        ":component",
+    components = [
+        ":component"
     ],
 )

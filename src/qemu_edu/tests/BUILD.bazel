@@ -51,7 +51,7 @@ fuchsia_test_package(
     name = "pkg",
     package_name = "qemu_edu_system_test",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )

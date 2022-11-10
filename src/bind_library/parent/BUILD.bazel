@@ -62,7 +62,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "parent_pkg",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )

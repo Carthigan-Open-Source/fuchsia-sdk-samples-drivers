@@ -60,7 +60,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "acpi_multiply",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )

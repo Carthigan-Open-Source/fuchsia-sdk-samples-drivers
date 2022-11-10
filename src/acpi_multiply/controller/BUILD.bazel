@@ -58,7 +58,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "acpi_controller",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )

@@ -4,13 +4,13 @@
 
 load(
     "@rules_fuchsia//fuchsia:defs.bzl",
-    "fuchsia_package_repository",
+    "fuchsia_package_group",
 )
 
-fuchsia_package_repository(
-    name = "samples_repository",
+fuchsia_package_group(
+    name = "fuchsia_samples",
     testonly = True,
-    repo_name = "fuchsiasamples.com",
+
     deps = [
         "//src/acpi_multiply/controller:pkg",
         "//src/acpi_multiply/driver:pkg",

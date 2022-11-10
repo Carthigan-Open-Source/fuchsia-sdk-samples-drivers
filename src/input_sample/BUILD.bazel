@@ -56,7 +56,7 @@ fuchsia_package(
     name = "pkg",
     package_name = "input_sample",
     visibility = ["//visibility:public"],
-    deps = [
+    components = [
         ":component",
     ],
 )
