@@ -138,6 +138,8 @@ main() {
   print_and_run test_zxdb | check_output "Connected successfully"
   test_fidlcat() { timeout 10s tools/ffx debug fidl --remote-name qemu_edu.cm --fidl-ir-path bazel-out/ || if [ "$?" != "124" ]; then /bin/false; fi; }
   print_and_run test_fidlcat
+  # CQ uses a non-HOME directory for .ssh so pass in the private key directly for all cases
+  print_and_run tools/fssh -private-key "${HOME}/.ssh/fuchsia_ed25519" uname -a | check_output "Zircon"
 
   echo "Success!"
 }
