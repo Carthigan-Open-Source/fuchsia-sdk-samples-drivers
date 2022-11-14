@@ -35,6 +35,11 @@ wait_for_emu_rcs() {
   echo
 }
 
+no_kvm() {
+  [[ "$(uname -s)" == "Linux" && ! -w /dev/kvm ]] && return 0
+  return 1
+}
+
 main() {
   trap 'failure $LINENO' ERR
   local keep_emu=0
@@ -78,7 +83,13 @@ main() {
   print_and_run tools/ffx product-bundle get "$pb_name" --repository "$repo_name"
   stop_emu
 
-  print_and_run tools/ffx emu start "$pb_name" --headless --name $emu_name \
+  emu_options=""
+  # If KVM is not available, need to fall back to an alternative emulator that works fxbug.dev/113237
+  # otherwise it fails to start up properly, and ffx emu does not handle this yet.
+  if no_kvm; then
+    emu_options="--engine qemu --startup-timeout 720 --accel none --device qemu-x64-emu-min"
+  fi
+  print_and_run tools/ffx emu start "$pb_name" --headless --name $emu_name $emu_options \
       --kernel-args "devmgr.enable-ephemeral=true" \
       --kernel-args "driver_manager.use_driver_framework_v2=true" \
       --kernel-args "driver_manager.root-driver=fuchsia-boot:///#meta/platform-bus.cm"
@@ -110,27 +121,34 @@ main() {
   print_and_run tools/ffx repository list
 
   # register a driver and verify that it registered succesfully
-  print_and_run tools/bazel run src/qemu_edu/drivers:pkg.component | check_output "Node 'root.sys.platform.pt.PCI0.bus.00_06_0_.pci-00_06.0-fidl'"
+  print_and_run tools/bazel run src/qemu_edu/drivers:pkg.component | check_output "Node 'root.sys.platform.pt.PCI0.bus"
 
   # wait for driver to load
   sleep 1
   print_and_run tools/ffx driver list --loaded | check_output "qemu_edu"
 
-  # interact with driver
-  print_and_run tools/bazel run src/qemu_edu/tools:pkg.eductl_tool -- fact 12
-
-  # run tests on the emulator
-  print_and_run tools/bazel test src/qemu_edu/tests:pkg
+  # TODO: fxbug.dev/114888 the tests and eductl fail on an emulator without KVM support due to device ids changing
+  if ! no_kvm; then
+    # run tests on the emulator
+    print_and_run tools/bazel test src/qemu_edu/tests:pkg
+    # interact with driver
+    print_and_run tools/bazel run src/qemu_edu/tools:pkg.eductl_tool -- fact 12
+    print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- live
+    # TODO: fxbug.dev/113254     | check_output "Liveness check passed"
+    print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- fact 12
+    # TODO: fxbug.dev/113254     | check_output "479001600"
+  fi
 
   # other run commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
   print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/drivers:pkg.component | check_output "No new nodes were bound"
-  print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- live
-  # TODO: fxb/113254     | check_output "Liveness check passed"
-  print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- fact 12
-  # TODO: fxb/113254     | check_output "479001600"
-  print_and_run tools/ffx component show qemu_edu.cm | check_output "Moniker:  /bootstrap/universe-pkg-drivers:root.sys.platform.pt.PCI0.bus.00_06_0_.pci-00_06.0-fidl"
-  print_and_run tools/ffx driver list-devices | check_output "root.sys.platform.pt.PCI0.bus.00_06_0"
-  print_and_run tools/ffx driver list-devices root.sys.platform.pt.PCI0.bus.00_06_0_ --verbose | check_output "Name     : 00_06_0_"
+  print_and_run tools/ffx component show qemu_edu.cm | check_output "Moniker:  /bootstrap/universe-pkg-drivers:root.sys.platform.pt.PCI0.bus."
+  print_and_run tools/ffx driver list-devices | check_output "root.sys.platform.pt.PCI0.bus."
+  # The PCI id changes depending if /dev/kvm is available
+  if no_kvm; then
+    print_and_run tools/ffx driver list-devices root.sys.platform.pt.PCI0.bus.00_05_0_ --verbose | check_output "Name     : 00_05_0_"
+  else
+    print_and_run tools/ffx driver list-devices root.sys.platform.pt.PCI0.bus.00_06_0_ --verbose | check_output "Name     : 00_06_0_"
+  fi
   print_and_run tools/ffx driver list-hosts | check_output "fuchsia-pkg://bazel.pkg.component/qemu_edu#meta/qemu_edu.cm"
   print_and_run tools/ffx driver lspci | check_output "Host bridge:"
   # check debugging tools work
