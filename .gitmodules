@@ -6,3 +6,6 @@
 	path = third_party/sdk-integration
 	url = https://fuchsia.googlesource.com/sdk-integration
 	branch = main
+[submodule "third_party/fuchsia-infra-bazel-rules"]
+	path = third_party/fuchsia-infra-bazel-rules
+	url = https://fuchsia.googlesource.com/fuchsia-infra-bazel-rules
