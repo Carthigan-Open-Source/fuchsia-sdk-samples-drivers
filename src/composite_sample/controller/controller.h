@@ -5,8 +5,8 @@
 #ifndef SRC_COMPOSITE_SAMPLE_CONTROLLER_CONTROLLER_H_
 #define SRC_COMPOSITE_SAMPLE_CONTROLLER_CONTROLLER_H_
 
-#include <lib/driver2/driver2_cpp.h>
-#include <lib/driver_compat/device_server.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/compat/cpp/device_server.h>
 
 namespace controller_driver {
 

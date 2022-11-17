@@ -22,7 +22,7 @@ class I2cChannel {
 
   // Functions that perform read/write transactions through the client.
   // The values are transferred across the I2C channel in big-endian order.
-  zx::status<uint16_t> Read16();
+  zx::result<uint16_t> Read16();
   zx::result<> Write16(uint16_t value);
 
  private:

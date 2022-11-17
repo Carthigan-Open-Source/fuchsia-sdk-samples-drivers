@@ -5,7 +5,8 @@
 #include "acpi_multiply.h"
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <lib/driver2/service_client.h>
+#include <lib/async/cpp/task.h>
+#include <lib/driver/component/cpp/service_client.h>
 
 #include "multiply_server.h"
 
@@ -33,7 +34,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
 
   // Serve the examples.acpi.multiply/Device protocol to clients through the
   // examples.acpi.multiply/Service wrapper.
-  driver::ServiceInstanceHandler handler;
+  component::ServiceInstanceHandler handler;
   examples_acpi_multiply::Service::Handler service(&handler);
 
   auto result =

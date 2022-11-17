@@ -6,9 +6,9 @@
 #define SRC_ACPI_MULTIPLY_ACPI_MULTIPLY_H_
 
 #include <fidl/examples.acpi.multiply/cpp/wire.h>
-#include <lib/driver2/driver2_cpp.h>
-#include <lib/driver_compat/compat.h>
-#include <lib/driver_compat/context.h>
+#include <lib/driver/compat/cpp/compat.h>
+#include <lib/driver/compat/cpp/context.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 
 #include "multiplier.h"
 

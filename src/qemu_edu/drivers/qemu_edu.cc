@@ -7,7 +7,7 @@
 // [END imports]
 
 // [START compat_imports]
-#include <lib/driver2/service_client.h>
+#include <lib/driver/component/cpp/service_client.h>
 // [END compat_imports]
 
 // [START fidl_imports]
@@ -67,7 +67,7 @@ zx::result<> QemuEduDriver::Start() {
 
   // [START serve_outgoing]
   // Serve the examples.qemuedu/Service capability.
-  driver::ServiceInstanceHandler handler;
+  component::ServiceInstanceHandler handler;
   examples_qemuedu::Service::Handler service(&handler);
 
   auto result =
@@ -87,7 +87,7 @@ zx::result<> QemuEduDriver::Start() {
   // Create and export a devfs entry for the driver service.
   compat::Context::ConnectAndCreate(
       &context(), dispatcher(),
-      [this](zx::status<std::unique_ptr<compat::Context>> result) mutable {
+      [this](zx::result<std::unique_ptr<compat::Context>> result) mutable {
         if (result.is_error()) {
           FDF_SLOG(ERROR, "Failed to get compat::Context", KV("status", result.status_string()));
           // Reset the node to signal unbind to the driver framework.

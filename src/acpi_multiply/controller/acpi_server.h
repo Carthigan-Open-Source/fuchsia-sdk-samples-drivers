@@ -6,7 +6,7 @@
 #define SRC_ACPI_MULTIPLY_ACPI_SERVER_H_
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <lib/driver2/logger.h>
+#include <lib/driver/component/cpp/logger.h>
 #include <lib/mmio/mmio-buffer.h>
 
 namespace acpi_multiply {

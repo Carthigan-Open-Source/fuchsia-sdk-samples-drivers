@@ -24,7 +24,7 @@ void QemuEduServer::ComputeFactorial(ComputeFactorialRequestView request,
   uint32_t input = request->input;
 
   edu_device->ComputeFactorial(
-      input, [completer = completer.ToAsync()](zx::status<uint32_t> result_status) mutable {
+      input, [completer = completer.ToAsync()](zx::result<uint32_t> result_status) mutable {
         if (result_status.is_error()) {
           completer.ReplyError(result_status.error_value());
           return;

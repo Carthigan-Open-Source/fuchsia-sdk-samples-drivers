@@ -5,7 +5,7 @@
 #include "i2c_temperature.h"
 
 #include <fidl/examples.i2c.temperature/cpp/wire.h>
-#include <lib/driver2/service_client.h>
+#include <lib/driver/component/cpp/service_client.h>
 
 #include "constants.h"
 #include "temperature_server.h"
@@ -21,7 +21,7 @@ zx::result<> I2cTemperatureDriver::Start() {
 
   // Serve the examples.i2c.temperature/Device protocol to clients through the
   // examples.i2c.temperature/Service wrapper.
-  driver::ServiceInstanceHandler handler;
+  component::ServiceInstanceHandler handler;
   examples_i2c_temperature::Service::Handler service(&handler);
 
   auto result =

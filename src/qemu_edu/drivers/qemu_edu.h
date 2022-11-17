@@ -6,8 +6,8 @@
 #define FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_QEMU_EDU_H_
 
 // [START imports]
-#include <lib/driver2/driver2_cpp.h>
-#include <lib/driver_compat/context.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/compat/cpp/context.h>
 // [END imports]
 
 // [START hw_imports]

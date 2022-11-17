@@ -5,7 +5,7 @@
 #include "acpi_server.h"
 
 #include <lib/async/cpp/task.h>
-#include <lib/driver2/structured_logger.h>
+#include <lib/driver/component/cpp/structured_logger.h>
 #include <lib/zx/clock.h>
 
 #include "registers.h"

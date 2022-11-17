@@ -42,7 +42,7 @@ void AcpiMultiplyServer::Multiply(MultiplyRequestView request, MultiplyCompleter
       .b = request->b,
       .callback =
           [completer =
-               completer.ToAsync()](zx::status<AcpiMultiplier::MultiplyResult> status) mutable {
+               completer.ToAsync()](zx::result<AcpiMultiplier::MultiplyResult> status) mutable {
             if (status.is_error()) {
               completer.ReplyError(status.error_value());
               return;

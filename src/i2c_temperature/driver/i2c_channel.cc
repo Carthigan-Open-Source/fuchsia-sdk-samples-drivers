@@ -8,7 +8,7 @@
 
 namespace i2c_temperature {
 
-zx::status<uint16_t> I2cChannel::Read16() {
+zx::result<uint16_t> I2cChannel::Read16() {
   uint16_t value;
   auto status = WriteReadSync(nullptr, 0, reinterpret_cast<uint8_t*>(&value), sizeof(value));
 

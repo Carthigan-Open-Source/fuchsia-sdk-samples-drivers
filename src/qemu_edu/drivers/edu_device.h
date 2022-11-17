@@ -12,7 +12,7 @@
 // [START hw_imports]
 #include <fidl/fuchsia.hardware.pci/cpp/wire.h>
 #include <lib/async/cpp/irq.h>
-#include <lib/driver2/structured_logger.h>
+#include <lib/driver/component/cpp/structured_logger.h>
 #include <lib/mmio/mmio.h>
 #include <lib/zx/interrupt.h>
 // [END hw_imports]
@@ -67,8 +67,8 @@ class QemuEduDevice {
   // [END public_main]
 
   // [START public_registers]
-  void ComputeFactorial(uint32_t input, fit::callback<void(zx::status<uint32_t>)> callback);
-  zx::status<uint32_t> LivenessCheck(uint32_t challenge);
+  void ComputeFactorial(uint32_t input, fit::callback<void(zx::result<uint32_t>)> callback);
+  zx::result<uint32_t> LivenessCheck(uint32_t challenge);
 
   Identification IdentificationRegister() { return Identification::Get().ReadFrom(&*mmio_); }
   Status StatusRegister() { return Status::Get().ReadFrom(&*mmio_); }
@@ -86,7 +86,7 @@ class QemuEduDevice {
   std::optional<fdf::MmioBuffer> mmio_;
   zx::interrupt irq_;
   async::IrqMethod<QemuEduDevice, &QemuEduDevice::HandleIrq> irq_method_{this};
-  std::optional<fit::callback<void(zx::status<uint32_t>)>> pending_callback_;
+  std::optional<fit::callback<void(zx::result<uint32_t>)>> pending_callback_;
   // [END private_main]
 
   // [START class_footer]

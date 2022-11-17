@@ -31,7 +31,7 @@ zx::result<> QemuEduDevice::MapInterruptAndMmio() {
       FDF_SLOG(ERROR, "unexpected bar type");
       return zx::error(ZX_ERR_NO_RESOURCES);
     }
-    zx::status<fdf::MmioBuffer> mmio = fdf::MmioBuffer::Create(
+    zx::result<fdf::MmioBuffer> mmio = fdf::MmioBuffer::Create(
         0, bar_result.size, std::move(bar_result.result.vmo()), ZX_CACHE_POLICY_UNCACHED_DEVICE);
     if (mmio.is_error()) {
       FDF_SLOG(ERROR, "failed to map mmio", KV("status", mmio.status_value()));
@@ -73,7 +73,7 @@ zx::result<> QemuEduDevice::MapInterruptAndMmio() {
 // [START compute_factorial]
 // Write data into the factorial register wait for an interrupt.
 void QemuEduDevice::ComputeFactorial(uint32_t input,
-                                     fit::callback<void(zx::status<uint32_t>)> callback) {
+                                     fit::callback<void(zx::result<uint32_t>)> callback) {
   if (pending_callback_.has_value()) {
     callback(zx::error(ZX_ERR_SHOULD_WAIT));
   }
@@ -128,7 +128,7 @@ void QemuEduDevice::HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* ir
 
 // [START liveness_check]
 // Write a challenge value to the liveness check register and return the result.
-zx::status<uint32_t> QemuEduDevice::LivenessCheck(uint32_t challenge) {
+zx::result<uint32_t> QemuEduDevice::LivenessCheck(uint32_t challenge) {
   // Write the challenge value to the liveness check register.
   mmio_->Write32(challenge, kLivenessCheckOffset);
 

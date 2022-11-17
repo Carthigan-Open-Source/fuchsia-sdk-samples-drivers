@@ -5,9 +5,9 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_CC_EXAMPLE_DRIVER_H_
 #define FUCHSIA_SDK_EXAMPLES_CC_EXAMPLE_DRIVER_H_
 
-#include <lib/driver2/driver2_cpp.h>
-#include <lib/driver_compat/compat.h>
-#include <lib/driver_compat/context.h>
+#include <lib/driver/compat/cpp/compat.h>
+#include <lib/driver/compat/cpp/context.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 
 namespace example_driver {
 

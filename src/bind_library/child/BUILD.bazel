@@ -19,7 +19,7 @@ cc_binary(
     linkshared = True,
     deps = [
         "//src/bind_library/lib:examples.gizmo_cc",
-        "@fuchsia_sdk//pkg/driver2_cpp",
+        "@fuchsia_sdk//pkg/driver_component_cpp",
     ],
 )
 

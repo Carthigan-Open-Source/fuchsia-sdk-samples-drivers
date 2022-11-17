@@ -6,7 +6,7 @@
 #define SRC_BIND_LIBRARY_PARENT_GIZMO_SERVER_H_
 
 #include <fidl/examples.gizmo/cpp/wire.h>
-#include <lib/driver2/logger.h>
+#include <lib/driver/component/cpp/logger.h>
 
 namespace parent_driver {
 

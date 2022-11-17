@@ -5,7 +5,7 @@
 #ifndef SRC_BIND_LIBRARY_CHILD_DRIVER_H_
 #define SRC_BIND_LIBRARY_CHILD_DRIVER_H_
 
-#include <lib/driver2/driver2_cpp.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 
 namespace child_driver {
 

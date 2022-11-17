@@ -5,7 +5,7 @@
 #include "composite_sample.h"
 
 #include <fidl/fuchsia.driver.compat/cpp/wire.h>
-#include <lib/driver2/service_client.h>
+#include <lib/driver/component/cpp/service_client.h>
 
 namespace composite_sample {
 

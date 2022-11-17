@@ -5,6 +5,7 @@
 #include "input_sample.h"
 
 #include <lib/async/cpp/task.h>
+#include <lib/driver/component/cpp/service_client.h>
 
 namespace input_sample {
 

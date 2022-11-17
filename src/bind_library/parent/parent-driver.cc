@@ -18,7 +18,7 @@ zx::result<> ParentDriver::Start() {
 
   // Add gizmo examples_gizmo::Service to outgoing.
   {
-    driver::ServiceInstanceHandler handler;
+    component::ServiceInstanceHandler handler;
     examples_gizmo::Service::Handler service(&handler);
     auto result = service.add_testing(
         [this](fidl::ServerEnd<examples_gizmo::TestingProtocol> server_end) -> void {

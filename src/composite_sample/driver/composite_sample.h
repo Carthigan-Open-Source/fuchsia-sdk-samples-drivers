@@ -5,7 +5,7 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_CC_COMPOSITE_SAMPLE_H_
 #define FUCHSIA_SDK_EXAMPLES_CC_COMPOSITE_SAMPLE_H_
 
-#include <lib/driver2/driver2_cpp.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 
 namespace composite_sample {
 

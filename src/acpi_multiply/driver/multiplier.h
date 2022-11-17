@@ -7,7 +7,7 @@
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
 #include <lib/async/cpp/irq.h>
-#include <lib/driver2/driver2_cpp.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/mmio/mmio-buffer.h>
 #include <lib/zx/interrupt.h>
 
@@ -36,7 +36,7 @@ class AcpiMultiplier {
     uint32_t a;
     uint32_t b;
     // Operation callback.
-    fit::callback<void(zx::status<MultiplyResult>)> callback;
+    fit::callback<void(zx::result<MultiplyResult>)> callback;
   };
 
   void QueueMultiplyOperation(Operation operation);

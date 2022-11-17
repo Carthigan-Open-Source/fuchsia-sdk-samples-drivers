@@ -5,8 +5,8 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_SRC_I2C_TEMPERATURE_I2C_CONTROLLER_H_
 #define FUCHSIA_SDK_EXAMPLES_SRC_I2C_TEMPERATURE_I2C_CONTROLLER_H_
 
-#include <lib/driver2/driver2_cpp.h>
-#include <lib/driver_compat/compat.h>
+#include <lib/driver/compat/cpp/compat.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 
 #include "i2c_server.h"
 

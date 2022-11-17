@@ -6,7 +6,7 @@
 #define SRC_ACPI_MULTIPLY_MULTIPLY_SERVER_H_
 
 #include <fidl/examples.acpi.multiply/cpp/wire.h>
-#include <lib/driver2/logger.h>
+#include <lib/driver/component/cpp/logger.h>
 
 #include "multiplier.h"
 

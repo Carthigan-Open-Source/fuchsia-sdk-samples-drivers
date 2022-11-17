@@ -5,7 +5,7 @@
 #ifndef SRC_BIND_LIBRARY_PARENT_DRIVER_H_
 #define SRC_BIND_LIBRARY_PARENT_DRIVER_H_
 
-#include <lib/driver2/driver2_cpp.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 
 #include "gizmo_server.h"
 
