@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_EDU_SERVER_H_
-#define FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_EDU_SERVER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_EDU_SERVER_H_
+#define FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_EDU_SERVER_H_
 
 // [START imports]
 #include <fidl/examples.qemuedu/cpp/wire.h>
@@ -58,4 +58,4 @@ class QemuEduServer : public fidl::WireServer<examples_qemuedu::Device> {
 }  // namespace qemu_edu
 // [END namespace_end]
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_EDU_SERVER_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_EDU_SERVER_H_

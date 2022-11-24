@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_ACPI_MULTIPLY_MULTIPLIER_H_
-#define SRC_ACPI_MULTIPLY_MULTIPLIER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_MULTIPLIER_H_
+#define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_MULTIPLIER_H_
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
 #include <lib/async/cpp/irq.h>
@@ -61,4 +61,4 @@ class AcpiMultiplier {
 
 }  // namespace acpi_multiply
 
-#endif /* SRC_ACPI_MULTIPLY_MULTIPLIER_H_ */
+#endif  // FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_MULTIPLIER_H_

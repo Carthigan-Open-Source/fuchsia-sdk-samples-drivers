@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_I2C_CHANNELH_
-#define FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_I2C_CHANNELH_
+#ifndef FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_CHANNEL_H_
+#define FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_CHANNEL_H_
 
 #include <fidl/fuchsia.hardware.i2c/cpp/wire.h>
 
@@ -33,4 +33,4 @@ class I2cChannel {
 
 }  // namespace i2c_temperature
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_I2C_CHANNELH_
+#endif  // FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_CHANNEL_H_

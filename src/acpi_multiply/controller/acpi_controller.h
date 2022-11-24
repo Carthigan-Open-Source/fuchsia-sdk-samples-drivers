@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_
-#define SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_CONTROLLER_H_
+#define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_CONTROLLER_H_
 
 #include <lib/driver/compat/cpp/compat.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
@@ -43,4 +43,4 @@ class AcpiMultiplyController : public driver::DriverBase {
 
 }  // namespace acpi_multiply
 
-#endif  // SRC_ACPI_MULTIPLY_ACPI_CONTROLLER_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_CONTROLLER_H_

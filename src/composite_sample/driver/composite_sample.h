@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_COMPOSITE_SAMPLE_H_
-#define FUCHSIA_SDK_EXAMPLES_CC_COMPOSITE_SAMPLE_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_COMPOSITE_SAMPLE_DRIVER_COMPOSITE_SAMPLE_H_
+#define FUCHSIA_SDK_EXAMPLES_COMPOSITE_SAMPLE_DRIVER_COMPOSITE_SAMPLE_H_
 
 #include <lib/driver/component/cpp/driver_cpp.h>
 
@@ -26,4 +26,4 @@ class CompositeSampleDriver : public driver::DriverBase {
 
 }  // namespace composite_sample
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_COMPOSITE_SAMPLE_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_COMPOSITE_SAMPLE_DRIVER_COMPOSITE_SAMPLE_H_

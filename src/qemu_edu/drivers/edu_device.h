@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_EDU_DEVICE_H_
-#define FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_EDU_DEVICE_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_EDU_DEVICE_H_
+#define FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_EDU_DEVICE_H_
 
 // [START imports]
 #include <hwreg/bitfields.h>
@@ -97,4 +97,4 @@ class QemuEduDevice {
 }  // namespace edu_device
 // [END namespace_end]
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_QEMU_EDU_DRIVERS_EDU_DEVICE_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_EDU_DEVICE_H_

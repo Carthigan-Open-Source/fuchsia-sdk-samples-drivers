@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_ACPI_MULTIPLY_MULTIPLY_SERVER_H_
-#define SRC_ACPI_MULTIPLY_MULTIPLY_SERVER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_MULTIPLY_SERVER_H_
+#define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_MULTIPLY_SERVER_H_
 
 #include <fidl/examples.acpi.multiply/cpp/wire.h>
 #include <lib/driver/component/cpp/logger.h>
@@ -36,4 +36,4 @@ class AcpiMultiplyServer : public fidl::WireServer<examples_acpi_multiply::Devic
 
 }  // namespace acpi_multiply
 
-#endif /* SRC_ACPI_MULTIPLY_MULTIPLY_SERVER_H_ */
+#endif  // FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_MULTIPLY_SERVER_H_

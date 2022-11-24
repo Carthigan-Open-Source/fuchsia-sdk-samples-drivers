@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_ACPI_MULTIPLY_REGISTERS_H_
-#define SRC_ACPI_MULTIPLY_REGISTERS_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_LIB_INCLUDE_REGISTERS_H_
+#define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_LIB_INCLUDE_REGISTERS_H_
 
 #include <hwreg/bitfields.h>
 
@@ -40,4 +40,4 @@ class MultiplyStatusReg : public hwreg::RegisterBase<MultiplyStatusReg, uint32_t
 
 }  // namespace acpi_multiply
 
-#endif  // SRC_ACPI_MULTIPLY_REGISTERS_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_LIB_INCLUDE_REGISTERS_H_

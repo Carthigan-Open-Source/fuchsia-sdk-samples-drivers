@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_TEMPERATURE_SERVER_H_
-#define FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_TEMPERATURE_SERVER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_TEMPERATURE_SERVER_H_
+#define FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_TEMPERATURE_SERVER_H_
 
 #include <fidl/examples.i2c.temperature/cpp/wire.h>
 #include <lib/driver/component/cpp/logger.h>
@@ -38,4 +38,4 @@ class I2cTemperatureServer : public fidl::WireServer<examples_i2c_temperature::D
 
 }  // namespace i2c_temperature
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_TEMPERATURE_SERVER_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_TEMPERATURE_SERVER_H_

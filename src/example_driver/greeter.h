@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_GREETER_H_
-#define FUCHSIA_SDK_EXAMPLES_CC_GREETER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_EXAMPLE_DRIVER_GREETER_H_
+#define FUCHSIA_SDK_EXAMPLES_EXAMPLE_DRIVER_GREETER_H_
 
 #include <string>
 
@@ -17,4 +17,4 @@ std::string greeting(std::string_view name) {
 
 }  // namespace example_driver
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_GREETER_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_EXAMPLE_DRIVER_GREETER_H_

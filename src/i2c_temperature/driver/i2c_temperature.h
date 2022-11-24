@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_H_
-#define FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_TEMPERATURE_H_
+#define FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_TEMPERATURE_H_
 
 #include <lib/driver/compat/cpp/compat.h>
 #include <lib/driver/compat/cpp/context.h>
@@ -34,4 +34,4 @@ class I2cTemperatureDriver : public driver::DriverBase {
 
 }  // namespace i2c_temperature
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_I2C_TEMPERATURE_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_TEMPERATURE_H_

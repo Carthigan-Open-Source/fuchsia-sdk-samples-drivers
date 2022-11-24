@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_BIND_LIBRARY_PARENT_DRIVER_H_
-#define SRC_BIND_LIBRARY_PARENT_DRIVER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_PARENT_DRIVER_H_
+#define FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_PARENT_DRIVER_H_
 
 #include <lib/driver/component/cpp/driver_cpp.h>
 
@@ -28,4 +28,4 @@ class ParentDriver : public driver::DriverBase {
 
 }  // namespace parent_driver
 
-#endif  // SRC_BIND_LIBRARY_PARENT_DRIVER_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_PARENT_DRIVER_H_

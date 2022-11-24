@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef FUCHSIA_SDK_EXAMPLES_CC_INPUT_SAMPLE_H_
-#define FUCHSIA_SDK_EXAMPLES_CC_INPUT_SAMPLE_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_INPUT_SAMPLE_INPUT_SAMPLE_H_
+#define FUCHSIA_SDK_EXAMPLES_INPUT_SAMPLE_INPUT_SAMPLE_H_
 
 #include <lib/driver/compat/cpp/compat.h>
 #include <lib/driver/compat/cpp/context.h>
@@ -35,4 +35,4 @@ class InputSampleDriver : public driver::DriverBase {
 
 }  // namespace input_sample
 
-#endif  // FUCHSIA_SDK_EXAMPLES_CC_INPUT_SAMPLE_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_INPUT_SAMPLE_INPUT_SAMPLE_H_

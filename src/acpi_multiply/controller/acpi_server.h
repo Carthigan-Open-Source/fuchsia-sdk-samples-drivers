@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_ACPI_MULTIPLY_ACPI_SERVER_H_
-#define SRC_ACPI_MULTIPLY_ACPI_SERVER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_SERVER_H_
+#define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_SERVER_H_
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
 #include <lib/driver/component/cpp/logger.h>
@@ -80,4 +80,4 @@ class AcpiDeviceServer : public fidl::WireServer<fuchsia_hardware_acpi::Device> 
 
 }  // namespace acpi_multiply
 
-#endif  // SRC_ACPI_MULTIPLY_ACPI_SERVER_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_SERVER_H_

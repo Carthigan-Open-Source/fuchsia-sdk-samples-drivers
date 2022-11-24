@@ -2,8 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-#ifndef SRC_BIND_LIBRARY_PARENT_GIZMO_SERVER_H_
-#define SRC_BIND_LIBRARY_PARENT_GIZMO_SERVER_H_
+#ifndef FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_GIZMO_SERVER_H_
+#define FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_GIZMO_SERVER_H_
 
 #include <fidl/examples.gizmo/cpp/wire.h>
 #include <lib/driver/component/cpp/logger.h>
@@ -44,4 +44,4 @@ class GizmoServer : public fidl::WireServer<examples_gizmo::TestingProtocol> {
 
 }  // namespace parent_driver
 
-#endif  // SRC_BIND_LIBRARY_PARENT_GIZMO_SERVER_H_
+#endif  // FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_GIZMO_SERVER_H_
