@@ -14,6 +14,8 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/types.h>
+
+#include <filesystem>
 // [END imports]
 
 // [START fidl_imports]
@@ -21,7 +23,8 @@
 // [END fidl_imports]
 
 // [START device_path]
-constexpr char kEduDevicePath[] = "/dev/sys/platform/pt/PCI0/bus/00:06.0_/qemu-edu";
+constexpr char kDevfsRootPath[] = "/dev/sys/platform";
+constexpr char kEduDevicePath[] = "qemu-edu";
 // [END device_path]
 
 // [START cli_helpers]
@@ -57,9 +60,28 @@ long parse_positive_long(const char* number) {
 // [END cli_helpers]
 
 // [START device_client]
+// [START_EXCLUDE silent]
+// TODO(fxbug.dev/114888): Remove this once we can alias a stable path for generic devices.
+// [END_EXCLUDE]
+// Search for the device file entry in devfs
+std::optional<std::string> SearchDevicePath() {
+  for (auto const& dir_entry : std::filesystem::recursive_directory_iterator(kDevfsRootPath)) {
+    if (dir_entry.path().string().find(kEduDevicePath) != std::string::npos) {
+      return {dir_entry.path()};
+    }
+  }
+
+  return {};
+}
+
 // Open a FIDL client connection to the examples.qemuedu.Device
 fidl::WireSyncClient<examples_qemuedu::Device> OpenDevice() {
-  int device = open(kEduDevicePath, O_RDWR);
+  auto device_path = SearchDevicePath();
+  if (!device_path.has_value()) {
+    fprintf(stderr, "Unable to locate qemu-edu device path.\n");
+    return {};
+  }
+  int device = open(device_path.value().c_str(), O_RDWR);
 
   if (device < 0) {
     fprintf(stderr, "Failed to open qemu edu device: %s\n", strerror(errno));

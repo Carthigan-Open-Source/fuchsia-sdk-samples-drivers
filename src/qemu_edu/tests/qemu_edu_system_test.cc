@@ -9,23 +9,42 @@
 #include <lib/fdio/directory.h>
 #include <sys/types.h>
 
+#include <filesystem>
+
 #include <gtest/gtest.h>
 // [END imports]
 
 // [START main_body]
 namespace {
 
-constexpr char kEduDevicePath[] = "/dev/sys/platform/pt/PCI0/bus/00:06.0_/qemu-edu";
+constexpr char kDevfsRootPath[] = "/dev/sys/platform";
+constexpr char kEduDevicePath[] = "qemu-edu";
 
 class QemuEduSystemTest : public testing::Test {
  public:
   void SetUp() {
-    int device = open(kEduDevicePath, O_RDWR);
+    auto device_path = SearchDevicePath();
+    ASSERT_TRUE(device_path.has_value());
+    int device = open(device_path.value().c_str(), O_RDWR);
     ASSERT_GE(device, 0);
 
     fidl::ClientEnd<examples_qemuedu::Device> client_end;
     ASSERT_EQ(fdio_get_service_handle(device, client_end.channel().reset_and_get_address()), ZX_OK);
     device_ = fidl::WireSyncClient(std::move(client_end));
+  }
+
+  // [START_EXCLUDE silent]
+  // TODO(fxbug.dev/114888): Remove this once we can alias a stable path for generic devices.
+  // [END_EXCLUDE]
+  // Search for the device file entry in devfs
+  std::optional<std::string> SearchDevicePath() {
+    for (auto const& dir_entry : std::filesystem::recursive_directory_iterator(kDevfsRootPath)) {
+      if (dir_entry.path().string().find(kEduDevicePath) != std::string::npos) {
+        return {dir_entry.path()};
+      }
+    }
+
+    return {};
   }
 
   fidl::WireSyncClient<examples_qemuedu::Device>& device() { return device_; }
