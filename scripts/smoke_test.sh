@@ -127,17 +127,14 @@ main() {
   sleep 1
   print_and_run tools/ffx driver list --loaded | check_output "qemu_edu"
 
-  # TODO: fxbug.dev/114888 the tests and eductl fail on an emulator without KVM support due to device ids changing
-  if ! no_kvm; then
-    # run tests on the emulator
-    print_and_run tools/bazel test src/qemu_edu/tests:pkg
-    # interact with driver
-    print_and_run tools/bazel run src/qemu_edu/tools:pkg.eductl_tool -- fact 12
-    print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- live
-    # TODO: fxbug.dev/113254     | check_output "Liveness check passed"
-    print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- fact 12
-    # TODO: fxbug.dev/113254     | check_output "479001600"
-  fi
+  # run tests on the emulator
+  print_and_run tools/bazel test src/qemu_edu/tests:pkg
+  # interact with driver
+  print_and_run tools/bazel run src/qemu_edu/tools:pkg.eductl_tool -- fact 12
+  print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- live
+  # TODO: fxbug.dev/113254     | check_output "Liveness check passed"
+  print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- fact 12
+  # TODO: fxbug.dev/113254     | check_output "479001600"
 
   # other run commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
   print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/drivers:pkg.component | check_output "No new nodes were bound"
