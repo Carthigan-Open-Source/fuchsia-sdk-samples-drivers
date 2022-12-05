@@ -14,9 +14,6 @@
       // default target selection.
       "fuchsia-authors.vscode-fuchsia",
 
-      // Fuchsia's own FIDL LSP extension
-      "fuchsia-authors.language-fidl",
-
       // For working with the Bazel build system
       "BazelBuild.vscode-bazel"
     ]
