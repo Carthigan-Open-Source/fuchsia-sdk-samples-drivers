@@ -66,10 +66,10 @@ main() {
     print_and_run tools/bazel clean --expunge
   fi
 
+  # Download the SDK toolchain
+  print_and_run tools/bazel build @fuchsia_sdk//:fuchsia_toolchain_sdk
   # build all samples in this repository
   print_and_run tools/bazel build src:fuchsia_samples
-  # other build commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
-  print_and_run tools/bazel build //src/qemu_edu/drivers:pkg
 
   print_and_run tools/ffx doctor --restart-daemon
   print_and_run tools/ffx sdk version
@@ -121,7 +121,7 @@ main() {
   print_and_run tools/ffx repository list
 
   # register a driver and verify that it registered succesfully
-  print_and_run tools/bazel run src/qemu_edu/drivers:pkg.component | check_output "Node 'root.sys.platform.pt.PCI0.bus"
+  print_and_run tools/bazel run //src/qemu_edu/drivers:pkg.component | check_output "Node 'root.sys.platform.pt.PCI0.bus"
 
   # wait for driver to load
   sleep 1
@@ -129,15 +129,13 @@ main() {
 
   # run tests on the emulator
   print_and_run tools/bazel test src/qemu_edu/tests:pkg
-  # interact with driver
-  print_and_run tools/bazel run src/qemu_edu/tools:pkg.eductl_tool -- fact 12
-  print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- live
+  print_and_run tools/bazel run //src/qemu_edu/tools:pkg.eductl_tool -- live
   # TODO: fxbug.dev/113254     | check_output "Liveness check passed"
-  print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/tools:pkg.eductl_tool -- fact 12
+  print_and_run tools/bazel run //src/qemu_edu/tools:pkg.eductl_tool -- fact 12
   # TODO: fxbug.dev/113254     | check_output "479001600"
 
   # other run commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
-  print_and_run tools/bazel run --config=fuchsia_x64 //src/qemu_edu/drivers:pkg.component | check_output "No new nodes were bound"
+  print_and_run tools/bazel run //src/qemu_edu/drivers:pkg.component | check_output "No new nodes were bound"
   print_and_run tools/ffx component show qemu_edu.cm | check_output "Moniker:  /bootstrap/universe-pkg-drivers:root.sys.platform.pt.PCI0.bus."
   print_and_run tools/ffx driver list-devices | check_output "root.sys.platform.pt.PCI0.bus."
   # The PCI id changes depending if /dev/kvm is available
