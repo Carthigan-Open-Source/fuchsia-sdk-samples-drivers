@@ -55,17 +55,17 @@ zx::result<> ParentDriver::AddChild() {
       driver::MakeProperty(arena, 1 /* BIND_PROTOCOL */, bind_fuchsia_acpi::BIND_PROTOCOL_DEVICE);
   properties[1] = driver::MakeProperty(arena, bind_fuchsia_acpi::HID, "GOOG");
   properties[2] = driver::MakeProperty(arena, bind_examples_gizmo_bind::MODELNAME, "GIZMO3000");
-  properties[3] = driver::MakeEnumProperty(arena, bind_examples_gizmo_bind::GIZMOTYPE,
-                                           bind_examples_gizmo_bind::GIZMOTYPE_MEM_64K);
+  properties[3] = driver::MakeProperty(arena, bind_examples_gizmo_bind::GIZMOTYPE,
+                                       bind_examples_gizmo_bind::GIZMOTYPE_MEM_64K);
   // [END add_bind_properties]
 
   // We are not actually offering the Exporter protocol to the child, nor using it from the child.
   // This is just to demonstrate access to these values through the auto-generated bind library.
   // [START add_fidl_bind_properties]
-  properties[4] = driver::MakeEnumProperty(arena, bind_fuchsia_device_fs::EXPORTER,
-                                           bind_fuchsia_device_fs::EXPORTER_ZIRCONTRANSPORT);
-  properties[5] = driver::MakeEnumProperty(arena, bind_examples_gizmo::TESTINGPROTOCOL,
-                                           bind_examples_gizmo::TESTINGPROTOCOL_ZIRCONTRANSPORT);
+  properties[4] = driver::MakeProperty(arena, bind_fuchsia_device_fs::EXPORTER,
+                                       bind_fuchsia_device_fs::EXPORTER_ZIRCONTRANSPORT);
+  properties[5] = driver::MakeProperty(arena, bind_examples_gizmo::TESTINGPROTOCOL,
+                                       bind_examples_gizmo::TESTINGPROTOCOL_ZIRCONTRANSPORT);
   // [END add_fidl_bind_properties]
 
   auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)

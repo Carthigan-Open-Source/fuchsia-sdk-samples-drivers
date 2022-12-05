@@ -69,7 +69,7 @@ main() {
   # build all samples in this repository
   print_and_run tools/bazel build src:fuchsia_samples
   # other build commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
-  print_and_run tools/bazel build --config=fuchsia_x64 //src/qemu_edu/drivers:qemu_edu
+  print_and_run tools/bazel build //src/qemu_edu/drivers:pkg
 
   print_and_run tools/ffx doctor --restart-daemon
   print_and_run tools/ffx sdk version
@@ -146,7 +146,7 @@ main() {
   else
     print_and_run tools/ffx driver list-devices root.sys.platform.pt.PCI0.bus.00_06_0_ --verbose | check_output "Name     : 00_06_0_"
   fi
-  print_and_run tools/ffx driver list-hosts | check_output "fuchsia-pkg://bazel.pkg.component/qemu_edu#meta/qemu_edu.cm"
+  print_and_run tools/ffx driver list-hosts | check_output "meta/qemu_edu.cm"
   print_and_run tools/ffx driver lspci | check_output "Host bridge:"
   # check debugging tools work
   test_zxdb() { echo quit | tools/ffx debug connect; }

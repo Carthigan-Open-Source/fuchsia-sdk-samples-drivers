@@ -66,8 +66,8 @@ zx::result<> I2cTemperatureController::AddChild() {
   // [START add_child_properties]
   // Set the properties of the node for drivers to target.
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 2);
-  properties[0] = driver::MakeEnumProperty(arena, bind_fuchsia_hardware_i2c::SERVICE,
-                                           bind_fuchsia_hardware_i2c::SERVICE_ZIRCONTRANSPORT);
+  properties[0] = driver::MakeProperty(arena, bind_fuchsia_hardware_i2c::SERVICE,
+                                       bind_fuchsia_hardware_i2c::SERVICE_ZIRCONTRANSPORT);
   properties[1] = driver::MakeProperty(arena, 0x0A02 /* BIND_I2C_ADDRESS */, 0xff);
   // [END add_child_properties]
 
