@@ -67,16 +67,13 @@ zx::result<> QemuEduDriver::Start() {
 
   // [START serve_outgoing]
   // Serve the examples.qemuedu/Service capability.
-  component::ServiceInstanceHandler handler;
-  examples_qemuedu::Service::Handler service(&handler);
-
-  auto result =
-      service.add_device([this](fidl::ServerEnd<examples_qemuedu::Device> request) -> void {
+  examples_qemuedu::Service::InstanceHandler handler({
+    .device = [this](fidl::ServerEnd<examples_qemuedu::Device> request) -> void {
         QemuEduServer::BindDeviceClient(&logger(), dispatcher(), device_, std::move(request));
-      });
-  ZX_ASSERT(result.is_ok());
+      }
+  });
 
-  result = context().outgoing()->AddService<examples_qemuedu::Service>(std::move(handler));
+  auto result = context().outgoing()->AddService<examples_qemuedu::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add Device service", KV("status", result.status_string()));
     return result.take_error();

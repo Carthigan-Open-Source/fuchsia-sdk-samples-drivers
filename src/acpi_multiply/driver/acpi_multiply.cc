@@ -34,17 +34,14 @@ zx::result<> AcpiMultiplyDriver::Start() {
 
   // Serve the examples.acpi.multiply/Device protocol to clients through the
   // examples.acpi.multiply/Service wrapper.
-  component::ServiceInstanceHandler handler;
-  examples_acpi_multiply::Service::Handler service(&handler);
-
-  auto result =
-      service.add_device([this](fidl::ServerEnd<examples_acpi_multiply::Device> request) -> void {
+  examples_acpi_multiply::Service::InstanceHandler handler({
+    .device = [this](fidl::ServerEnd<examples_acpi_multiply::Device> request) -> void {
         AcpiMultiplyServer::BindDeviceClient(&logger(), dispatcher(), multiplier_,
                                              std::move(request));
-      });
-  ZX_ASSERT(result.is_ok());
+      }
+  });
 
-  result = context().outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
+  auto result = context().outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();

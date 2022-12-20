@@ -16,16 +16,12 @@ zx::result<> I2cTemperatureController::Start() {
 
   // Serve the fuchsia.hardware.i2c/Device protocol to clients through the
   // fuchsia.hardware.i2c/Service wrapper.
-  component::ServiceInstanceHandler handler;
-  fuchsia_hardware_i2c::Service::Handler service(&handler);
-  auto result =
-      service.add_device([this](fidl::ServerEnd<fuchsia_hardware_i2c::Device> request) -> void {
+  fuchsia_hardware_i2c::Service::InstanceHandler handler({
+    .device = [this](fidl::ServerEnd<fuchsia_hardware_i2c::Device> request) -> void {
         I2cDeviceServer::BindDeviceClient(i2c_server_, dispatcher(), std::move(request));
-      });
-  if (result.is_error()) {
-    return result.take_error();
-  }
-  result = context().outgoing()->AddService<fuchsia_hardware_i2c::Service>(std::move(handler));
+      }
+  });
+  auto result = context().outgoing()->AddService<fuchsia_hardware_i2c::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
     return result.take_error();

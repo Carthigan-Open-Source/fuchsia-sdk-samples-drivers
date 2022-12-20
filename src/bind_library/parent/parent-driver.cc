@@ -18,15 +18,13 @@ zx::result<> ParentDriver::Start() {
 
   // Add gizmo examples_gizmo::Service to outgoing.
   {
-    component::ServiceInstanceHandler handler;
-    examples_gizmo::Service::Handler service(&handler);
-    auto result = service.add_testing(
-        [this](fidl::ServerEnd<examples_gizmo::TestingProtocol> server_end) -> void {
+    examples_gizmo::Service::InstanceHandler handler({
+      .testing = [this](fidl::ServerEnd<examples_gizmo::TestingProtocol> server_end) -> void {
           GizmoServer::BindDeviceClient(gizmo_server_, dispatcher(), std::move(server_end));
-        });
-    ZX_ASSERT(result.is_ok());
+        }
+    });
 
-    result = context().outgoing()->AddService<examples_gizmo::Service>(std::move(handler));
+    auto result = context().outgoing()->AddService<examples_gizmo::Service>(std::move(handler));
     if (result.is_error()) {
       FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
       return result.take_error();

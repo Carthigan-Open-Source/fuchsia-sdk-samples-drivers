@@ -21,17 +21,14 @@ zx::result<> I2cTemperatureDriver::Start() {
 
   // Serve the examples.i2c.temperature/Device protocol to clients through the
   // examples.i2c.temperature/Service wrapper.
-  component::ServiceInstanceHandler handler;
-  examples_i2c_temperature::Service::Handler service(&handler);
-
-  auto result =
-      service.add_device([this](fidl::ServerEnd<examples_i2c_temperature::Device> request) -> void {
+  examples_i2c_temperature::Service::InstanceHandler handler({
+    .device = [this](fidl::ServerEnd<examples_i2c_temperature::Device> request) -> void {
         I2cTemperatureServer::BindDeviceClient(dispatcher(), &logger(), i2c_channel_,
                                                std::move(request));
-      });
-  ZX_ASSERT(result.is_ok());
+      }
+  });
 
-  result = context().outgoing()->AddService<examples_i2c_temperature::Service>(std::move(handler));
+  auto result = context().outgoing()->AddService<examples_i2c_temperature::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
     return result.take_error();

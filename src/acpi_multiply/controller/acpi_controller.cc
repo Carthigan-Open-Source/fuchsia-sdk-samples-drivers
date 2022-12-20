@@ -21,17 +21,13 @@ zx::result<> AcpiMultiplyController::Start() {
 
   // Serve the fuchsia.hardware.acpi/Device protocol to clients through the
   // fuchsia.hardware.acpi/Service wrapper.
-  component::ServiceInstanceHandler handler;
-  fuchsia_hardware_acpi::Service::Handler service(&handler);
-  auto result =
-      service.add_device([this](fidl::ServerEnd<fuchsia_hardware_acpi::Device> request) -> void {
+  fuchsia_hardware_acpi::Service::InstanceHandler handler({
+    .device = [this](fidl::ServerEnd<fuchsia_hardware_acpi::Device> request) -> void {
         AcpiDeviceServer::BindDeviceClient(server_, dispatcher(), std::move(request));
-      });
-  if (result.is_error()) {
-    return result.take_error();
-  }
+      }
+  });
 
-  result = context().outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
+  auto result = context().outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();

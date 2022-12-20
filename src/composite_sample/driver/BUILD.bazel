@@ -31,7 +31,6 @@ cc_binary(
         "@fuchsia_sdk//fidl/zx:zx_cc",
         "@fuchsia_sdk//pkg/driver_component_cpp",
         "@fuchsia_sdk//pkg/fidl_cpp_wire",
-        "@fuchsia_sdk//pkg/sys_component_cpp",
         "@fuchsia_sdk//pkg/zx",
     ],
 )

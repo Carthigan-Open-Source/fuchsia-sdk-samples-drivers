@@ -28,7 +28,6 @@ cc_binary(
         # This is a C++ lib from an SDK FIDL based bind library.
         "@fuchsia_sdk//fidl/fuchsia.device.fs:fuchsia.device.fs_bindlib_cc",
         "@fuchsia_sdk//pkg/driver_component_cpp",
-        "@fuchsia_sdk//pkg/sys_component_cpp",
     ],
 )
 #[END parent_driver]
