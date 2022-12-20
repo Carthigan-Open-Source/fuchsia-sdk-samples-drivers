@@ -78,13 +78,13 @@ std::optional<std::string> SearchDevicePath() {
 fidl::WireSyncClient<examples_qemuedu::Device> OpenDevice() {
   auto device_path = SearchDevicePath();
   if (!device_path.has_value()) {
-    fprintf(stderr, "Unable to locate qemu-edu device path.\n");
+    fprintf(stderr, "Unable to locate %s device path in search of %s/*/\n", kEduDevicePath, kDevfsRootPath);
     return {};
   }
   int device = open(device_path.value().c_str(), O_RDWR);
 
   if (device < 0) {
-    fprintf(stderr, "Failed to open qemu edu device: %s\n", strerror(errno));
+    fprintf(stderr, "Failed to open qemu-edu device %s: %s\n", device_path.value().c_str(), strerror(errno));
     return {};
   }
 
