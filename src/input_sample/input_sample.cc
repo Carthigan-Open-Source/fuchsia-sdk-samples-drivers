@@ -16,7 +16,7 @@ zx::result<> InputSampleDriver::Start() {
   SendFakeReport();
 
   // Add the fuchsia.input.report/InputDevice protocol to be served as "/svc/input-sample"
-  auto result = context().outgoing()->component().AddProtocol<fuchsia_input_report::InputDevice>(
+  auto result = context().outgoing()->component().AddUnmanagedProtocol<fuchsia_input_report::InputDevice>(
       [this](fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
         InputSampleServer::BindDeviceClient(&logger(), dispatcher(), input_report_readers_,
                                             std::move(request));
