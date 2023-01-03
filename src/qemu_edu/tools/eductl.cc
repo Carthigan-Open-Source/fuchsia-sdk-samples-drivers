@@ -81,7 +81,7 @@ fidl::WireSyncClient<examples_qemuedu::Device> OpenDevice() {
     fprintf(stderr, "Unable to locate %s device path in search of %s/*/\n", kEduDevicePath, kDevfsRootPath);
     return {};
   }
-  int device = open(device_path.value().c_str(), O_RDWR);
+  int device = open(device_path.value().c_str(), O_RDONLY);
 
   if (device < 0) {
     fprintf(stderr, "Failed to open qemu-edu device %s: %s\n", device_path.value().c_str(), strerror(errno));
