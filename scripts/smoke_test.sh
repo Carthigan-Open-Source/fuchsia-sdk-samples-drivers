@@ -80,7 +80,7 @@ main() {
   pb_name="workstation_eng.qemu-x64"
 
   # fetch an emulator image of workstation and start an emulator
-  print_and_run tools/ffx product-bundle get "$pb_name" --repository "$repo_name"
+  print_and_run tools/ffx product-bundle get "$pb_name" --repository "$repo_name" --force-repo
   stop_emu
 
   emu_options=""
