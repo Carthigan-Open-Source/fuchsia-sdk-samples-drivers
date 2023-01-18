@@ -150,6 +150,8 @@ main() {
   test_zxdb() { echo quit | tools/ffx debug connect; }
   print_and_run test_zxdb | check_output "Connected successfully"
   print_and_run test_fidlcat
+  print_and_run tools/ffx target snapshot -d .
+  print_and_run unzip -v snapshot.zip
   # CQ uses a non-HOME directory for .ssh so pass in the private key directly for all cases
   print_and_run tools/fssh -sshconfig scripts/sshconfig.local -private-key "${HOME}/.ssh/fuchsia_ed25519" uname -a | check_output "Zircon"
 
