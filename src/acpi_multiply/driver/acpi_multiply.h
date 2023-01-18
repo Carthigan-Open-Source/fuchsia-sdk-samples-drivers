@@ -9,16 +9,19 @@
 #include <lib/driver/compat/cpp/compat.h>
 #include <lib/driver/compat/cpp/context.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/devfs/cpp/connector.h>
 
 #include "multiplier.h"
 
 namespace acpi_multiply {
 
 // Sample driver for a virtual "multiplier" device described using ACPI.
-class AcpiMultiplyDriver : public driver::DriverBase {
+class AcpiMultiplyDriver : public fdf::DriverBase {
  public:
-  AcpiMultiplyDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("acpi-multiply", std::move(start_args), std::move(driver_dispatcher)) {}
+  AcpiMultiplyDriver(fdf::DriverStartArgs start_args,
+                     fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : driver::DriverBase("acpi-multiply", std::move(start_args), std::move(driver_dispatcher)),
+        devfs_connector_(fit::bind_member<&AcpiMultiplyDriver::Serve>(this)) {}
 
   virtual ~AcpiMultiplyDriver() = default;
 
@@ -26,7 +29,9 @@ class AcpiMultiplyDriver : public driver::DriverBase {
 
  private:
   void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
+  void Serve(fidl::ServerEnd<examples_acpi_multiply::Device> request);
 
+  driver_devfs::Connector<examples_acpi_multiply::Device> devfs_connector_;
   std::shared_ptr<compat::Context> compat_context_;
   std::shared_ptr<AcpiMultiplier> multiplier_;
 };

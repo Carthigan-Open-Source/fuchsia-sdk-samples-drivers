@@ -16,11 +16,10 @@ zx::result<> I2cTemperatureController::Start() {
 
   // Serve the fuchsia.hardware.i2c/Device protocol to clients through the
   // fuchsia.hardware.i2c/Service wrapper.
-  fuchsia_hardware_i2c::Service::InstanceHandler handler({
-    .device = [this](fidl::ServerEnd<fuchsia_hardware_i2c::Device> request) -> void {
+  fuchsia_hardware_i2c::Service::InstanceHandler handler(
+      {.device = [this](fidl::ServerEnd<fuchsia_hardware_i2c::Device> request) -> void {
         I2cDeviceServer::BindDeviceClient(i2c_server_, dispatcher(), std::move(request));
-      }
-  });
+      }});
   auto result = context().outgoing()->AddService<fuchsia_hardware_i2c::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
@@ -55,16 +54,16 @@ zx::result<> I2cTemperatureController::AddChild() {
   // [START add_child_offer]
   // Offer `fuchsia.hardware.i2c.Device` to drivers that bind to the node.
   auto service_offer =
-      driver::MakeOffer<fuchsia_hardware_i2c::Service>(arena, component::kDefaultInstance);
+      fdf::MakeOffer<fuchsia_hardware_i2c::Service>(arena, component::kDefaultInstance);
   // [END add_child_offer]
   offers.push_back(service_offer);
 
   // [START add_child_properties]
   // Set the properties of the node for drivers to target.
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 2);
-  properties[0] = driver::MakeProperty(arena, bind_fuchsia_hardware_i2c::SERVICE,
-                                       bind_fuchsia_hardware_i2c::SERVICE_ZIRCONTRANSPORT);
-  properties[1] = driver::MakeProperty(arena, 0x0A02 /* BIND_I2C_ADDRESS */, 0xff);
+  properties[0] = fdf::MakeProperty(arena, bind_fuchsia_hardware_i2c::SERVICE,
+                                    bind_fuchsia_hardware_i2c::SERVICE_ZIRCONTRANSPORT);
+  properties[1] = fdf::MakeProperty(arena, 0x0A02 /* BIND_I2C_ADDRESS */, 0xff);
   // [END add_child_properties]
 
   // [START add_child_node]
@@ -95,4 +94,4 @@ zx::result<> I2cTemperatureController::AddChild() {
 
 }  // namespace i2c_temperature
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<i2c_temperature::I2cTemperatureController>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<i2c_temperature::I2cTemperatureController>);

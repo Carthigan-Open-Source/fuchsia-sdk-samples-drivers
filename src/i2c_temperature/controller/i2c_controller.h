@@ -14,12 +14,12 @@ namespace i2c_temperature {
 
 // Sample driver that implements a `fuchsia.hardware.i2c` bus controller and emulates the
 // behavior of a temperature sensor device to interact with the i2c temperature driver.
-class I2cTemperatureController : public driver::DriverBase {
+class I2cTemperatureController : public fdf::DriverBase {
  public:
-  I2cTemperatureController(driver::DriverStartArgs start_args,
-                           fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("i2c-temperature-controller", std::move(start_args),
-                           std::move(driver_dispatcher)) {}
+  I2cTemperatureController(fdf::DriverStartArgs start_args,
+                           fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : fdf::DriverBase("i2c-temperature-controller", std::move(start_args),
+                        std::move(driver_dispatcher)) {}
 
   virtual ~I2cTemperatureController() = default;
 

@@ -11,10 +11,11 @@
 
 namespace parent_driver {
 
-class ParentDriver : public driver::DriverBase {
+class ParentDriver : public fdf::DriverBase {
  public:
-  ParentDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("parent-driver", std::move(start_args), std::move(driver_dispatcher)) {}
+  ParentDriver(fdf::DriverStartArgs start_args,
+               fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : fdf::DriverBase("parent-driver", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~ParentDriver() = default;
 
   zx::result<> Start() override;

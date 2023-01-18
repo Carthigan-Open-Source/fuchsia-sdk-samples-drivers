@@ -9,12 +9,11 @@
 
 namespace composite_sample {
 
-class CompositeSampleDriver : public driver::DriverBase {
+class CompositeSampleDriver : public fdf::DriverBase {
  public:
-  CompositeSampleDriver(driver::DriverStartArgs start_args,
-                        fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("composite-sample", std::move(start_args),
-                           std::move(driver_dispatcher)) {}
+  CompositeSampleDriver(fdf::DriverStartArgs start_args,
+                        fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : fdf::DriverBase("composite-sample", std::move(start_args), std::move(driver_dispatcher)) {}
 
   virtual ~CompositeSampleDriver() = default;
 

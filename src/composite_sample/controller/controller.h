@@ -5,16 +5,16 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_COMPOSITE_SAMPLE_CONTROLLER_CONTROLLER_H_
 #define FUCHSIA_SDK_EXAMPLES_COMPOSITE_SAMPLE_CONTROLLER_CONTROLLER_H_
 
-#include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/driver/compat/cpp/device_server.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
 
 namespace controller_driver {
 
-class ControllerDriver : public driver::DriverBase {
+class ControllerDriver : public fdf::DriverBase {
  public:
-  ControllerDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("controller_driver", std::move(start_args),
-                           std::move(driver_dispatcher)) {}
+  ControllerDriver(fdf::DriverStartArgs start_args,
+                   fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : fdf::DriverBase("controller_driver", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~ControllerDriver() = default;
 
   zx::result<> Start() override;

@@ -20,11 +20,11 @@ namespace qemu_edu {
 // FIDL server implementation for the `examples.qemuedu/Device` protocol.
 class QemuEduServer : public fidl::WireServer<examples_qemuedu::Device> {
  public:
-  explicit QemuEduServer(driver::Logger* logger, std::weak_ptr<edu_device::QemuEduDevice> device)
+  explicit QemuEduServer(fdf::Logger* logger, std::weak_ptr<edu_device::QemuEduDevice> device)
       : logger_(logger), device_(std::move(device)) {}
 
   static fidl::ServerBindingRef<examples_qemuedu::Device> BindDeviceClient(
-      driver::Logger* logger, async_dispatcher_t* dispatcher,
+      fdf::Logger* logger, async_dispatcher_t* dispatcher,
       std::weak_ptr<edu_device::QemuEduDevice> device,
       fidl::ServerEnd<examples_qemuedu::Device> request) {
     // Bind each connection request to a unique FIDL server instance
@@ -49,7 +49,7 @@ class QemuEduServer : public fidl::WireServer<examples_qemuedu::Device> {
   void LivenessCheck(LivenessCheckCompleter::Sync& completer) override;
 
  private:
-  driver::Logger* logger_;
+  fdf::Logger* logger_;
   std::weak_ptr<edu_device::QemuEduDevice> device_;
 };
 // [END fidl_server]

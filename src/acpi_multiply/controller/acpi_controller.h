@@ -19,12 +19,12 @@ namespace acpi_multiply {
 // for an interrupt.
 // 3. This driver performs the multiplication, writes the result (64-bit) to 0x08
 // and triggers an interrupt.
-class AcpiMultiplyController : public driver::DriverBase {
+class AcpiMultiplyController : public fdf::DriverBase {
  public:
-  AcpiMultiplyController(driver::DriverStartArgs start_args,
-                         fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("acpi-multiply-controller", std::move(start_args),
-                           std::move(driver_dispatcher)) {}
+  AcpiMultiplyController(fdf::DriverStartArgs start_args,
+                         fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : fdf::DriverBase("acpi-multiply-controller", std::move(start_args),
+                        std::move(driver_dispatcher)) {}
 
   virtual ~AcpiMultiplyController() = default;
 

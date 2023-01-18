@@ -86,6 +86,10 @@ void I2cDeviceServer::Transfer(TransferRequestView request, TransferCompleter::S
   completer.ReplySuccess(read_results);
 }
 
+void I2cDeviceServer::GetName(GetNameCompleter::Sync& completer) {
+  completer.ReplySuccess("test-i2c-server");
+}
+
 // Process data transfer WRITE requests. Parse the command from the driver and update:
 //   - kSoftResetCommand: Reset internal temperature to initial value
 //   - kStartMeasurementCommand: Increment internal temperature value

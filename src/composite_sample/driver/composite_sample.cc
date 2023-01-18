@@ -30,8 +30,7 @@ zx::result<> CompositeSampleDriver::Start() {
 // Print the topological path for a given parent device node.
 zx::result<> CompositeSampleDriver::PrintTopologicalPath(std::string_view name) {
   // Connect to the parent device node.
-  auto parent =
-      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), name);
+  auto parent = fdf::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming(), name);
   if (parent.is_error()) {
     FDF_SLOG(ERROR, "Failed to open compat service device", KV("status", parent.status_string()));
     return parent.take_error();
@@ -54,4 +53,4 @@ zx::result<> CompositeSampleDriver::PrintTopologicalPath(std::string_view name) 
 
 }  // namespace composite_sample
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<composite_sample::CompositeSampleDriver>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<composite_sample::CompositeSampleDriver>);

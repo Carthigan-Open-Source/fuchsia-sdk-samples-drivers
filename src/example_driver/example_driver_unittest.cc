@@ -9,5 +9,5 @@
 TEST(ExampleDriverTest, GreetingTest) {
   std::string name = "example-driver";
   std::string expected = "Hello from example-driver";
-  EXPECT_EQ(example_driver::greeting(name), expected);
+  EXPECT_EQ(example_fdf::greeting(name), expected);
 }

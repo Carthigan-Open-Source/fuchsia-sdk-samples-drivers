@@ -15,12 +15,11 @@ namespace acpi_multiply {
 // FIDL server implementation for the `examples.acpi.multiply/Device` protocol
 class AcpiMultiplyServer : public fidl::WireServer<examples_acpi_multiply::Device> {
  public:
-  AcpiMultiplyServer(driver::Logger* logger, std::weak_ptr<AcpiMultiplier> multiplier)
+  AcpiMultiplyServer(fdf::Logger* logger, std::weak_ptr<AcpiMultiplier> multiplier)
       : logger_(logger), multiplier_(multiplier) {}
 
   static fidl::ServerBindingRef<examples_acpi_multiply::Device> BindDeviceClient(
-      driver::Logger* logger, async_dispatcher_t* dispatcher,
-      std::weak_ptr<AcpiMultiplier> multiplier,
+      fdf::Logger* logger, async_dispatcher_t* dispatcher, std::weak_ptr<AcpiMultiplier> multiplier,
       fidl::ServerEnd<examples_acpi_multiply::Device> request);
 
   void OnUnbound(fidl::UnbindInfo info, fidl::ServerEnd<examples_acpi_multiply::Device> server_end);
@@ -30,7 +29,7 @@ class AcpiMultiplyServer : public fidl::WireServer<examples_acpi_multiply::Devic
   void Multiply(MultiplyRequestView request, MultiplyCompleter::Sync& completer) override;
 
  private:
-  driver::Logger* logger_;
+  fdf::Logger* logger_;
   std::weak_ptr<AcpiMultiplier> multiplier_;
 };
 

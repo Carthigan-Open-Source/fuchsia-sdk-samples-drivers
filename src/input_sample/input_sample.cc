@@ -15,18 +15,6 @@ zx::result<> InputSampleDriver::Start() {
       std::make_shared<input_report_reader::InputReportReaderManager<SampleInputReport>>();
   SendFakeReport();
 
-  // Add the fuchsia.input.report/InputDevice protocol to be served as "/svc/input-sample"
-  auto result = context().outgoing()->component().AddUnmanagedProtocol<fuchsia_input_report::InputDevice>(
-      [this](fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
-        InputSampleServer::BindDeviceClient(&logger(), dispatcher(), input_report_readers_,
-                                            std::move(request));
-      },
-      name());
-  if (result.is_error()) {
-    FDF_SLOG(ERROR, "Failed to add protocol.", KV("status", result.status_string()));
-    return result.take_error();
-  }
-
   // Initialize the driver compat service context.
   compat::Context::ConnectAndCreate(
       &context(), dispatcher(),
@@ -45,13 +33,35 @@ void InputSampleDriver::InitializeCompatService(
     return;
   }
   compat_context_ = std::move(*compat_result);
-  child_ = compat::DeviceServer(std::string(name()), 0, compat_context_->TopologicalPath(name()));
 
-  auto status = compat_context_->devfs_exporter().ExportSync(name(), child_->topological_path(),
-                                                             fuchsia_device_fs::ExportOptions(),
-                                                             /* INPUT_REPORT */ 26);
-  if (status != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to export to devfs.", KV("status", zx_status_get_string(status)));
+   // Export to devfs.
+  zx::result connection = this->context().incoming()->Connect<fuchsia_device_fs::Exporter>();
+  if (connection.is_error()) {
+    FDF_SLOG(ERROR, "Failed to connect to fuchsia_device_fs::Exporter",
+             KV("status", connection.status_string()));
+    node().reset();
+    return;
+  }
+  fidl::WireSyncClient devfs_exporter{std::move(connection.value())};
+
+  zx::result connector = devfs_connector_.Bind(dispatcher());
+  if (connector.is_error()) {
+    FDF_SLOG(ERROR, "Failed to bind devfs_connector: %s", KV("status", connector.status_string()));
+    node().reset();
+    return;
+  }
+  fidl::WireResult export_result = devfs_exporter->ExportV2(
+      std::move(connector.value()),
+      fidl::StringView::FromExternal(compat_context_->TopologicalPath(name())), "input-report",
+      fuchsia_device_fs::ExportOptions());
+  if (!export_result.ok()) {
+    FDF_SLOG(ERROR, "Failed to export to devfs: %s", KV("status", export_result.status_string()));
+    node().reset();
+    return;
+  }
+  if (export_result.value().is_error()) {
+    FDF_SLOG(ERROR, "Failed to export to devfs: %s",
+             KV("status", zx_status_get_string(export_result.value().error_value())));
     node().reset();
     return;
   }
@@ -73,6 +83,11 @@ void InputSampleDriver::SendFakeReport() {
       dispatcher(), [this]() mutable { SendFakeReport(); }, zx::sec(1));
 }
 
+void InputSampleDriver::Serve(fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
+  InputSampleServer::BindDeviceClient(&logger(), dispatcher(), input_report_readers_,
+                                      std::move(request));
+}
+
 }  // namespace input_sample
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<input_sample::InputSampleDriver>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<input_sample::InputSampleDriver>);

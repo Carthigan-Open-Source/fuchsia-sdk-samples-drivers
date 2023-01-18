@@ -21,13 +21,13 @@ zx::result<> AcpiMultiplyController::Start() {
 
   // Serve the fuchsia.hardware.acpi/Device protocol to clients through the
   // fuchsia.hardware.acpi/Service wrapper.
-  fuchsia_hardware_acpi::Service::InstanceHandler handler({
-    .device = [this](fidl::ServerEnd<fuchsia_hardware_acpi::Device> request) -> void {
+  fuchsia_hardware_acpi::Service::InstanceHandler handler(
+      {.device = [this](fidl::ServerEnd<fuchsia_hardware_acpi::Device> request) -> void {
         AcpiDeviceServer::BindDeviceClient(server_, dispatcher(), std::move(request));
-      }
-  });
+      }});
 
-  auto result = context().outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
+  auto result =
+      context().outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();
@@ -87,14 +87,14 @@ zx::result<> AcpiMultiplyController::AddChild() {
   auto offers = child_->CreateOffers(arena);
   // Offer fuchsia.hardware.acpi.Service to the driver that binds to the node.
   auto service_offer =
-      driver::MakeOffer<fuchsia_hardware_acpi::Service>(arena, component::kDefaultInstance);
+      fdf::MakeOffer<fuchsia_hardware_acpi::Service>(arena, component::kDefaultInstance);
   offers.push_back(service_offer);
 
   // Set the properties of the node that a driver binds to.
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 2);
-  properties[0] = driver::MakeProperty(arena, bind_fuchsia_hardware_acpi::SERVICE,
-                                       bind_fuchsia_hardware_acpi::SERVICE_ZIRCONTRANSPORT);
-  properties[1] = driver::MakeProperty(arena, bind_fuchsia_acpi::HID, "FDFS0001");
+  properties[0] = fdf::MakeProperty(arena, bind_fuchsia_hardware_acpi::SERVICE,
+                                    bind_fuchsia_hardware_acpi::SERVICE_ZIRCONTRANSPORT);
+  properties[1] = fdf::MakeProperty(arena, bind_fuchsia_acpi::HID, "FDFS0001");
 
   auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
                   .name(arena, "acpi-child")
@@ -128,4 +128,4 @@ zx::result<> AcpiMultiplyController::AddChild() {
 
 }  // namespace acpi_multiply
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<acpi_multiply::AcpiMultiplyController>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<acpi_multiply::AcpiMultiplyController>);

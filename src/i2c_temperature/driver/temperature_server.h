@@ -15,11 +15,11 @@ namespace i2c_temperature {
 // FIDL server implementation for the `examples.i2c.temperature/Device` protocol
 class I2cTemperatureServer : public fidl::WireServer<examples_i2c_temperature::Device> {
  public:
-  I2cTemperatureServer(driver::Logger* logger, std::weak_ptr<I2cChannel> i2c_channel)
+  I2cTemperatureServer(fdf::Logger* logger, std::weak_ptr<I2cChannel> i2c_channel)
       : logger_(logger), i2c_channel_(i2c_channel) {}
 
   static fidl::ServerBindingRef<examples_i2c_temperature::Device> BindDeviceClient(
-      async_dispatcher_t* dispatcher, driver::Logger* logger, std::weak_ptr<I2cChannel> i2c_channel,
+      async_dispatcher_t* dispatcher, fdf::Logger* logger, std::weak_ptr<I2cChannel> i2c_channel,
       fidl::ServerEnd<examples_i2c_temperature::Device> request);
 
   void OnUnbound(fidl::UnbindInfo info,
@@ -32,7 +32,7 @@ class I2cTemperatureServer : public fidl::WireServer<examples_i2c_temperature::D
   void ResetSensor(ResetSensorCompleter::Sync& completer) override;
 
  private:
-  driver::Logger* logger_;
+  fdf::Logger* logger_;
   std::weak_ptr<I2cChannel> i2c_channel_;
 };
 

@@ -24,8 +24,7 @@ zx::result<> QemuEduDriver::Start() {
   // [END start_method_start]
   // [START connect_device]
   // Connect to the parent device node.
-  auto compat_parent =
-      driver::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming());
+  auto compat_parent = fdf::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming());
   if (compat_parent.is_error()) {
     FDF_SLOG(ERROR, "Failed to connect to compat", KV("status", compat_parent.status_string()));
     return compat_parent.take_error();
@@ -68,9 +67,7 @@ zx::result<> QemuEduDriver::Start() {
   // [START serve_outgoing]
   // Serve the examples.qemuedu/Service capability.
   examples_qemuedu::Service::InstanceHandler handler({
-    .device = [this](fidl::ServerEnd<examples_qemuedu::Device> request) -> void {
-        QemuEduServer::BindDeviceClient(&logger(), dispatcher(), device_, std::move(request));
-      }
+      .device = fit::bind_member<&QemuEduDriver::Serve>(this),
   });
 
   auto result = context().outgoing()->AddService<examples_qemuedu::Service>(std::move(handler));
@@ -92,26 +89,44 @@ zx::result<> QemuEduDriver::Start() {
           return;
         }
         compat_context_ = std::move(result.value());
-
         // Construct a devfs path that matches the device nodes topological path
-        auto devfs_path = compat_context_->TopologicalPath(name());
-        auto service_path = std::string(examples_qemuedu::Service::Name) + "/" +
-                            component::kDefaultInstance + "/" +
-                            examples_qemuedu::Service::Device::Name;
+        std::string devfs_path = compat_context_->TopologicalPath(name());
 
-        // Export an entry to devfs for examples.qemuedu as a generic device
-        auto status = compat_context_->devfs_exporter().ExportSync(
-            service_path, devfs_path, fuchsia_device_fs::ExportOptions(), 0);
-        if (status != ZX_OK) {
+        // Export to devfs.
+        zx::result connection = this->context().incoming()->Connect<fuchsia_device_fs::Exporter>();
+        if (connection.is_error()) {
+          FDF_SLOG(ERROR, "Failed to connect to fuchsia_device_fs::Exporter",
+                   KV("status", connection.status_string()));
+          node().reset();
+          return;
+        }
+        fidl::WireSyncClient devfs_exporter{std::move(connection.value())};
+
+        zx::result connector = devfs_connector_.Bind(dispatcher());
+        if (connector.is_error()) {
+          FDF_SLOG(ERROR, "Failed to bind devfs_connector: %s",
+                   KV("status", connector.status_string()));
+          node().reset();
+          return;
+        }
+        fidl::WireResult export_result = devfs_exporter->ExportV2(
+            std::move(connector.value()),
+            fidl::StringView::FromExternal(devfs_path),
+            fidl::StringView(), fuchsia_device_fs::ExportOptions());
+        if (!export_result.ok()) {
           FDF_SLOG(ERROR, "Failed to export to devfs: %s",
-                   KV("status", zx_status_get_string(status)));
-          // Reset the node to signal unbind to the driver framework.
+                   KV("status", export_result.status_string()));
+          node().reset();
+          return;
+        }
+        if (export_result.value().is_error()) {
+          FDF_SLOG(ERROR, "Failed to export to devfs: %s",
+                   KV("status", zx_status_get_string(export_result.value().error_value())));
           node().reset();
           return;
         }
 
-        FDF_SLOG(INFO, "Exported", KV("service_path", service_path.c_str()),
-                 KV("devfs_path", devfs_path.c_str()));
+        FDF_SLOG(INFO, "Exported", KV("devfs_path", devfs_path.c_str()));
       });
   // [END devfs_export]
 
@@ -120,11 +135,15 @@ zx::result<> QemuEduDriver::Start() {
 }
 // [END start_method_end]
 
+void QemuEduDriver::Serve(fidl::ServerEnd<examples_qemuedu::Device> request) {
+  QemuEduServer::BindDeviceClient(&logger(), dispatcher(), device_, std::move(request));
+}
+
 // [START namespace_end]
 }  // namespace qemu_edu
 // [END namespace_end]
 
 // [START driver_hook]
 // Register driver hooks with the framework
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<qemu_edu::QemuEduDriver>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<qemu_edu::QemuEduDriver>);
 // [END driver_hook]

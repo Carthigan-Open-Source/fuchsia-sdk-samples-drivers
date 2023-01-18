@@ -11,10 +11,11 @@
 
 namespace example_driver {
 
-class ExampleDriver : public driver::DriverBase {
+class ExampleDriver : public fdf::DriverBase {
  public:
-  ExampleDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("example-driver", std::move(start_args), std::move(driver_dispatcher)) {}
+  ExampleDriver(fdf::DriverStartArgs start_args,
+                fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : fdf::DriverBase("example-driver", std::move(start_args), std::move(driver_dispatcher)) {}
   virtual ~ExampleDriver() = default;
 
   zx::result<> Start() override;

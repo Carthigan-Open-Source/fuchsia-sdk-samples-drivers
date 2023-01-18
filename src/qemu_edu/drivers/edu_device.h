@@ -59,7 +59,7 @@ class QemuEduDevice {
   // [END class_header]
   // [START public_main]
  public:
-  explicit QemuEduDevice(driver::Logger* logger, async_dispatcher_t* dispatcher,
+  explicit QemuEduDevice(fdf::Logger* logger, async_dispatcher_t* dispatcher,
                          fidl::ClientEnd<fuchsia_hardware_pci::Device> pci)
       : dispatcher_(dispatcher), logger_(logger), pci_(std::move(pci)) {}
 
@@ -81,7 +81,7 @@ class QemuEduDevice {
 
   async_dispatcher_t* const dispatcher_;
 
-  driver::Logger* logger_;
+  fdf::Logger* logger_;
   fidl::WireSyncClient<fuchsia_hardware_pci::Device> pci_;
   std::optional<fdf::MmioBuffer> mmio_;
   zx::interrupt irq_;

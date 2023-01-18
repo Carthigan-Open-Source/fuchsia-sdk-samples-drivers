@@ -15,7 +15,7 @@ namespace acpi_multiply {
 zx::result<> AcpiMultiplyDriver::Start() {
   // Connect to the ACPI protocol exposed by the parent driver.
   auto client_endpoint =
-      driver::Connect<fuchsia_hardware_acpi::Service::Device>(*context().incoming());
+      fdf::Connect<fuchsia_hardware_acpi::Service::Device>(*context().incoming());
   if (client_endpoint.is_error()) {
     FDF_SLOG(ERROR, "Failed to connect to ACPI.", KV("status", client_endpoint.status_string()));
     return client_endpoint.take_error();
@@ -35,13 +35,11 @@ zx::result<> AcpiMultiplyDriver::Start() {
   // Serve the examples.acpi.multiply/Device protocol to clients through the
   // examples.acpi.multiply/Service wrapper.
   examples_acpi_multiply::Service::InstanceHandler handler({
-    .device = [this](fidl::ServerEnd<examples_acpi_multiply::Device> request) -> void {
-        AcpiMultiplyServer::BindDeviceClient(&logger(), dispatcher(), multiplier_,
-                                             std::move(request));
-      }
+      .device = fit::bind_member<&AcpiMultiplyDriver::Serve>(this),
   });
 
-  auto result = context().outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
+  auto result =
+      context().outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();
@@ -55,7 +53,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
   return zx::ok();
 }
 
-// Initialize the driver compat context and export `examples.acpi.multiply/Service` to
+// Initialize the driver compat context and export `fuchsia_acpi_multiply::Device` to
 // devfs.
 void AcpiMultiplyDriver::InitializeCompatService(
     zx::result<std::shared_ptr<compat::Context>> compat_result) {
@@ -67,18 +65,43 @@ void AcpiMultiplyDriver::InitializeCompatService(
   }
   compat_context_ = std::move(*compat_result);
 
-  auto service_path = std::string(examples_acpi_multiply::Service::Name) + "/" +
-                      component::kDefaultInstance + "/" +
-                      examples_acpi_multiply::Service::Device::Name;
-  auto status = compat_context_->devfs_exporter().ExportSync(
-      service_path, compat_context_->TopologicalPath(name()), fuchsia_device_fs::ExportOptions());
-  if (status != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to export to devfs.", KV("status", zx_status_get_string(status)));
+   // Export to devfs.
+  zx::result connection = this->context().incoming()->Connect<fuchsia_device_fs::Exporter>();
+  if (connection.is_error()) {
+    FDF_SLOG(ERROR, "Failed to connect to fuchsia_device_fs::Exporter",
+             KV("status", connection.status_string()));
+    node().reset();
+    return;
+  }
+  fidl::WireSyncClient devfs_exporter{std::move(connection.value())};
+
+  zx::result connector = devfs_connector_.Bind(dispatcher());
+  if (connector.is_error()) {
+    FDF_SLOG(ERROR, "Failed to bind devfs_connector: %s", KV("status", connector.status_string()));
+    node().reset();
+    return;
+  }
+  fidl::WireResult export_result = devfs_exporter->ExportV2(
+      std::move(connector.value()),
+      fidl::StringView::FromExternal(compat_context_->TopologicalPath(name())),
+      fidl::StringView(), fuchsia_device_fs::ExportOptions());
+  if (!export_result.ok()) {
+    FDF_SLOG(ERROR, "Failed to export to devfs: %s", KV("status", export_result.status_string()));
+    node().reset();
+    return;
+  }
+  if (export_result.value().is_error()) {
+    FDF_SLOG(ERROR, "Failed to export to devfs: %s",
+             KV("status", zx_status_get_string(export_result.value().error_value())));
     node().reset();
     return;
   }
 }
 
+void AcpiMultiplyDriver::Serve(fidl::ServerEnd<examples_acpi_multiply::Device> request) {
+  AcpiMultiplyServer::BindDeviceClient(&logger(), dispatcher(), multiplier_, std::move(request));
+}
+
 }  // namespace acpi_multiply
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<acpi_multiply::AcpiMultiplyDriver>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<acpi_multiply::AcpiMultiplyDriver>);

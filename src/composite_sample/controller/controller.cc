@@ -45,7 +45,7 @@ zx::result<> ControllerDriver::AddChild(
   auto offers = compat.CreateOffers(arena);
 
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 1);
-  properties[0] = driver::MakeProperty(arena, bind_examples_driver_test::PROPERTY, name);
+  properties[0] = fdf::MakeProperty(arena, bind_examples_driver_test::PROPERTY, name);
 
   auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
                   .name(arena, name)
@@ -73,4 +73,4 @@ zx::result<> ControllerDriver::AddChild(
 
 }  // namespace controller_driver
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<controller_driver::ControllerDriver>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<controller_driver::ControllerDriver>);

@@ -35,4 +35,4 @@ void ExampleDriver::InitializeCompatService(
 
 }  // namespace example_driver
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<example_driver::ExampleDriver>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<example_driver::ExampleDriver>);

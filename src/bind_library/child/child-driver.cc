@@ -10,7 +10,7 @@
 namespace child_driver {
 
 zx::result<> ChildDriver::Start() {
-  auto connect_result = driver::Connect<examples_gizmo::Service::Testing>(*context().incoming());
+  auto connect_result = fdf::Connect<examples_gizmo::Service::Testing>(*context().incoming());
   if (connect_result.is_error()) {
     FDF_SLOG(WARNING, "Failed to connect to gizmo service.",
              KV("status", connect_result.status_string()));
@@ -31,4 +31,4 @@ zx::result<> ChildDriver::Start() {
 
 }  // namespace child_driver
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(driver::Record<child_driver::ChildDriver>);
+FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<child_driver::ChildDriver>);

@@ -28,13 +28,13 @@ struct SampleInputReport {
 // FIDL server implementation for the `fuchsia.input.report/InputDevice` protocol
 class InputSampleServer : public fidl::WireServer<fuchsia_input_report::InputDevice> {
  public:
-  InputSampleServer(driver::Logger* logger, async_dispatcher_t* dispatcher,
+  InputSampleServer(fdf::Logger* logger, async_dispatcher_t* dispatcher,
                     std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
                         input_report_readers)
       : logger_(logger), dispatcher_(dispatcher), input_report_readers_(input_report_readers) {}
 
   static fidl::ServerBindingRef<fuchsia_input_report::InputDevice> BindDeviceClient(
-      driver::Logger* logger, async_dispatcher_t* dispatcher,
+      fdf::Logger* logger, async_dispatcher_t* dispatcher,
       std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
           input_report_readers,
       fidl::ServerEnd<fuchsia_input_report::InputDevice> request);
@@ -66,7 +66,7 @@ class InputSampleServer : public fidl::WireServer<fuchsia_input_report::InputDev
   }
 
  private:
-  driver::Logger* logger_;
+  fdf::Logger* logger_;
   async_dispatcher_t* const dispatcher_;
   std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
       input_report_readers_;

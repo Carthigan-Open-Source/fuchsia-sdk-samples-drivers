@@ -14,7 +14,7 @@ namespace acpi_multiply {
 // FIDL server implementation for the `fuchsia.hardware.acpi/Device` protocol
 class AcpiDeviceServer : public fidl::WireServer<fuchsia_hardware_acpi::Device> {
  public:
-  AcpiDeviceServer(zx::interrupt irq, fdf::MmioBuffer buffer, driver::Logger* logger,
+  AcpiDeviceServer(zx::interrupt irq, fdf::MmioBuffer buffer, fdf::Logger* logger,
                    async_dispatcher_t* dispatcher)
       : irq_(std::move(irq)),
         buffer_(std::move(buffer)),
@@ -74,7 +74,7 @@ class AcpiDeviceServer : public fidl::WireServer<fuchsia_hardware_acpi::Device> 
  private:
   zx::interrupt irq_;
   fdf::MmioBuffer buffer_;
-  driver::Logger* logger_;
+  fdf::Logger* logger_;
   async_dispatcher_t* dispatcher_;
 };
 

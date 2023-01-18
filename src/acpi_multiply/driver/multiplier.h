@@ -18,7 +18,7 @@ namespace acpi_multiply {
 // Invokes ACPI methods using a fuchsia.hardware.acpi client.
 class AcpiMultiplier {
  public:
-  explicit AcpiMultiplier(driver::Logger* logger, async_dispatcher_t* dispatcher,
+  explicit AcpiMultiplier(fdf::Logger* logger, async_dispatcher_t* dispatcher,
                           fidl::WireSyncClient<fuchsia_hardware_acpi::Device> acpi)
       : logger_(logger), dispatcher_(dispatcher), acpi_(std::move(acpi)) {}
 
@@ -47,7 +47,7 @@ class AcpiMultiplier {
 
   void DoMultiply(Operation operation);
 
-  driver::Logger* logger_;
+  fdf::Logger* logger_;
   async_dispatcher_t* const dispatcher_;
 
   std::optional<fdf::MmioBuffer> mmio_;

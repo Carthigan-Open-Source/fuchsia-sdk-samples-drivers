@@ -6,8 +6,10 @@
 #define FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_QEMU_EDU_H_
 
 // [START imports]
-#include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/driver/compat/cpp/context.h>
+#include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/devfs/cpp/connector.h>
+#include <fidl/examples.qemuedu/cpp/wire.h>
 // [END imports]
 
 // [START hw_imports]
@@ -19,12 +21,14 @@ namespace qemu_edu {
 // [END namespace_start]
 
 // [START class_header]
-class QemuEduDriver : public driver::DriverBase {
+class QemuEduDriver : public fdf::DriverBase {
   // [END class_header]
   // [START public_main]
  public:
-  QemuEduDriver(driver::DriverStartArgs start_args, fdf::UnownedDispatcher driver_dispatcher)
-      : driver::DriverBase("qemu-edu", std::move(start_args), std::move(driver_dispatcher)) {}
+  QemuEduDriver(fdf::DriverStartArgs start_args,
+                fdf::UnownedSynchronizedDispatcher driver_dispatcher)
+      : fdf::DriverBase("qemu-edu", std::move(start_args), std::move(driver_dispatcher)),
+        devfs_connector_(fit::bind_member<&QemuEduDriver::Serve>(this)) {}
 
   virtual ~QemuEduDriver() = default;
 
@@ -34,6 +38,9 @@ class QemuEduDriver : public driver::DriverBase {
 
   // [START private_main]
  private:
+  void Serve(fidl::ServerEnd<examples_qemuedu::Device> request);
+
+  driver_devfs::Connector<examples_qemuedu::Device> devfs_connector_;
   std::unique_ptr<compat::Context> compat_context_;
   // [END private_main]
 
