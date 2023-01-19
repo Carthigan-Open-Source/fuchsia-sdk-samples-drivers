@@ -20,8 +20,8 @@ UserKnownHostsFile=/dev/null
 ForwardAgent no
 ForwardX11 no
 
-# Connection timeout in seconds
-ConnectTimeout=10
+# Connection timeout in seconds, needs to be high enough for non-KVM emulators
+ConnectTimeout=20
 
 # Check for server alive in seconds, max count before disconnecting
 ServerAliveInterval 1
