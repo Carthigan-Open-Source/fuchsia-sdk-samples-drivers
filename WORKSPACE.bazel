@@ -23,6 +23,11 @@ local_repository(
     path = "third_party/sdk-integration/bazel_rules_fuchsia",
 )
 
+local_repository(
+    name = "fuchsia_infra",
+    path = "third_party/fuchsia-infra-bazel-rules",
+)
+
 load(
     "@rules_fuchsia//fuchsia:deps.bzl",
     "fuchsia_clang_repository",

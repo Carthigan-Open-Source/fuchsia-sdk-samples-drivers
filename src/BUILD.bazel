@@ -29,4 +29,5 @@ fuchsia_package_group(
         "//src/qemu_edu/tests:pkg",
         "//src/qemu_edu/tools:pkg",
     ],
+    visibility = ["//visibility:public"],
 )
