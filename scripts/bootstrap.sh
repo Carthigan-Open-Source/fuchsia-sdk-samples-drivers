@@ -1,1 +1,1 @@
-../third_party/sdk-integration/bazel_rules_fuchsia/scripts/bootstrap.sh
+../third_party/fuchsia-infra-bazel-rules/scripts/bootstrap.sh

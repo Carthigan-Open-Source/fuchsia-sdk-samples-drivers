@@ -3,6 +3,11 @@
 # found in the LICENSE file.
 
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
+
+BAZEL_SDK_SHA256 = "1be47eddc41a248324450d5a1cc3ead87028102a2cdbb4ceabeff94e71d4dadd"
+
+BAZEL_SDK_URL = "https://chrome-infra-packages.appspot.com/dl/fuchsia/sdk/core/fuchsia-bazel-rules/linux-amd64/+/version:12.20230324.0.1"
+
 http_archive(
        name = "bazel_skylib",
           urls = [
@@ -19,28 +24,28 @@ load("@bazel_skylib//lib:versions.bzl", "versions")
 versions.check(minimum_bazel_version = "5.1.0")
 
 local_repository(
-    name = "rules_fuchsia",
-    path = "third_party/sdk-integration/bazel_rules_fuchsia",
-)
-
-local_repository(
     name = "fuchsia_infra",
     path = "third_party/fuchsia-infra-bazel-rules",
 )
 
+load("@fuchsia_infra//:workspace.bzl", "fuchsia_infra_workspace")
+
+fuchsia_infra_workspace()
+
+http_archive(
+    name = "fuchsia_sdk",
+    sha256 = BAZEL_SDK_SHA256,
+    type = "zip",
+    url = BAZEL_SDK_URL,
+)
+
 load(
-    "@rules_fuchsia//fuchsia:deps.bzl",
+    "@fuchsia_sdk//fuchsia:deps.bzl",
     "fuchsia_clang_repository",
-    "fuchsia_sdk_repository",
     "rules_fuchsia_deps",
 )
 
 rules_fuchsia_deps()
-
-fuchsia_sdk_repository(
-    name = "fuchsia_sdk",
-    use_experimental = True,
-)
 
 register_toolchains("@fuchsia_sdk//:fuchsia_toolchain_sdk")
 

@@ -1,4 +1,4 @@
-// Copyright 2021 The Fuchsia Authors. All rights reserved.
+// Copyright 2023 The Fuchsia Authors. All rights reserved.
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
@@ -35,4 +35,4 @@ void ExampleDriver::InitializeCompatService(
 
 }  // namespace example_driver
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<example_driver::ExampleDriver>);
+FUCHSIA_DRIVER_LIFECYCLE_CPP_V2(fdf::Lifecycle<example_driver::ExampleDriver>);

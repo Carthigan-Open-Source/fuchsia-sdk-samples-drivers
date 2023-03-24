@@ -4,7 +4,7 @@
 
 # [START imports]
 load(
-    "@rules_fuchsia//fuchsia:defs.bzl",
+    "@fuchsia_sdk//fuchsia:defs.bzl",
     "fuchsia_cc_test",
     "fuchsia_component_manifest",
     "fuchsia_test_component",
@@ -51,7 +51,7 @@ fuchsia_test_package(
     name = "pkg",
     package_name = "qemu_edu_system_test",
     visibility = ["//visibility:public"],
-    components = [
+    test_components = [
         ":component",
     ],
 )

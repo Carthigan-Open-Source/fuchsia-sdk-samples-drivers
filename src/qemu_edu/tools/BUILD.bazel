@@ -4,7 +4,7 @@
 
 # [START imports]
 load(
-    "@rules_fuchsia//fuchsia:defs.bzl",
+    "@fuchsia_sdk//fuchsia:defs.bzl",
     "fuchsia_cc_binary",
     "fuchsia_component",
     "fuchsia_component_manifest",
@@ -23,6 +23,7 @@ fuchsia_cc_binary(
         "//src/qemu_edu/fidl:examples.qemuedu_cc",
         "@fuchsia_sdk//pkg/fdio",
         "@fuchsia_sdk//pkg/fidl_cpp_wire",
+        "@fuchsia_sdk//pkg/component_incoming_cpp",
     ],
 )
 # [END binary]

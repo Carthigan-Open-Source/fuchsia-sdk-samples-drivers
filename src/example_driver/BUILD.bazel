@@ -3,13 +3,13 @@
 # found in the LICENSE file.
 
 load(
-    "@rules_fuchsia//fuchsia:defs.bzl",
+    "@fuchsia_sdk//fuchsia:defs.bzl",
     "fuchsia_cc_test",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
     "fuchsia_package",
-    "fuchsia_test_package",
+    "fuchsia_unittest_package",
     "if_fuchsia",
 )
 
@@ -73,11 +73,11 @@ fuchsia_cc_test(
     ]),
 )
 
-fuchsia_test_package(
+fuchsia_unittest_package(
     name = "test_pkg",
     package_name = "example_driver_test",
     visibility = ["//visibility:public"],
-    components = [
+    unit_tests = [
         ":example_driver_unittest",
     ],
 )
