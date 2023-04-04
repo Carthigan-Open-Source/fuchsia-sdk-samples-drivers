@@ -7,7 +7,7 @@
 
 // [START imports]
 #include <fidl/examples.qemuedu/cpp/wire.h>
-#include <lib/driver/component/cpp/logger.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
 
 #include "edu_device.h"
 // [END imports]

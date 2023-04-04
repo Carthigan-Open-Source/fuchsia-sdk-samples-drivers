@@ -12,7 +12,7 @@
 // [START hw_imports]
 #include <fidl/fuchsia.hardware.pci/cpp/wire.h>
 #include <lib/async/cpp/irq.h>
-#include <lib/driver/component/cpp/structured_logger.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
 #include <lib/mmio/mmio.h>
 #include <lib/zx/interrupt.h>
 // [END hw_imports]

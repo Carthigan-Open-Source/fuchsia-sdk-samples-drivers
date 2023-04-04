@@ -38,7 +38,6 @@ cc_binary(
     deps = [
         "//src/qemu_edu/fidl:examples.qemuedu_cc",
         "@fuchsia_sdk//fidl/fuchsia.hardware.pci:fuchsia.hardware.pci_llcpp_cc",
-        "@fuchsia_sdk//pkg/driver_compat",
         "@fuchsia_sdk//pkg/driver_devfs_cpp",
         "@fuchsia_sdk//pkg/driver_component_cpp",
         "@fuchsia_sdk//pkg/hwreg",

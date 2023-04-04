@@ -81,21 +81,18 @@ fidl::WireSyncClient<examples_qemuedu::Device> OpenDevice() {
     fprintf(stderr, "Unable to locate %s device path in search of %s/*/\n", kEduDevicePath, kDevfsRootPath);
     return {};
   }
-  int device = open(device_path.value().c_str(), O_RDONLY);
-
-  if (device < 0) {
-    fprintf(stderr, "Failed to open qemu-edu device %s: %s\n", device_path.value().c_str(), strerror(errno));
+  zx::result endpoints = fidl::CreateEndpoints<examples_qemuedu::Device>();
+  if (endpoints.is_error()) {
+    fprintf(stderr, "Failed to create endpoints: %s\n", endpoints.status_string());
     return {};
   }
-
-  fidl::ClientEnd<examples_qemuedu::Device> client_end;
-  zx_status_t st = fdio_get_service_handle(device, client_end.channel().reset_and_get_address());
-  if (st != ZX_OK) {
-    fprintf(stderr, "Failed to get service handle: %s\n", zx_status_get_string(st));
+  if (zx_status_t status = fdio_service_connect(device_path.value().c_str(),
+                                                endpoints->server.TakeChannel().release());
+      status != ZX_OK) {
+    fprintf(stderr, "Failed to connect to device: %s\n", zx_status_get_string(status));
     return {};
   }
-
-  return fidl::WireSyncClient(std::move(client_end));
+  return fidl::WireSyncClient(std::move(endpoints->client));
 }
 // [END device_client]
 

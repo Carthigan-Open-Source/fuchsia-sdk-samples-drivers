@@ -6,7 +6,6 @@
 #define FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_QEMU_EDU_H_
 
 // [START imports]
-#include <lib/driver/compat/cpp/context.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/driver/devfs/cpp/connector.h>
 #include <fidl/examples.qemuedu/cpp/wire.h>
@@ -38,10 +37,12 @@ class QemuEduDriver : public fdf::DriverBase {
 
   // [START private_main]
  private:
+  zx::result<> ExportToDevfs();
   void Serve(fidl::ServerEnd<examples_qemuedu::Device> request);
 
+  fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
+  fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
   driver_devfs::Connector<examples_qemuedu::Device> devfs_connector_;
-  std::unique_ptr<compat::Context> compat_context_;
   // [END private_main]
 
   // [START fields_hw]

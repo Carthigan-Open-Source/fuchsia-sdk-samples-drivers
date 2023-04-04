@@ -13,8 +13,8 @@
     },
     use: [
         {
-            directory: "dev",
-            rights: [ "rw*" ],
+            directory: "dev-topological",
+            rights: [ "r*" ],
             path: "/dev",
         },
     ],

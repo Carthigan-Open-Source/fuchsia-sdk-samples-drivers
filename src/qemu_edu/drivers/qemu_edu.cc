@@ -7,7 +7,6 @@
 // [END imports]
 
 // [START compat_imports]
-#include <lib/driver/component/cpp/service_client.h>
 // [END compat_imports]
 
 // [START fidl_imports]
@@ -24,33 +23,17 @@ zx::result<> QemuEduDriver::Start() {
   // [END start_method_start]
   // [START connect_device]
   // Connect to the parent device node.
-  auto compat_parent = fdf::Connect<fuchsia_driver_compat::Service::Device>(*context().incoming());
-  if (compat_parent.is_error()) {
-    FDF_SLOG(ERROR, "Failed to connect to compat", KV("status", compat_parent.status_string()));
-    return compat_parent.take_error();
-  }
-
-  auto parent = fidl::WireSyncClient(std::move(compat_parent.value()));
-
-  // Connect to fuchsia.hardware.pci FIDL protocol from the parent device
-  auto pci_endpoints = fidl::CreateEndpoints<fuchsia_hardware_pci::Device>();
-  if (pci_endpoints.is_error()) {
-    return pci_endpoints.take_error();
-  }
-
-  auto connect_result = parent->ConnectFidl(
-      fidl::StringView::FromExternal(fidl::DiscoverableProtocolName<fuchsia_hardware_pci::Device>),
-      pci_endpoints->server.TakeChannel());
-
-  if (!connect_result.ok()) {
-    return zx::error(connect_result.status());
+  zx::result connect_result = context().incoming()->Connect<fuchsia_hardware_pci::Service::Device>("default");
+  if (connect_result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to open pci service.", KV("status", connect_result.status_string()));
+    return connect_result.take_error();
   }
   // [END connect_device]
 
   // [START hw_resources]
   // Map hardware resources from the PCI device
   device_ = std::make_shared<edu_device::QemuEduDevice>(&logger(), dispatcher(),
-                                                        std::move(pci_endpoints->client));
+                                                        std::move(connect_result.value()));
   auto pci_status = device_->MapInterruptAndMmio();
   if (pci_status.is_error()) {
     return pci_status.take_error();
@@ -78,62 +61,52 @@ zx::result<> QemuEduDriver::Start() {
   // [END serve_outgoing]
 
   // [START devfs_export]
+  if (zx::result result = ExportToDevfs(); result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to export to devfs", KV("status", result.status_string()));
+    return result.take_error();
+  }
   // Create and export a devfs entry for the driver service.
-  compat::Context::ConnectAndCreate(
-      &context(), dispatcher(),
-      [this](zx::result<std::unique_ptr<compat::Context>> result) mutable {
-        if (result.is_error()) {
-          FDF_SLOG(ERROR, "Failed to get compat::Context", KV("status", result.status_string()));
-          // Reset the node to signal unbind to the driver framework.
-          node().reset();
-          return;
-        }
-        compat_context_ = std::move(result.value());
-        // Construct a devfs path that matches the device nodes topological path
-        std::string devfs_path = compat_context_->TopologicalPath(name());
-
-        // Export to devfs.
-        zx::result connection = this->context().incoming()->Connect<fuchsia_device_fs::Exporter>();
-        if (connection.is_error()) {
-          FDF_SLOG(ERROR, "Failed to connect to fuchsia_device_fs::Exporter",
-                   KV("status", connection.status_string()));
-          node().reset();
-          return;
-        }
-        fidl::WireSyncClient devfs_exporter{std::move(connection.value())};
-
-        zx::result connector = devfs_connector_.Bind(dispatcher());
-        if (connector.is_error()) {
-          FDF_SLOG(ERROR, "Failed to bind devfs_connector: %s",
-                   KV("status", connector.status_string()));
-          node().reset();
-          return;
-        }
-        fidl::WireResult export_result = devfs_exporter->ExportV2(
-            std::move(connector.value()),
-            fidl::StringView::FromExternal(devfs_path),
-            fidl::StringView(), fuchsia_device_fs::ExportOptions());
-        if (!export_result.ok()) {
-          FDF_SLOG(ERROR, "Failed to export to devfs: %s",
-                   KV("status", export_result.status_string()));
-          node().reset();
-          return;
-        }
-        if (export_result.value().is_error()) {
-          FDF_SLOG(ERROR, "Failed to export to devfs: %s",
-                   KV("status", zx_status_get_string(export_result.value().error_value())));
-          node().reset();
-          return;
-        }
-
-        FDF_SLOG(INFO, "Exported", KV("devfs_path", devfs_path.c_str()));
-      });
   // [END devfs_export]
 
   // [START start_method_end]
   return zx::ok();
 }
 // [END start_method_end]
+
+zx::result<> QemuEduDriver::ExportToDevfs() {
+  // Create a node for devfs.
+  fidl::Arena arena;
+  zx::result connector = devfs_connector_.Bind(dispatcher());
+  if (connector.is_error()) {
+    return connector.take_error();
+  }
+
+  auto devfs = fuchsia_driver_framework::wire::DevfsAddArgs::Builder(arena).connector(
+      std::move(connector.value()));
+
+  auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
+                  .name(arena, name())
+                  .devfs_args(devfs.Build())
+                  .Build();
+
+  // Create endpoints of the `NodeController` for the node.
+  zx::result controller_endpoints =
+      fidl::CreateEndpoints<fuchsia_driver_framework::NodeController>();
+  ZX_ASSERT_MSG(controller_endpoints.is_ok(), "Failed: %s", controller_endpoints.status_string());
+
+  zx::result node_endpoints = fidl::CreateEndpoints<fuchsia_driver_framework::Node>();
+  ZX_ASSERT_MSG(node_endpoints.is_ok(), "Failed: %s", node_endpoints.status_string());
+
+  fidl::WireResult result = fidl::WireCall(node())->AddChild(
+      args, std::move(controller_endpoints->server), std::move(node_endpoints->server));
+  if (!result.ok()) {
+    FDF_SLOG(ERROR, "Failed to add child", KV("status", result.status_string()));
+    return zx::error(result.status());
+  }
+  controller_.Bind(std::move(controller_endpoints->client));
+  node_.Bind(std::move(node_endpoints->client));
+  return zx::ok();
+}
 
 void QemuEduDriver::Serve(fidl::ServerEnd<examples_qemuedu::Device> request) {
   QemuEduServer::BindDeviceClient(&logger(), dispatcher(), device_, std::move(request));
@@ -145,5 +118,5 @@ void QemuEduDriver::Serve(fidl::ServerEnd<examples_qemuedu::Device> request) {
 
 // [START driver_hook]
 // Register driver hooks with the framework
-FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<qemu_edu::QemuEduDriver>);
+FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<qemu_edu::QemuEduDriver>);
 // [END driver_hook]

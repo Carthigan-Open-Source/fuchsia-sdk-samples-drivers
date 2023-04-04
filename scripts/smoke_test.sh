@@ -75,7 +75,7 @@ main() {
   current_target="$(tools/ffx target default get)"
 
   repo_name="workstation-packages"
-  pb_name="workstation_eng.qemu-x64"
+  pb_name="core.x64-dfv2"
 
   # fetch an emulator image of workstation and start an emulator
   print_and_run tools/ffx product-bundle get "$pb_name" --repository "$repo_name" --force-repo
@@ -96,10 +96,6 @@ main() {
 }
 
 run_emulator_tests() {
-  # TODO: remove return and run the emulator tests
-  # We don't have qemu_edu drivers working now so we skip these tests for now
-  return
-
   local disable_kvm="$1"
   local emu_options=""
   # If KVM is not available, need to fall back to an alternative emulator that works fxbug.dev/113237
@@ -110,10 +106,7 @@ run_emulator_tests() {
   else
     echo "Running emulator tests with default KVM"
   fi
-  print_and_run tools/ffx emu start "$pb_name" --headless --name $emu_name $emu_options \
-      --kernel-args "devmgr.enable-ephemeral=true" \
-      --kernel-args "driver_manager.use_driver_framework_v2=true" \
-      --kernel-args "driver_manager.root-driver=fuchsia-boot:///#meta/platform-bus.cm"
+  print_and_run tools/ffx emu start "$pb_name" --headless --name $emu_name $emu_options
 
   if [[ $keep_emu -eq 0 ]]; then
     trap "stop_emu" EXIT
@@ -142,7 +135,7 @@ run_emulator_tests() {
   print_and_run tools/ffx repository list
 
   # register a driver and verify that it registered succesfully
-  print_and_run tools/bazel run //src/qemu_edu/drivers:pkg.component | check_output "Node 'root.sys.platform.pt.PCI0.bus"
+  print_and_run tools/bazel run //src/qemu_edu/drivers:pkg.component | check_output "Node 'dev.sys.platform.pt.PCI0.bus"
 
   # wait for driver to load
   sleep 1
@@ -156,14 +149,14 @@ run_emulator_tests() {
   # TODO: fxbug.dev/113254     | check_output "479001600"
 
   # other run commands in https://fuchsia.dev/fuchsia-src/get-started/sdk/get-started-with-driver
-  print_and_run tools/bazel run //src/qemu_edu/drivers:pkg.component | check_output "No new nodes were bound"
-  print_and_run tools/ffx component show qemu_edu.cm | check_output "Moniker:  /bootstrap/universe-pkg-drivers:root.sys.platform.pt.PCI0.bus."
-  print_and_run tools/ffx driver list-devices | check_output "root.sys.platform.pt.PCI0.bus."
+  print_and_run tools/bazel run //src/qemu_edu/drivers:pkg.component | check_output "Success"
+  print_and_run tools/ffx component show qemu_edu.cm | check_output "Moniker:  /bootstrap/full-pkg-drivers:dev.sys.platform.pt.PCI0.bus."
+  print_and_run tools/ffx driver list-devices | check_output "dev.sys.platform.pt.PCI0.bus."
   # The PCI id changes depending if /dev/kvm is available
   if [[ ${disable_kvm} -eq 1 ]]; then
-    print_and_run tools/ffx driver list-devices root.sys.platform.pt.PCI0.bus.00_05_0_ --verbose | check_output "Name     : 00_05_0_"
+    print_and_run tools/ffx driver list-devices dev.sys.platform.pt.PCI0.bus.00_05.0_ --verbose | check_output "Name     : 0_"
   else
-    print_and_run tools/ffx driver list-devices root.sys.platform.pt.PCI0.bus.00_06_0_ --verbose | check_output "Name     : 00_06_0_"
+    print_and_run tools/ffx driver list-devices dev.sys.platform.pt.PCI0.bus.00_06.0_ --verbose | check_output "Name     : 0_"
   fi
   print_and_run tools/ffx driver list-hosts | check_output "meta/qemu_edu.cm"
   print_and_run tools/ffx driver lspci | check_output "Host bridge:"

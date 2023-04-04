@@ -21,8 +21,7 @@
 
     // [START use_capabilities]
     use: [
-        { protocol: 'fuchsia.device.fs.Exporter' },
-        { service: 'fuchsia.driver.compat.Service' },
+        { service: 'fuchsia.hardware.pci.Service' },
     ],
     // [END use_capabilities]
 

@@ -17,7 +17,7 @@
 // [START main_body]
 namespace {
 
-constexpr char kDevfsRootPath[] = "/dev/sys/platform";
+constexpr char kDevfsRootPath[] = "/dev/sys/platform/";
 constexpr char kEduDevicePath[] = "qemu-edu";
 
 class QemuEduSystemTest : public testing::Test {
@@ -25,12 +25,12 @@ class QemuEduSystemTest : public testing::Test {
   void SetUp() {
     auto device_path = SearchDevicePath();
     ASSERT_TRUE(device_path.has_value());
-    int device = open(device_path.value().c_str(), O_RDWR);
-    ASSERT_GE(device, 0);
-
-    fidl::ClientEnd<examples_qemuedu::Device> client_end;
-    ASSERT_EQ(fdio_get_service_handle(device, client_end.channel().reset_and_get_address()), ZX_OK);
-    device_ = fidl::WireSyncClient(std::move(client_end));
+    zx::result endpoints = fidl::CreateEndpoints<examples_qemuedu::Device>();
+    ASSERT_EQ(endpoints.status_value(), ZX_OK);
+    ASSERT_EQ(fdio_service_connect(device_path.value().c_str(),
+                                   endpoints->server.TakeChannel().release()),
+              ZX_OK);
+    device_ = fidl::WireSyncClient(std::move(endpoints->client));
   }
 
   // [START_EXCLUDE silent]
