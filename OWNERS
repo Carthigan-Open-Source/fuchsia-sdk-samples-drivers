@@ -1,6 +1,6 @@
 lijiaming@google.com
 chaselatta@google.com
-mangini@google.com
 chandarren@google.com
 surajmalhotra@google.com
-smithdave@google.com
+
+per-file .gitmodules=global-integration-roller@fuchsia-infra.iam.gserviceaccount.com
