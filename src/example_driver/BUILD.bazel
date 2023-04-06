@@ -6,6 +6,7 @@ load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
     "fuchsia_cc_test",
     "fuchsia_component_manifest",
+    "fuchsia_bind_library",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
     "fuchsia_package",
@@ -13,12 +14,19 @@ load(
     "if_fuchsia",
 )
 
+fuchsia_bind_library(
+    name = "examples.driver.bind",
+    srcs = [
+        "example.bind",
+    ],
+)
+
 fuchsia_driver_bind_bytecode(
     name = "bind_bytecode",
     output = "example_driver.bindbc",
     rules = "example_driver.bind",
     deps = [
-        "@fuchsia_sdk//bind/fuchsia.acpi",
+        ":examples.driver.bind",
     ],
 )
 
