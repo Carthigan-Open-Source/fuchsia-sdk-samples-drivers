@@ -16,18 +16,13 @@ const std::string_view kNodeTwo = "node-two";
 zx::result<> ControllerDriver::Start() {
   node_.Bind(std::move(node()), dispatcher());
 
-  compat_server_one_ = compat::DeviceServer(std::string(kNodeOne), 0, "/topo/one");
-  compat_server_one_.Serve(dispatcher(), context().outgoing().get());
 
-  compat_server_two_ = compat::DeviceServer(std::string(kNodeTwo), 0, "/topo/two");
-  compat_server_two_.Serve(dispatcher(), context().outgoing().get());
-
-  auto result = AddChild(kNodeOne, compat_server_one_, child_one_);
+  auto result = AddChild(kNodeOne, child_one_);
   if (result.status_value() != ZX_OK) {
     return result;
   }
 
-  result = AddChild(kNodeTwo, compat_server_two_, child_two_);
+  result = AddChild(kNodeTwo, child_two_);
   if (result.status_value() != ZX_OK) {
     return result;
   }
@@ -38,18 +33,15 @@ zx::result<> ControllerDriver::Start() {
 }
 
 zx::result<> ControllerDriver::AddChild(
-    std::string_view name, compat::DeviceServer& compat,
+    std::string_view name,
     fidl::WireClient<fuchsia_driver_framework::NodeController>& controller) {
   fidl::Arena arena;
-
-  auto offers = compat.CreateOffers(arena);
 
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 1);
   properties[0] = fdf::MakeProperty(arena, bind_examples_driver_test::PROPERTY, name);
 
   auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
                   .name(arena, name)
-                  .offers(offers)
                   .properties(properties)
                   .Build();
 
@@ -73,4 +65,4 @@ zx::result<> ControllerDriver::AddChild(
 
 }  // namespace controller_driver
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<controller_driver::ControllerDriver>);
+FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<controller_driver::ControllerDriver>);

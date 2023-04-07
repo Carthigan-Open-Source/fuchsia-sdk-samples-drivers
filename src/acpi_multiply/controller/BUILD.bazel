@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 load(
-    "@rules_fuchsia//fuchsia:defs.bzl",
+    "@fuchsia_sdk//fuchsia:defs.bzl",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -34,7 +34,6 @@ cc_binary(
         "@fuchsia_sdk//fidl/fuchsia.hardware.acpi:fuchsia.hardware.acpi_bindlib_cc",
         "@fuchsia_sdk//fidl/fuchsia.hardware.acpi:fuchsia.hardware.acpi_llcpp_cc",
         "@fuchsia_sdk//pkg/async-cpp",
-        "@fuchsia_sdk//pkg/driver_compat",
         "@fuchsia_sdk//pkg/driver_component_cpp",
         "@fuchsia_sdk//pkg/mmio",
     ],

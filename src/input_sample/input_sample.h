@@ -5,8 +5,6 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_INPUT_SAMPLE_INPUT_SAMPLE_H_
 #define FUCHSIA_SDK_EXAMPLES_INPUT_SAMPLE_INPUT_SAMPLE_H_
 
-#include <lib/driver/compat/cpp/compat.h>
-#include <lib/driver/compat/cpp/context.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/driver/devfs/cpp/connector.h>
 
@@ -28,11 +26,13 @@ class InputSampleDriver : public fdf::DriverBase {
 
  private:
   void SendFakeReport();
-  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
+  zx::result<> ExportToDevfs();
   void Serve(fidl::ServerEnd<fuchsia_input_report::InputDevice> request);
 
   driver_devfs::Connector<fuchsia_input_report::InputDevice> devfs_connector_;
-  std::shared_ptr<compat::Context> compat_context_;
+  fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
+  fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
+
   std::shared_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
       input_report_readers_;
   SampleInputReport report_;

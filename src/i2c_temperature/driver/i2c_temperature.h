@@ -5,8 +5,6 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_TEMPERATURE_H_
 #define FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_TEMPERATURE_H_
 
-#include <lib/driver/compat/cpp/compat.h>
-#include <lib/driver/compat/cpp/context.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/driver/devfs/cpp/connector.h>
 #include <fidl/examples.i2c.temperature/cpp/wire.h>
@@ -29,11 +27,13 @@ class I2cTemperatureDriver : public fdf::DriverBase {
 
  private:
   zx::result<> SetupI2cChannel();
-  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
+  zx::result<> ExportToDevfs();
   void Serve(fidl::ServerEnd<examples_i2c_temperature::Device> request);
 
+  fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
+  fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
   driver_devfs::Connector<examples_i2c_temperature::Device> devfs_connector_;
-  std::shared_ptr<compat::Context> compat_context_;
+
   std::shared_ptr<I2cChannel> i2c_channel_;
 };
 

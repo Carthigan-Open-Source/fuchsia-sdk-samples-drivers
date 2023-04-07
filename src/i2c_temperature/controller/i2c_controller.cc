@@ -26,18 +26,8 @@ zx::result<> I2cTemperatureController::Start() {
     return result.take_error();
   }
 
-  // Publish `fuchsia.driver.compat.Service` to the outgoing directory.
-  child_ = compat::DeviceServer(std::string(name()), 0, std::string(name()));
-  auto status = child_->Serve(dispatcher(), context().outgoing().get());
-  if (status != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to serve compat device server.",
-             KV("status", zx_status_get_string(status)));
-    return zx::error(status);
-  }
-
   // Create a child node and offer capabilities to bound drivers.
-  result = AddChild();
-  if (!result.is_ok()) {
+  if (zx::result result = AddChild(); result.is_error()) {
     FDF_SLOG(ERROR, "Failed to create child node.", KV("status", result.status_string()));
 
     return result.take_error();
@@ -49,8 +39,7 @@ zx::result<> I2cTemperatureController::Start() {
 zx::result<> I2cTemperatureController::AddChild() {
   fidl::Arena arena;
 
-  // Offer `fuchsia.driver.compat.Service` to drivers that bind to the node.
-  auto offers = child_->CreateOffers(arena);
+  auto offers = std::vector<fuchsia_component_decl::wire::Offer>();
   // [START add_child_offer]
   // Offer `fuchsia.hardware.i2c.Device` to drivers that bind to the node.
   auto service_offer =
@@ -94,4 +83,4 @@ zx::result<> I2cTemperatureController::AddChild() {
 
 }  // namespace i2c_temperature
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<i2c_temperature::I2cTemperatureController>);
+FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<i2c_temperature::I2cTemperatureController>);

@@ -8,7 +8,7 @@ using the `input_reports_reader` to declare a fake mouse device that sends repor
 To build the `input_sample` driver and related components, run the following command:
 
 ```
-tools/bazel build --config=fuchsia_x64 //src/input_sample:pkg
+tools/bazel build //src/input_sample:pkg
 ```
 
 ## Running
@@ -19,7 +19,7 @@ device:
 1.  Load the `input_sample` driver component:
 
     ```
-    tools/bazel run --config=fuchsia_x64 src/input_sample:pkg.component
+    tools/bazel run src/input_sample:pkg.component
     ```
 
 1.  Read the input device descriptors using the `print-input-report` command:

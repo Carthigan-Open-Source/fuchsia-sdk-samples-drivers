@@ -16,13 +16,4 @@
           { category: 'misc', subcategory: '' },
         ],
     },
-    capabilities: [
-        { service: 'fuchsia.driver.compat.Service' },
-    ],
-    expose: [
-        {
-            service: 'fuchsia.driver.compat.Service',
-            from: 'self',
-        },
-    ],
 }

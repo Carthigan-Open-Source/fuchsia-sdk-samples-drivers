@@ -33,14 +33,14 @@ Use the following commands to load the driver components on a target device:
 1.  Load the `acpi_controller` driver component to create a virtual ACPI device node:
 
     ```
-    tools/bazel run --config=fuchsia_x64 //src/acpi_multiply/controller:pkg.component
+    tools/bazel run //src/acpi_multiply/controller:pkg.component
     ```
 
 1.  Load the `acpi_multiply` driver component to bind to the device node and begin
     semding requests to perform multipy operations:
 
     ```
-    tools/bazel run --config=fuchsia_x64 //src/acpi_multiply/driver:pkg.component
+    tools/bazel run //src/acpi_multiply/driver:pkg.component
     ```
 
 1.  Open the device log viewer:
@@ -56,7 +56,7 @@ After the drivers are loaded, use the following commands to run the multiplier c
 1.  Load the `multiply_client` component:
 
     ```
-    tools/bazel run --config=fuchsia_x64 //src/acpi_multiply/client:pkg.component
+    tools/bazel run //src/acpi_multiply/client:pkg.component
     ```
 
 1.  Open the device log viewer:

@@ -6,7 +6,7 @@
 #define FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_TEMPERATURE_SERVER_H_
 
 #include <fidl/examples.i2c.temperature/cpp/wire.h>
-#include <lib/driver/component/cpp/logger.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
 
 #include "i2c_channel.h"
 

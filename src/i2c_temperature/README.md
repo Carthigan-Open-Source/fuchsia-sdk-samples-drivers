@@ -33,14 +33,14 @@ Use the following commands to load the driver components on a target device:
 1.  Load the `i2c_controller` driver component to create a virtual I2C device node:
 
     ```
-    tools/bazel run --config=fuchsia_x64 //src/i2c_temperature/controller:pkg.component
+    tools/bazel run //src/i2c_temperature/controller:pkg.component
     ```
 
 1.  Load the `i2c_temperature` driver component to bind to the device node and begin
     sending requests:
 
     ```
-    tools/bazel run --config=fuchsia_x64 //src/i2c_temperature/driver:pkg.component
+    tools/bazel run //src/i2c_temperature/driver:pkg.component
     ```
 
 1.  Open the device log viewer:

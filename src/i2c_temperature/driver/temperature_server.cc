@@ -5,7 +5,7 @@
 #include "temperature_server.h"
 
 #include <endian.h>
-#include <lib/driver/component/cpp/structured_logger.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
 
 #include "constants.h"
 

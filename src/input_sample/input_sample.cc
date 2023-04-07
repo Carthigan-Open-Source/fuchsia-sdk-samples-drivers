@@ -5,7 +5,6 @@
 #include "input_sample.h"
 
 #include <lib/async/cpp/task.h>
-#include <lib/driver/component/cpp/service_client.h>
 
 namespace input_sample {
 
@@ -15,56 +14,12 @@ zx::result<> InputSampleDriver::Start() {
       std::make_shared<input_report_reader::InputReportReaderManager<SampleInputReport>>();
   SendFakeReport();
 
-  // Initialize the driver compat service context.
-  compat::Context::ConnectAndCreate(
-      &context(), dispatcher(),
-      fit::bind_member<&InputSampleDriver::InitializeCompatService>(this));
+  if (zx::result result = ExportToDevfs(); result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to export to devfs", KV("status", result.status_string()));
+    return result.take_error();
+  }
 
   return zx::ok();
-}
-
-// Initialize the driver compat context and export `fuchsia.input.report` to devfs.
-void InputSampleDriver::InitializeCompatService(
-    zx::result<std::shared_ptr<compat::Context>> compat_result) {
-  if (!compat_result.is_ok()) {
-    FDF_SLOG(ERROR, "Failed to create compat context.",
-             KV("status", compat_result.status_string()));
-    node().reset();
-    return;
-  }
-  compat_context_ = std::move(*compat_result);
-
-   // Export to devfs.
-  zx::result connection = this->context().incoming()->Connect<fuchsia_device_fs::Exporter>();
-  if (connection.is_error()) {
-    FDF_SLOG(ERROR, "Failed to connect to fuchsia_device_fs::Exporter",
-             KV("status", connection.status_string()));
-    node().reset();
-    return;
-  }
-  fidl::WireSyncClient devfs_exporter{std::move(connection.value())};
-
-  zx::result connector = devfs_connector_.Bind(dispatcher());
-  if (connector.is_error()) {
-    FDF_SLOG(ERROR, "Failed to bind devfs_connector: %s", KV("status", connector.status_string()));
-    node().reset();
-    return;
-  }
-  fidl::WireResult export_result = devfs_exporter->ExportV2(
-      std::move(connector.value()),
-      fidl::StringView::FromExternal(compat_context_->TopologicalPath(name())), "input-report",
-      fuchsia_device_fs::ExportOptions());
-  if (!export_result.ok()) {
-    FDF_SLOG(ERROR, "Failed to export to devfs: %s", KV("status", export_result.status_string()));
-    node().reset();
-    return;
-  }
-  if (export_result.value().is_error()) {
-    FDF_SLOG(ERROR, "Failed to export to devfs: %s",
-             KV("status", zx_status_get_string(export_result.value().error_value())));
-    node().reset();
-    return;
-  }
 }
 
 // Periodically send a new input report with fake data.
@@ -83,6 +38,42 @@ void InputSampleDriver::SendFakeReport() {
       dispatcher(), [this]() mutable { SendFakeReport(); }, zx::sec(1));
 }
 
+zx::result<> InputSampleDriver::ExportToDevfs() {
+  // Create a node for devfs.
+  fidl::Arena arena;
+  zx::result connector = devfs_connector_.Bind(dispatcher());
+  if (connector.is_error()) {
+    return connector.take_error();
+  }
+
+  auto devfs = fuchsia_driver_framework::wire::DevfsAddArgs::Builder(arena)
+                   .connector(std::move(connector.value()))
+                   .class_name("input-report");
+
+  auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
+                  .name(arena, name())
+                  .devfs_args(devfs.Build())
+                  .Build();
+
+  // Create endpoints of the `NodeController` for the node.
+  zx::result controller_endpoints =
+      fidl::CreateEndpoints<fuchsia_driver_framework::NodeController>();
+  ZX_ASSERT_MSG(controller_endpoints.is_ok(), "Failed: %s", controller_endpoints.status_string());
+
+  zx::result node_endpoints = fidl::CreateEndpoints<fuchsia_driver_framework::Node>();
+  ZX_ASSERT_MSG(node_endpoints.is_ok(), "Failed: %s", node_endpoints.status_string());
+
+  fidl::WireResult result = fidl::WireCall(node())->AddChild(
+      args, std::move(controller_endpoints->server), std::move(node_endpoints->server));
+  if (!result.ok()) {
+    FDF_SLOG(ERROR, "Failed to add child", KV("status", result.status_string()));
+    return zx::error(result.status());
+  }
+  controller_.Bind(std::move(controller_endpoints->client));
+  node_.Bind(std::move(node_endpoints->client));
+  return zx::ok();
+}
+
 void InputSampleDriver::Serve(fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
   InputSampleServer::BindDeviceClient(&logger(), dispatcher(), input_report_readers_,
                                       std::move(request));
@@ -90,4 +81,4 @@ void InputSampleDriver::Serve(fidl::ServerEnd<fuchsia_input_report::InputDevice>
 
 }  // namespace input_sample
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<input_sample::InputSampleDriver>);
+FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<input_sample::InputSampleDriver>);

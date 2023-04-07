@@ -16,10 +16,8 @@
     },
     // Consume the ACPI service capability from the parent
     use: [
-        { protocol: 'fuchsia.device.fs.Exporter' },
         {
             service: [
-                'fuchsia.driver.compat.Service',
                 'fuchsia.hardware.acpi.Service',
             ]
         },

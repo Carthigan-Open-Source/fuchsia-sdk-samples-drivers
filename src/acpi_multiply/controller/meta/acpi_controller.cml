@@ -16,13 +16,11 @@
     },
     use: [
         { protocol: 'fuchsia.device.fs.Exporter' },
-        { service: 'fuchsia.driver.compat.Service' },
     ],
     // Provide the ACPI service capability to other components
     capabilities: [
         {
             service: [
-                'fuchsia.driver.compat.Service',
                 'fuchsia.hardware.acpi.Service',
             ]
         },
@@ -30,7 +28,6 @@
     expose: [
         {
             service: [
-                'fuchsia.driver.compat.Service',
                 'fuchsia.hardware.acpi.Service',
             ],
             from: 'self',

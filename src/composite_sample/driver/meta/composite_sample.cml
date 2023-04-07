@@ -16,7 +16,4 @@
           { category: 'misc', subcategory: '' },
         ],
     },
-    use: [
-        { service: 'fuchsia.driver.compat.Service' },
-    ],
 }

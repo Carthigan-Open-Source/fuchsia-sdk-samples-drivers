@@ -5,7 +5,6 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_CONTROLLER_H_
 #define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_CONTROLLER_H_
 
-#include <lib/driver/compat/cpp/compat.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
 
 #include "acpi_server.h"
@@ -34,7 +33,6 @@ class AcpiMultiplyController : public fdf::DriverBase {
   zx::result<> InitializeServer();
   zx::result<> AddChild();
 
-  std::optional<compat::DeviceServer> child_;
   fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
   fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
 

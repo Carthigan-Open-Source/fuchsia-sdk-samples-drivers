@@ -18,9 +18,6 @@ class CompositeSampleDriver : public fdf::DriverBase {
   virtual ~CompositeSampleDriver() = default;
 
   zx::result<> Start() override;
-
- private:
-  zx::result<> PrintTopologicalPath(std::string_view name);
 };
 
 }  // namespace composite_sample

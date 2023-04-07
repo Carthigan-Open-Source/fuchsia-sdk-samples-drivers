@@ -6,7 +6,7 @@
 #define FUCHSIA_SDK_EXAMPLES_INPUT_SAMPLE_INPUT_SERVER_H_
 
 #include <fidl/fuchsia.input.report/cpp/wire.h>
-#include <lib/driver/component/cpp/logger.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
 #include <lib/input_report_reader/reader.h>
 
 namespace input_sample {

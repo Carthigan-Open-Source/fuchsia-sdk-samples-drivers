@@ -33,15 +33,6 @@ zx::result<> AcpiMultiplyController::Start() {
     return result.take_error();
   }
 
-  // Publish `fuchsia.driver.compat.Service` to the outgoing directory.
-  child_ = compat::DeviceServer(std::string(name()), 0, std::string(name()));
-  auto status = child_->Serve(dispatcher(), context().outgoing().get());
-  if (status != ZX_OK) {
-    FDF_SLOG(ERROR, "Failed to serve compat device server.",
-             KV("status", zx_status_get_string(status)));
-    return zx::error(status);
-  }
-
   // Create a child node and offer capabilities to bound drivers.
   result = AddChild();
   if (!result.is_ok()) {
@@ -84,7 +75,7 @@ zx::result<> AcpiMultiplyController::InitializeServer() {
 zx::result<> AcpiMultiplyController::AddChild() {
   fidl::Arena arena;
 
-  auto offers = child_->CreateOffers(arena);
+  auto offers = std::vector<fuchsia_component_decl::wire::Offer>();
   // Offer fuchsia.hardware.acpi.Service to the driver that binds to the node.
   auto service_offer =
       fdf::MakeOffer<fuchsia_hardware_acpi::Service>(arena, component::kDefaultInstance);
@@ -128,4 +119,4 @@ zx::result<> AcpiMultiplyController::AddChild() {
 
 }  // namespace acpi_multiply
 
-FUCHSIA_DRIVER_RECORD_CPP_V2(fdf::Record<acpi_multiply::AcpiMultiplyController>);
+FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<acpi_multiply::AcpiMultiplyController>);

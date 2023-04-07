@@ -14,15 +14,10 @@
           { category: 'board', subcategory: 'i2c' },
         ],
     },
-    use: [
-        { protocol: 'fuchsia.device.fs.Exporter' },
-        { service: 'fuchsia.driver.compat.Service' },
-    ],
     // Provide the I2C service capability to other components
     capabilities: [
         {
             service: [
-                'fuchsia.driver.compat.Service',
                 'fuchsia.hardware.i2c.Service',
             ],
         },
@@ -30,7 +25,6 @@
     expose: [
         {
             service: [
-                'fuchsia.driver.compat.Service',
                 'fuchsia.hardware.i2c.Service',
             ],
             from: 'self',

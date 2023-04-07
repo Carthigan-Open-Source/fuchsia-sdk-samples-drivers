@@ -39,7 +39,6 @@ cc_binary(
     ],
     linkshared = True,
     deps = [
-        "@fuchsia_sdk//pkg/driver_compat",
         "@fuchsia_sdk//pkg/driver_component_cpp",
     ],
 )

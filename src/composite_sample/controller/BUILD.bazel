@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 load(
-    "@rules_fuchsia//fuchsia:defs.bzl",
+    "@fuchsia_sdk//fuchsia:defs.bzl",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -19,7 +19,6 @@ cc_binary(
     linkshared = True,
     deps = [
         "//src/testing/lib:examples.driver.test_cc",
-        "@fuchsia_sdk//pkg/driver_compat",
         "@fuchsia_sdk//pkg/driver_component_cpp",
     ],
 )

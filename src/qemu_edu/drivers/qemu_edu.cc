@@ -6,9 +6,6 @@
 #include "qemu_edu.h"
 // [END imports]
 
-// [START compat_imports]
-// [END compat_imports]
-
 // [START fidl_imports]
 #include "edu_server.h"
 // [END fidl_imports]

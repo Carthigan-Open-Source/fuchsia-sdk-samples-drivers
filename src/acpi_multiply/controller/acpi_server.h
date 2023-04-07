@@ -6,7 +6,7 @@
 #define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_CONTROLLER_ACPI_SERVER_H_
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
-#include <lib/driver/component/cpp/logger.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
 #include <lib/mmio/mmio-buffer.h>
 
 namespace acpi_multiply {

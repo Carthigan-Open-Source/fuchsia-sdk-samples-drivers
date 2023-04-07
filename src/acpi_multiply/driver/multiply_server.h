@@ -6,7 +6,7 @@
 #define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_MULTIPLY_SERVER_H_
 
 #include <fidl/examples.acpi.multiply/cpp/wire.h>
-#include <lib/driver/component/cpp/logger.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
 
 #include "multiplier.h"
 

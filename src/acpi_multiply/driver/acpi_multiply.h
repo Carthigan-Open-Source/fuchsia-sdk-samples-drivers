@@ -6,8 +6,6 @@
 #define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_ACPI_MULTIPLY_H_
 
 #include <fidl/examples.acpi.multiply/cpp/wire.h>
-#include <lib/driver/compat/cpp/compat.h>
-#include <lib/driver/compat/cpp/context.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/driver/devfs/cpp/connector.h>
 
@@ -20,7 +18,7 @@ class AcpiMultiplyDriver : public fdf::DriverBase {
  public:
   AcpiMultiplyDriver(fdf::DriverStartArgs start_args,
                      fdf::UnownedSynchronizedDispatcher driver_dispatcher)
-      : driver::DriverBase("acpi-multiply", std::move(start_args), std::move(driver_dispatcher)),
+      : fdf::DriverBase("acpi-multiply", std::move(start_args), std::move(driver_dispatcher)),
         devfs_connector_(fit::bind_member<&AcpiMultiplyDriver::Serve>(this)) {}
 
   virtual ~AcpiMultiplyDriver() = default;
@@ -28,11 +26,13 @@ class AcpiMultiplyDriver : public fdf::DriverBase {
   zx::result<> Start() override;
 
  private:
-  void InitializeCompatService(zx::result<std::shared_ptr<compat::Context>> result);
+  zx::result<> ExportToDevfs();
   void Serve(fidl::ServerEnd<examples_acpi_multiply::Device> request);
 
   driver_devfs::Connector<examples_acpi_multiply::Device> devfs_connector_;
-  std::shared_ptr<compat::Context> compat_context_;
+  fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
+  fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
+
   std::shared_ptr<AcpiMultiplier> multiplier_;
 };
 

@@ -5,7 +5,6 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_CONTROLLER_I2C_CONTROLLER_H_
 #define FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_CONTROLLER_I2C_CONTROLLER_H_
 
-#include <lib/driver/compat/cpp/compat.h>
 #include <lib/driver/component/cpp/driver_cpp.h>
 
 #include "i2c_server.h"
@@ -28,7 +27,6 @@ class I2cTemperatureController : public fdf::DriverBase {
  private:
   zx::result<> AddChild();
 
-  std::optional<compat::DeviceServer> child_;
   fidl::WireSharedClient<fuchsia_driver_framework::Node> node_;
   fidl::WireSharedClient<fuchsia_driver_framework::NodeController> controller_;
   std::shared_ptr<I2cDeviceServer> i2c_server_;
