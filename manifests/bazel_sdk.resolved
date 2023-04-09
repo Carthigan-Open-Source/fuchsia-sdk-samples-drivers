@@ -2,9 +2,9 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/sdk/core/fuchsia-bazel-rules/linux-amd64
-	version:12.20230408.3.1
-	-13XClgERaGATr_FnTJuwdXwrBrzWYAhCaQuRAOaiLcC
+	version:12.20230409.0.1
+	WJy348vDsxQuQHU140rVUSWIxw1DJBmd0zDMJJXUpokC
 
 fuchsia/sdk/core/fuchsia-bazel-rules/mac-amd64
-	version:12.20230408.3.1
-	0ddz8hV3kAmAdfA_J4HnEDiaVg2rxDzg2H9OXJ7nfUgC
+	version:12.20230409.0.1
+	z7Qu4X1KIO-2P7uqTqjUTqFEmyYLwTFlZyixLbkFwMcC
