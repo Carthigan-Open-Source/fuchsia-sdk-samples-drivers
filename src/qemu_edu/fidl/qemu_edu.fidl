@@ -16,12 +16,12 @@ protocol Device {
         input uint32;
     }) -> (struct {
         output uint32;
-    }) error zx.status;
+    }) error zx.Status;
 
     /// Performs a liveness check and return true if the device passes.
     LivenessCheck() -> (struct {
         result bool;
-    }) error zx.status;
+    }) error zx.Status;
 };
 
 /// The Service enables the driver framework to offer the Device protocol to
