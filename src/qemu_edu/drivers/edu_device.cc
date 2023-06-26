@@ -4,6 +4,8 @@
 
 // [START imports]
 #include "edu_device.h"
+
+#include <lib/driver/logging/cpp/structured_logger.h>
 // [END imports]
 
 // [START namespace_start]

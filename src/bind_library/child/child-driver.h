@@ -5,7 +5,7 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_CHILD_CHILD_DRIVER_H_
 #define FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_CHILD_CHILD_DRIVER_H_
 
-#include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/component/cpp/driver_base.h>
 
 namespace child_driver {
 

@@ -9,10 +9,10 @@ namespace acpi_multiply {
 // Static
 // Handle incoming connection requests from FIDL clients
 fidl::ServerBindingRef<examples_acpi_multiply::Device> AcpiMultiplyServer::BindDeviceClient(
-    fdf::Logger* logger, async_dispatcher_t* dispatcher, std::weak_ptr<AcpiMultiplier> multiplier,
+    async_dispatcher_t* dispatcher, std::weak_ptr<AcpiMultiplier> multiplier,
     fidl::ServerEnd<examples_acpi_multiply::Device> request) {
   // Bind each connection request to a unique FIDL server instance
-  auto server_impl = std::make_unique<AcpiMultiplyServer>(logger, multiplier);
+  auto server_impl = std::make_unique<AcpiMultiplyServer>(multiplier);
   return fidl::BindServer(dispatcher, std::move(request), std::move(server_impl),
                           std::mem_fn(&AcpiMultiplyServer::OnUnbound));
 }

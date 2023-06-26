@@ -6,11 +6,12 @@
 
 #include <fidl/examples.gizmo/cpp/wire.h>
 #include <lib/driver/component/cpp/service_client.h>
+#include <lib/driver/component/cpp/driver_export.h>
 
 namespace child_driver {
 
 zx::result<> ChildDriver::Start() {
-  auto connect_result = fdf::Connect<examples_gizmo::Service::Testing>(*context().incoming());
+  auto connect_result = incoming()->Connect<examples_gizmo::Service::Testing>();
   if (connect_result.is_error()) {
     FDF_SLOG(WARNING, "Failed to connect to gizmo service.",
              KV("status", connect_result.status_string()));

@@ -5,6 +5,7 @@
 #include "controller.h"
 
 #include <bind/examples/driver/test/cpp/bind.h>
+#include <lib/driver/component/cpp/driver_export.h>
 
 namespace controller_driver {
 
@@ -65,4 +66,4 @@ zx::result<> ControllerDriver::AddChild(
 
 }  // namespace controller_driver
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<controller_driver::ControllerDriver>);
+FUCHSIA_DRIVER_EXPORT(controller_driver::ControllerDriver);

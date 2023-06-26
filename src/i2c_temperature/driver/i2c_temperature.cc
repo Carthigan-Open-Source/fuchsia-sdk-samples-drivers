@@ -4,6 +4,8 @@
 
 #include "i2c_temperature.h"
 
+#include <lib/driver/component/cpp/driver_export.h>
+
 #include "constants.h"
 #include "temperature_server.h"
 
@@ -23,7 +25,7 @@ zx::result<> I2cTemperatureDriver::Start() {
   });
 
   auto result =
-      context().outgoing()->AddService<examples_i2c_temperature::Service>(std::move(handler));
+      outgoing()->AddService<examples_i2c_temperature::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
     return result.take_error();
@@ -46,7 +48,7 @@ zx::result<> I2cTemperatureDriver::Start() {
 
 // Connect to the `fuchsia.hardware.i2c/Device` protocol offered by the parent device node.
 zx::result<> I2cTemperatureDriver::SetupI2cChannel() {
-  zx::result client_endpoint = context().incoming()->Connect<fuchsia_hardware_i2c::Service::Device>("default");
+  zx::result client_endpoint = incoming()->Connect<fuchsia_hardware_i2c::Service::Device>("default");
   if (client_endpoint.status_value() != ZX_OK) {
     FDF_SLOG(ERROR, "Failed to setup I2cChannel", KV("status", client_endpoint.status_string()));
     return client_endpoint.take_error();
@@ -93,9 +95,9 @@ zx::result<> I2cTemperatureDriver::ExportToDevfs() {
 }
 
 void I2cTemperatureDriver::Serve(fidl::ServerEnd<examples_i2c_temperature::Device> request) {
-  I2cTemperatureServer::BindDeviceClient(dispatcher(), &logger(), i2c_channel_, std::move(request));
+  I2cTemperatureServer::BindDeviceClient(dispatcher(), i2c_channel_, std::move(request));
 }
 
 }  // namespace i2c_temperature
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<i2c_temperature::I2cTemperatureDriver>);
+FUCHSIA_DRIVER_EXPORT(i2c_temperature::I2cTemperatureDriver);

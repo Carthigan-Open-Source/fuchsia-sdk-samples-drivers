@@ -14,7 +14,7 @@ namespace parent_driver {
 
 zx::result<> ParentDriver::Start() {
   node_.Bind(std::move(node()), dispatcher());
-  gizmo_server_ = std::make_shared<GizmoServer>(&logger());
+  gizmo_server_ = std::make_shared<GizmoServer>();
 
   // Add gizmo examples_gizmo::Service to outgoing.
   {
@@ -23,7 +23,7 @@ zx::result<> ParentDriver::Start() {
           GizmoServer::BindDeviceClient(gizmo_server_, dispatcher(), std::move(server_end));
         }});
 
-    auto result = context().outgoing()->AddService<examples_gizmo::Service>(std::move(handler));
+    auto result = outgoing()->AddService<examples_gizmo::Service>(std::move(handler));
     if (result.is_error()) {
       FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
       return result.take_error();

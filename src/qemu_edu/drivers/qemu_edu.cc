@@ -4,6 +4,8 @@
 
 // [START imports]
 #include "qemu_edu.h"
+
+#include <lib/driver/component/cpp/driver_export.h>
 // [END imports]
 
 // [START fidl_imports]
@@ -20,7 +22,7 @@ zx::result<> QemuEduDriver::Start() {
   // [END start_method_start]
   // [START connect_device]
   // Connect to the parent device node.
-  zx::result connect_result = context().incoming()->Connect<fuchsia_hardware_pci::Service::Device>("default");
+  zx::result connect_result = incoming()->Connect<fuchsia_hardware_pci::Service::Device>("default");
   if (connect_result.is_error()) {
     FDF_SLOG(ERROR, "Failed to open pci service.", KV("status", connect_result.status_string()));
     return connect_result.take_error();
@@ -29,8 +31,7 @@ zx::result<> QemuEduDriver::Start() {
 
   // [START hw_resources]
   // Map hardware resources from the PCI device
-  device_ = std::make_shared<edu_device::QemuEduDevice>(&logger(), dispatcher(),
-                                                        std::move(connect_result.value()));
+  device_ = std::make_shared<edu_device::QemuEduDevice>(dispatcher(), std::move(connect_result.value()));
   auto pci_status = device_->MapInterruptAndMmio();
   if (pci_status.is_error()) {
     return pci_status.take_error();
@@ -50,10 +51,10 @@ zx::result<> QemuEduDriver::Start() {
       .device = fit::bind_member<&QemuEduDriver::Serve>(this),
   });
 
-  auto result = context().outgoing()->AddService<examples_qemuedu::Service>(std::move(handler));
-  if (result.is_error()) {
-    FDF_SLOG(ERROR, "Failed to add Device service", KV("status", result.status_string()));
-    return result.take_error();
+  auto add_result = outgoing()->AddService<examples_qemuedu::Service>(std::move(handler));
+  if (add_result.is_error()) {
+    FDF_SLOG(ERROR, "Failed to add Device service", KV("status", add_result.status_string()));
+    return add_result.take_error();
   }
   // [END serve_outgoing]
 
@@ -106,7 +107,7 @@ zx::result<> QemuEduDriver::ExportToDevfs() {
 }
 
 void QemuEduDriver::Serve(fidl::ServerEnd<examples_qemuedu::Device> request) {
-  QemuEduServer::BindDeviceClient(&logger(), dispatcher(), device_, std::move(request));
+  QemuEduServer::BindDeviceClient(dispatcher(), device_, std::move(request));
 }
 
 // [START namespace_end]
@@ -115,5 +116,5 @@ void QemuEduDriver::Serve(fidl::ServerEnd<examples_qemuedu::Device> request) {
 
 // [START driver_hook]
 // Register driver hooks with the framework
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<qemu_edu::QemuEduDriver>);
+FUCHSIA_DRIVER_EXPORT(qemu_edu::QemuEduDriver);
 // [END driver_hook]

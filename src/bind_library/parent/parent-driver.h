@@ -5,7 +5,7 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_PARENT_DRIVER_H_
 #define FUCHSIA_SDK_EXAMPLES_BIND_LIBRARY_PARENT_PARENT_DRIVER_H_
 
-#include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/component/cpp/driver_export.h>
 
 #include "gizmo_server.h"
 

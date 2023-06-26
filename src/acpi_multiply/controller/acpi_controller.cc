@@ -27,7 +27,7 @@ zx::result<> AcpiMultiplyController::Start() {
       }});
 
   auto result =
-      context().outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
+      outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();
@@ -67,8 +67,7 @@ zx::result<> AcpiMultiplyController::InitializeServer() {
     return zx::error(raw_status);
   }
 
-  server_ = std::make_shared<AcpiDeviceServer>(std::move(irq), std::move(buffer.value()), &logger(),
-                                               dispatcher());
+  server_ = std::make_shared<AcpiDeviceServer>(std::move(irq), std::move(buffer.value()), dispatcher());
   return zx::ok();
 }
 
@@ -119,4 +118,4 @@ zx::result<> AcpiMultiplyController::AddChild() {
 
 }  // namespace acpi_multiply
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<acpi_multiply::AcpiMultiplyController>);
+FUCHSIA_DRIVER_EXPORT(acpi_multiply::AcpiMultiplyController);

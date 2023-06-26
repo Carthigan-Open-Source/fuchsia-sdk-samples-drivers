@@ -6,6 +6,7 @@
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
 #include <lib/async/cpp/task.h>
+#include <lib/driver/component/cpp/driver_export.h>
 
 #include "multiply_server.h"
 
@@ -13,7 +14,7 @@ namespace acpi_multiply {
 
 zx::result<> AcpiMultiplyDriver::Start() {
   // Connect to the ACPI protocol exposed by the parent driver.
-  zx::result client_endpoint = context().incoming()->Connect<fuchsia_hardware_acpi::Service::Device>("default");
+  zx::result client_endpoint = incoming()->Connect<fuchsia_hardware_acpi::Service::Device>("default");
   if (client_endpoint.is_error()) {
     FDF_SLOG(ERROR, "Failed to connect to ACPI.", KV("status", client_endpoint.status_string()));
     return client_endpoint.take_error();
@@ -21,7 +22,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
   auto acpi_client = fidl::WireSyncClient(std::move(*client_endpoint));
 
   // Initialize ACPI hardware resources
-  multiplier_ = std::make_shared<AcpiMultiplier>(&logger(), dispatcher(), std::move(acpi_client));
+  multiplier_ = std::make_shared<AcpiMultiplier>(dispatcher(), std::move(acpi_client));
   auto init_result = multiplier_->SetupMmioAndInterrupts();
   if (init_result.is_error()) {
     FDF_SLOG(ERROR, "Failed to initialize ACPI resources.",
@@ -37,7 +38,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
   });
 
   auto result =
-      context().outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
+      outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();
@@ -85,9 +86,9 @@ zx::result<> AcpiMultiplyDriver::ExportToDevfs() {
 }
 
 void AcpiMultiplyDriver::Serve(fidl::ServerEnd<examples_acpi_multiply::Device> request) {
-  AcpiMultiplyServer::BindDeviceClient(&logger(), dispatcher(), multiplier_, std::move(request));
+  AcpiMultiplyServer::BindDeviceClient(dispatcher(), multiplier_, std::move(request));
 }
 
 }  // namespace acpi_multiply
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<acpi_multiply::AcpiMultiplyDriver>);
+FUCHSIA_DRIVER_EXPORT(acpi_multiply::AcpiMultiplyDriver);

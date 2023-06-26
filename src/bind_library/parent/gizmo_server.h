@@ -12,7 +12,7 @@ namespace parent_driver {
 
 class GizmoServer : public fidl::WireServer<examples_gizmo::TestingProtocol> {
  public:
-  GizmoServer(fdf::Logger* logger) : logger_(logger) {}
+  GizmoServer() {}
   virtual ~GizmoServer() = default;
 
   static fidl::ServerBindingRef<examples_gizmo::TestingProtocol> BindDeviceClient(
@@ -37,9 +37,6 @@ class GizmoServer : public fidl::WireServer<examples_gizmo::TestingProtocol> {
   void Get(GetCompleter::Sync& completer) {
     FDF_LOG(INFO, "Received TestingProtocol.Get request.");
   }
-
- private:
-  fdf::Logger* logger_;
 };
 
 }  // namespace parent_driver

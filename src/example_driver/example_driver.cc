@@ -4,6 +4,9 @@
 
 #include "example_driver.h"
 
+#include <lib/driver/component/cpp/driver_export.h>
+#include <lib/driver/logging/cpp/structured_logger.h>
+
 #include "greeter.h"
 
 namespace example_driver {
@@ -16,4 +19,4 @@ zx::result<> ExampleDriver::Start() {
 
 }  // namespace example_driver
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V2(fdf::Lifecycle<example_driver::ExampleDriver>);
+FUCHSIA_DRIVER_EXPORT(example_driver::ExampleDriver);

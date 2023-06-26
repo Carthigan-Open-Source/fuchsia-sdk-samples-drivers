@@ -4,6 +4,8 @@
 
 #include "input_server.h"
 
+#include <lib/driver/logging/cpp/structured_logger.h>
+
 namespace input_sample {
 
 // Convert local data structure to a `fuchsia.input.report/InputReport` format.
@@ -34,12 +36,12 @@ void SampleInputReport::ToFidlInputReport(
 // Static
 // Handle incoming connection requests from FIDL clients
 fidl::ServerBindingRef<fuchsia_input_report::InputDevice> InputSampleServer::BindDeviceClient(
-    fdf::Logger* logger, async_dispatcher_t* dispatcher,
+    async_dispatcher_t* dispatcher,
     std::weak_ptr<input_report_reader::InputReportReaderManager<SampleInputReport>>
         input_report_readers,
     fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
   // Bind each connection request to a unique FIDL server instance
-  auto server_impl = std::make_unique<InputSampleServer>(logger, dispatcher, input_report_readers);
+  auto server_impl = std::make_unique<InputSampleServer>(dispatcher, input_report_readers);
   return fidl::BindServer(dispatcher, std::move(request), std::move(server_impl),
                           std::mem_fn(&InputSampleServer::OnUnbound));
 }

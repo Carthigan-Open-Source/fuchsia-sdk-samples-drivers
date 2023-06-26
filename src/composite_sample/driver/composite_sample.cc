@@ -4,6 +4,8 @@
 
 #include "composite_sample.h"
 
+#include <lib/driver/component/cpp/driver_export.h>
+
 namespace composite_sample {
 
 zx::result<> CompositeSampleDriver::Start() {
@@ -13,4 +15,4 @@ zx::result<> CompositeSampleDriver::Start() {
 
 }  // namespace composite_sample
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<composite_sample::CompositeSampleDriver>);
+FUCHSIA_DRIVER_EXPORT(composite_sample::CompositeSampleDriver);

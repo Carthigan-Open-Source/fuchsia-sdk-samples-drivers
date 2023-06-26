@@ -4,6 +4,8 @@
 
 #include "i2c_controller.h"
 
+#include <lib/driver/component/cpp/driver_export.h>
+
 // [START bind_imports]
 #include <bind/fuchsia/hardware/i2c/cpp/bind.h>
 // [END bind_imports]
@@ -12,7 +14,7 @@ namespace i2c_temperature {
 
 zx::result<> I2cTemperatureController::Start() {
   node_.Bind(std::move(node()), dispatcher());
-  i2c_server_ = std::make_shared<I2cDeviceServer>(&logger());
+  i2c_server_ = std::make_shared<I2cDeviceServer>();
 
   // Serve the fuchsia.hardware.i2c/Device protocol to clients through the
   // fuchsia.hardware.i2c/Service wrapper.
@@ -20,7 +22,7 @@ zx::result<> I2cTemperatureController::Start() {
       {.device = [this](fidl::ServerEnd<fuchsia_hardware_i2c::Device> request) -> void {
         I2cDeviceServer::BindDeviceClient(i2c_server_, dispatcher(), std::move(request));
       }});
-  auto result = context().outgoing()->AddService<fuchsia_hardware_i2c::Service>(std::move(handler));
+  auto result = outgoing()->AddService<fuchsia_hardware_i2c::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service", KV("status", result.status_string()));
     return result.take_error();
@@ -83,4 +85,4 @@ zx::result<> I2cTemperatureController::AddChild() {
 
 }  // namespace i2c_temperature
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<i2c_temperature::I2cTemperatureController>);
+FUCHSIA_DRIVER_EXPORT(i2c_temperature::I2cTemperatureController);

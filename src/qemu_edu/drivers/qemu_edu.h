@@ -6,7 +6,7 @@
 #define FUCHSIA_SDK_EXAMPLES_QEMU_EDU_DRIVERS_QEMU_EDU_H_
 
 // [START imports]
-#include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/component/cpp/driver_base.h>
 #include <lib/driver/devfs/cpp/connector.h>
 #include <fidl/examples.qemuedu/cpp/wire.h>
 // [END imports]

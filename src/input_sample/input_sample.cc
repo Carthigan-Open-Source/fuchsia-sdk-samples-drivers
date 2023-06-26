@@ -5,6 +5,7 @@
 #include "input_sample.h"
 
 #include <lib/async/cpp/task.h>
+#include <lib/driver/component/cpp/driver_export.h>
 
 namespace input_sample {
 
@@ -75,10 +76,10 @@ zx::result<> InputSampleDriver::ExportToDevfs() {
 }
 
 void InputSampleDriver::Serve(fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
-  InputSampleServer::BindDeviceClient(&logger(), dispatcher(), input_report_readers_,
+  InputSampleServer::BindDeviceClient(dispatcher(), input_report_readers_,
                                       std::move(request));
 }
 
 }  // namespace input_sample
 
-FUCHSIA_DRIVER_LIFECYCLE_CPP_V3(fdf::Lifecycle<input_sample::InputSampleDriver>);
+FUCHSIA_DRIVER_EXPORT(input_sample::InputSampleDriver);

@@ -6,7 +6,7 @@
 #define FUCHSIA_SDK_EXAMPLES_ACPI_MULTIPLY_DRIVER_ACPI_MULTIPLY_H_
 
 #include <fidl/examples.acpi.multiply/cpp/wire.h>
-#include <lib/driver/component/cpp/driver_cpp.h>
+#include <lib/driver/component/cpp/driver_base.h>
 #include <lib/driver/devfs/cpp/connector.h>
 
 #include "multiplier.h"

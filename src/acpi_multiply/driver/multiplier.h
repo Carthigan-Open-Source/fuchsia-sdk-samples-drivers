@@ -7,7 +7,6 @@
 
 #include <fidl/fuchsia.hardware.acpi/cpp/wire.h>
 #include <lib/async/cpp/irq.h>
-#include <lib/driver/component/cpp/driver_cpp.h>
 #include <lib/mmio/mmio-buffer.h>
 #include <lib/zx/interrupt.h>
 
@@ -18,9 +17,9 @@ namespace acpi_multiply {
 // Invokes ACPI methods using a fuchsia.hardware.acpi client.
 class AcpiMultiplier {
  public:
-  explicit AcpiMultiplier(fdf::Logger* logger, async_dispatcher_t* dispatcher,
+  explicit AcpiMultiplier(async_dispatcher_t* dispatcher,
                           fidl::WireSyncClient<fuchsia_hardware_acpi::Device> acpi)
-      : logger_(logger), dispatcher_(dispatcher), acpi_(std::move(acpi)) {}
+      : dispatcher_(dispatcher), acpi_(std::move(acpi)) {}
 
   zx::result<> SetupMmioAndInterrupts();
 
@@ -47,7 +46,6 @@ class AcpiMultiplier {
 
   void DoMultiply(Operation operation);
 
-  fdf::Logger* logger_;
   async_dispatcher_t* const dispatcher_;
 
   std::optional<fdf::MmioBuffer> mmio_;

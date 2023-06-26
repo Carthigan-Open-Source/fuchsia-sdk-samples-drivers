@@ -4,6 +4,8 @@
 
 #include "multiplier.h"
 
+#include <lib/driver/component/cpp/driver_export.h>
+
 #include "registers.h"
 
 namespace acpi_multiply {

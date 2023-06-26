@@ -14,10 +14,10 @@ namespace i2c_temperature {
 // Static
 // Handle incoming connection requests from FIDL clients
 fidl::ServerBindingRef<examples_i2c_temperature::Device> I2cTemperatureServer::BindDeviceClient(
-    async_dispatcher_t* dispatcher, fdf::Logger* logger, std::weak_ptr<I2cChannel> i2c_channel,
+    async_dispatcher_t* dispatcher, std::weak_ptr<I2cChannel> i2c_channel,
     fidl::ServerEnd<examples_i2c_temperature::Device> request) {
   // Bind each connection request to the shared instance.
-  auto server_impl = std::make_unique<I2cTemperatureServer>(logger, i2c_channel);
+  auto server_impl = std::make_unique<I2cTemperatureServer>(i2c_channel);
   return fidl::BindServer(dispatcher, std::move(request), std::move(server_impl),
                           std::mem_fn(&I2cTemperatureServer::OnUnbound));
 }
