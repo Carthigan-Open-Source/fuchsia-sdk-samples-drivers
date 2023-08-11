@@ -41,13 +41,14 @@ cipd_repository(
 
 load(
     "@fuchsia_sdk//fuchsia:deps.bzl",
-    "fuchsia_clang_repository",
     "rules_fuchsia_deps",
 )
 
 rules_fuchsia_deps()
 
 register_toolchains("@fuchsia_sdk//:fuchsia_toolchain_sdk")
+
+load("@fuchsia_sdk//fuchsia:clang.bzl", "fuchsia_clang_repository")
 
 fuchsia_clang_repository(
     name = "fuchsia_clang",
