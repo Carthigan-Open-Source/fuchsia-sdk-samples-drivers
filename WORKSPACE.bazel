@@ -26,6 +26,7 @@ local_repository(
 
 load("@fuchsia_infra//:workspace.bzl", "fuchsia_infra_workspace")
 load("@fuchsia_infra//cipd:defs.bzl", "cipd_repository", "cipd_tool_repository")
+load("@fuchsia_infra//infra:host_toolchains.bzl", "configure_fuchsia_clang_host_toolchain")
 
 fuchsia_infra_workspace()
 
@@ -59,6 +60,7 @@ fuchsia_clang_repository(
 
 load("@fuchsia_clang//:defs.bzl", "register_clang_toolchains")
 register_clang_toolchains()
+configure_fuchsia_clang_host_toolchain(name = "host_clang_toolchain")
 
 # gTest.
 local_repository(
