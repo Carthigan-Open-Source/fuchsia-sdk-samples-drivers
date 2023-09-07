@@ -16,7 +16,7 @@ fuchsia_fidl_library(
     library = "examples.i2c.temperature",
     visibility = ["//visibility:public"],
     deps = [
-        "@fuchsia_sdk//fidl/zx:zx",
+        "@fuchsia_sdk//fidl/zx",
     ],
 )
 

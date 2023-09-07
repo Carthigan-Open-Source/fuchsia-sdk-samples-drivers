@@ -4,6 +4,7 @@
 
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_cc_driver",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -20,7 +21,7 @@ fuchsia_driver_bind_bytecode(
     ],
 )
 
-cc_binary(
+fuchsia_cc_driver(
     name = "acpi_multiply",
     srcs = [
         "acpi_multiply.cc",
@@ -30,13 +31,12 @@ cc_binary(
         "multiply_server.cc",
         "multiply_server.h",
     ],
-    linkshared = True,
     deps = [
         "//src/acpi_multiply/fidl:examples.acpi.multiply_cc",
         "//src/acpi_multiply/lib",
         "@fuchsia_sdk//fidl/fuchsia.hardware.acpi:fuchsia.hardware.acpi_llcpp_cc",
-        "@fuchsia_sdk//pkg/driver_devfs_cpp",
         "@fuchsia_sdk//pkg/driver_component_cpp",
+        "@fuchsia_sdk//pkg/driver_devfs_cpp",
         "@fuchsia_sdk//pkg/mmio",
     ],
 )
@@ -59,8 +59,8 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "acpi_multiply",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )

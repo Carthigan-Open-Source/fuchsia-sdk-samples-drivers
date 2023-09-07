@@ -21,9 +21,9 @@ fuchsia_cc_binary(
     ],
     deps = [
         "//src/qemu_edu/fidl:examples.qemuedu_cc",
+        "@fuchsia_sdk//pkg/component_incoming_cpp",
         "@fuchsia_sdk//pkg/fdio",
         "@fuchsia_sdk//pkg/fidl_cpp_wire",
-        "@fuchsia_sdk//pkg/component_incoming_cpp",
     ],
 )
 # [END binary]
@@ -40,9 +40,9 @@ fuchsia_driver_tool(
 fuchsia_package(
     name = "pkg",
     package_name = "eductl",
-    visibility = ["//visibility:public"],
     tools = [
         ":eductl_tool",
     ],
+    visibility = ["//visibility:public"],
 )
 # [END package]

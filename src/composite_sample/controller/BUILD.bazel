@@ -4,19 +4,19 @@
 
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_cc_driver",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
     "fuchsia_package",
 )
 
-cc_binary(
+fuchsia_cc_driver(
     name = "controller_driver",
     srcs = [
         "controller.cc",
         "controller.h",
     ],
-    linkshared = True,
     deps = [
         "//src/testing/lib:examples.driver.test_cc",
         "@fuchsia_sdk//pkg/driver_component_cpp",
@@ -50,8 +50,8 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "controller_pkg",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )

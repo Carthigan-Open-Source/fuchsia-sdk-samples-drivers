@@ -4,6 +4,7 @@
 
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_cc_driver",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -11,14 +12,13 @@ load(
 )
 
 #[START parent_driver]
-cc_binary(
+fuchsia_cc_driver(
     name = "parent_driver",
     srcs = [
         "gizmo_server.h",
         "parent-driver.cc",
         "parent-driver.h",
     ],
-    linkshared = True,
     deps = [
         # This is a C++ lib from our manually created bind library.
         "//src/bind_library/lib:examples.gizmo.bind_cc",
@@ -59,8 +59,8 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "parent_pkg",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )

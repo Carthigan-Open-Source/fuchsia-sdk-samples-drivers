@@ -4,6 +4,7 @@
 
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_cc_driver",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -17,7 +18,7 @@ fuchsia_driver_bind_bytecode(
     deps = ["@fuchsia_sdk//bind/fuchsia.acpi"],
 )
 
-cc_binary(
+fuchsia_cc_driver(
     name = "input_sample",
     srcs = [
         "input_sample.cc",
@@ -25,7 +26,6 @@ cc_binary(
         "input_server.cc",
         "input_server.h",
     ],
-    linkshared = True,
     deps = [
         "@fuchsia_sdk//fidl/fuchsia.input.report:fuchsia.input.report_llcpp_cc",
         "@fuchsia_sdk//pkg/async-cpp",
@@ -53,8 +53,8 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "input_sample",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )

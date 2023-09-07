@@ -4,6 +4,7 @@
 
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_cc_driver",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -22,7 +23,7 @@ fuchsia_driver_bind_bytecode(
 # [END bind_rules]
 
 # [START cc_binary]
-cc_binary(
+fuchsia_cc_driver(
     name = "i2c_controller",
     srcs = [
         "i2c_controller.cc",
@@ -30,7 +31,6 @@ cc_binary(
         "i2c_server.cc",
         "i2c_server.h",
     ],
-    linkshared = True,
     deps = [
         "//src/i2c_temperature/lib",
         "@fuchsia_sdk//fidl/fuchsia.hardware.i2c:fuchsia.hardware.i2c_bindlib_cc",
@@ -58,8 +58,8 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "i2c_controller",
-    visibility = ["//visibility:public"],
     components = [
-        ":component"
+        ":component",
     ],
+    visibility = ["//visibility:public"],
 )

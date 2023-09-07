@@ -4,9 +4,10 @@
 
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_bind_library",
+    "fuchsia_cc_driver",
     "fuchsia_cc_test",
     "fuchsia_component_manifest",
-    "fuchsia_bind_library",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
     "fuchsia_package",
@@ -30,14 +31,13 @@ fuchsia_driver_bind_bytecode(
     ],
 )
 
-cc_binary(
+fuchsia_cc_driver(
     name = "example_driver",
     srcs = [
         "example_driver.cc",
         "example_driver.h",
         "greeter.h",
     ],
-    linkshared = True,
     deps = [
         "@fuchsia_sdk//pkg/driver_component_cpp",
     ],
@@ -61,10 +61,10 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "example_driver",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )
 
 fuchsia_cc_test(
@@ -83,8 +83,8 @@ fuchsia_cc_test(
 fuchsia_unittest_package(
     name = "test_pkg",
     package_name = "example_driver_test",
-    visibility = ["//visibility:public"],
     unit_tests = [
         ":example_driver_unittest",
     ],
+    visibility = ["//visibility:public"],
 )

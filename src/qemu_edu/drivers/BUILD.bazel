@@ -5,6 +5,7 @@
 # [START imports]
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_cc_driver",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -24,7 +25,7 @@ fuchsia_driver_bind_bytecode(
 # [END bind_rules]
 
 #[START binary]
-cc_binary(
+fuchsia_cc_driver(
     name = "qemu_edu",
     srcs = [
         "edu_device.cc",
@@ -34,12 +35,11 @@ cc_binary(
         "qemu_edu.cc",
         "qemu_edu.h",
     ],
-    linkshared = True,
     deps = [
         "//src/qemu_edu/fidl:examples.qemuedu_cc",
         "@fuchsia_sdk//fidl/fuchsia.hardware.pci:fuchsia.hardware.pci_llcpp_cc",
-        "@fuchsia_sdk//pkg/driver_devfs_cpp",
         "@fuchsia_sdk//pkg/driver_component_cpp",
+        "@fuchsia_sdk//pkg/driver_devfs_cpp",
         "@fuchsia_sdk//pkg/hwreg",
         "@fuchsia_sdk//pkg/mmio",
     ],
@@ -69,9 +69,9 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "qemu_edu",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )
 # [END package]

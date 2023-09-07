@@ -41,8 +41,8 @@ fuchsia_component(
 fuchsia_package(
     name = "pkg",
     package_name = "temperature_client",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )

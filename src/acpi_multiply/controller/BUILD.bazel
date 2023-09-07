@@ -4,6 +4,7 @@
 
 load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
+    "fuchsia_cc_driver",
     "fuchsia_component_manifest",
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
@@ -19,7 +20,7 @@ fuchsia_driver_bind_bytecode(
     ],
 )
 
-cc_binary(
+fuchsia_cc_driver(
     name = "acpi_controller",
     srcs = [
         "acpi_controller.cc",
@@ -27,7 +28,6 @@ cc_binary(
         "acpi_server.cc",
         "acpi_server.h",
     ],
-    linkshared = True,
     deps = [
         "//src/acpi_multiply/lib",
         "@fuchsia_sdk//bind/fuchsia.acpi:fuchsia.acpi_cc",
@@ -57,8 +57,8 @@ fuchsia_driver_component(
 fuchsia_package(
     name = "pkg",
     package_name = "acpi_controller",
-    visibility = ["//visibility:public"],
     components = [
         ":component",
     ],
+    visibility = ["//visibility:public"],
 )
