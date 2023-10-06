@@ -6,3 +6,5 @@
 # Any changes after this line will take precedence
 
 try-import %workspace%/third_party/fuchsia-infra-bazel-rules/config/common_config.bazelrc
+
+build --default_fuchsia_api_level=15

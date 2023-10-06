@@ -9,17 +9,17 @@ using zx;
 
 /// The Device protocol provides access to the functions of the QEMU edu hardware.
 @discoverable
-protocol Device {
+open protocol Device {
     /// Computes the factorial of 'input' using the edu device and returns the
     /// result.
-    ComputeFactorial(struct {
+    flexible ComputeFactorial(struct {
         input uint32;
     }) -> (struct {
         output uint32;
     }) error zx.Status;
 
     /// Performs a liveness check and return true if the device passes.
-    LivenessCheck() -> (struct {
+    flexible LivenessCheck() -> (struct {
         result bool;
     }) error zx.Status;
 };

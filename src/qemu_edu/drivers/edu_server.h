@@ -47,6 +47,9 @@ class QemuEduServer : public fidl::WireServer<examples_qemuedu::Device> {
   void ComputeFactorial(ComputeFactorialRequestView request,
                         ComputeFactorialCompleter::Sync& completer) override;
   void LivenessCheck(LivenessCheckCompleter::Sync& completer) override;
+  void handle_unknown_method(
+      fidl::UnknownMethodMetadata<examples_qemuedu::Device> metadata,
+      fidl::UnknownMethodCompleter::Sync& completer) override;
 
  private:
   std::weak_ptr<edu_device::QemuEduDevice> device_;
