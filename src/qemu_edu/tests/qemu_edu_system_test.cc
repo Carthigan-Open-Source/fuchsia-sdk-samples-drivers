@@ -63,7 +63,7 @@ TEST_F(QemuEduSystemTest, ComputeFactorial) {
   std::array<uint32_t, 11> kExpected = {
       1, 1, 2, 6, 24, 120, 720, 5040, 40320, 362880, 3628800,
   };
-  for (int i = 0; i < kExpected.size(); i++) {
+  for (uint32_t i = 0; i < kExpected.size(); i++) {
     fidl::WireResult result = device()->ComputeFactorial(i);
     ASSERT_EQ(result.status(), ZX_OK);
     EXPECT_EQ(result->value()->output, kExpected[i]);

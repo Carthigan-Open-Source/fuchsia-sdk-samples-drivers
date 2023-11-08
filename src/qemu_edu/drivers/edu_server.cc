@@ -61,7 +61,7 @@ void QemuEduServer::LivenessCheck(LivenessCheckCompleter::Sync& completer) {
 }
 // [END liveness_check]
 
-void handle_unknown_method(
+void QemuEduServer::handle_unknown_method(
       fidl::UnknownMethodMetadata<examples_qemuedu::Device> metadata,
       fidl::UnknownMethodCompleter::Sync& completer) {}
 
