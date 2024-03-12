@@ -2,13 +2,13 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/development/product_bundles/v2
-	version:19.20240311.2.1
-	FS-iT0U8Rd3aS4H_pS3cmnEy1W5XkKr9rSMJy4HoLQkC
+	version:19.20240311.3.1
+	JB4IPXN5heaf7yP0KQ9v-I7fAj1ZGyXgJn2ziVTRvEgC
 
 fuchsia/sdk/core/fuchsia-bazel-rules/linux-amd64
-	version:19.20240311.2.1
-	DIAkeOSgTfK6VNPFgo5BFKX9vh7mZvN1EH7MxekT9pUC
+	version:19.20240311.3.1
+	COVCpT2wccQ2_6wBcFqTSdGpFVNviLX-86KArWBl_1YC
 
 fuchsia/sdk/core/fuchsia-bazel-rules/mac-amd64
-	version:19.20240311.2.1
-	cnTUbf-J_z2Xtq0fup2zrVx2Mb1DXRjfQLqssNy8NlEC
+	version:19.20240311.3.1
+	2dFJBfunTJ9Mrm0-CEoqdkaoBdlRZkUZ_YPnlLE9b7IC
