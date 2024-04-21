@@ -11,8 +11,8 @@ load(
     "fuchsia_driver_bind_bytecode",
     "fuchsia_driver_component",
     "fuchsia_package",
+    "fuchsia_select",
     "fuchsia_unittest_package",
-    "if_fuchsia",
 )
 
 fuchsia_bind_library(
@@ -74,10 +74,14 @@ fuchsia_cc_test(
         "example_driver_unittest.cc",
         "greeter.h",
     ],
-    deps = ["@com_google_googletest//:gtest_main"] + if_fuchsia([
-        "@fuchsia_sdk//pkg/fdio",
-        "@fuchsia_sdk//pkg/syslog",
-    ]),
+    deps = [
+        "@com_google_googletest//:gtest_main",
+    ] + fuchsia_select({
+        "@platforms//os:fuchsia": [
+            "@fuchsia_sdk//pkg/fdio",
+            "@fuchsia_sdk//pkg/syslog",
+        ],
+    }),
 )
 
 fuchsia_unittest_package(

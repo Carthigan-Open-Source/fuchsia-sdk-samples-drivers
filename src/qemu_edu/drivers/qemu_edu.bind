@@ -5,7 +5,7 @@
 // [START example_snippet]
 using fuchsia.pci;
 
-fuchsia.BIND_FIDL_PROTOCOL == fuchsia.pci.BIND_FIDL_PROTOCOL.DEVICE;
+fuchsia.BIND_FIDL_PROTOCOL == fuchsia.pci.BIND_PROTOCOL.DEVICE;
 
 // PCI VID/DID pair defined in the QEMU edu device specification:
 // https://fuchsia.googlesource.com/third_party/qemu/+/refs/heads/main/docs/specs/edu.txt

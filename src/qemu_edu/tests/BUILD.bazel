@@ -7,9 +7,9 @@ load(
     "@fuchsia_sdk//fuchsia:defs.bzl",
     "fuchsia_cc_test",
     "fuchsia_component_manifest",
+    "fuchsia_select",
     "fuchsia_test_component",
     "fuchsia_test_package",
-    "if_fuchsia",
 )
 # [END imports]
 
@@ -20,10 +20,12 @@ fuchsia_cc_test(
     srcs = [
         "qemu_edu_system_test.cc",
     ],
-    deps = ["@com_google_googletest//:gtest_main"] + if_fuchsia([
-        "//src/qemu_edu/fidl:examples.qemuedu_cc",
-        "@fuchsia_sdk//pkg/fdio",
-    ]),
+    deps = ["@com_google_googletest//:gtest_main"] + fuchsia_select({
+        "@platforms//os:fuchsia": [
+            "//src/qemu_edu/fidl:examples.qemuedu_cc",
+            "@fuchsia_sdk//pkg/fdio",
+        ],
+    }),
 )
 # [END binary]
 
