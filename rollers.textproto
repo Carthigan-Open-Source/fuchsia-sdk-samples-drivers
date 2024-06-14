@@ -1,0 +1,24 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Schema: https://fuchsia.googlesource.com/infra/infra/+/HEAD/cmd/roller-configurator/proto/rollers_cfg.proto
+
+rollers: [
+  {
+    submodule: {
+      path: "third_party/fuchsia-infra-bazel-rules"
+    }
+    notify_emails: [
+      "fuchsia-sdk-experiences+notify@google.com"
+    ]
+  },
+  {
+    submodule: {
+      path: "third_party/googletest"
+    }
+    notify_emails: [
+      "fuchsia-sdk-experiences+notify@google.com"
+    ]
+  }
+]
