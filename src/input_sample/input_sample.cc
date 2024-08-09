@@ -35,8 +35,7 @@ void InputSampleDriver::SendFakeReport() {
   input_report_readers_->SendReportToAllReaders(report_);
 
   // Run again in 1 second
-  async::PostDelayedTask(
-      dispatcher(), [this]() mutable { SendFakeReport(); }, zx::sec(1));
+  async::PostDelayedTask(dispatcher(), [this]() mutable { SendFakeReport(); }, zx::sec(1));
 }
 
 zx::result<> InputSampleDriver::ExportToDevfs() {
@@ -76,8 +75,7 @@ zx::result<> InputSampleDriver::ExportToDevfs() {
 }
 
 void InputSampleDriver::Serve(fidl::ServerEnd<fuchsia_input_report::InputDevice> request) {
-  InputSampleServer::BindDeviceClient(dispatcher(), input_report_readers_,
-                                      std::move(request));
+  InputSampleServer::BindDeviceClient(dispatcher(), input_report_readers_, std::move(request));
 }
 
 }  // namespace input_sample

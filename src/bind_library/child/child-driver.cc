@@ -5,8 +5,8 @@
 #include "child-driver.h"
 
 #include <fidl/examples.gizmo/cpp/wire.h>
-#include <lib/driver/component/cpp/service_client.h>
 #include <lib/driver/component/cpp/driver_export.h>
+#include <lib/driver/component/cpp/service_client.h>
 
 namespace child_driver {
 

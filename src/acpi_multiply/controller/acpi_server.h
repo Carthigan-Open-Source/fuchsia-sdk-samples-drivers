@@ -15,9 +15,7 @@ namespace acpi_multiply {
 class AcpiDeviceServer : public fidl::WireServer<fuchsia_hardware_acpi::Device> {
  public:
   AcpiDeviceServer(zx::interrupt irq, fdf::MmioBuffer buffer, async_dispatcher_t* dispatcher)
-      : irq_(std::move(irq)),
-        buffer_(std::move(buffer)),
-        dispatcher_(dispatcher) {}
+      : irq_(std::move(irq)), buffer_(std::move(buffer)), dispatcher_(dispatcher) {}
 
   static fidl::ServerBindingRef<fuchsia_hardware_acpi::Device> BindDeviceClient(
       std::shared_ptr<AcpiDeviceServer> server_impl, async_dispatcher_t* dispatcher,

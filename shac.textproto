@@ -1,0 +1,14 @@
+# Copyright 2024 The Fuchsia Authors. All rights reserved.
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+min_shac_version: "0.1.5"
+allow_network: False
+ignore: "/third_party"
+vars: [
+  {
+    name: "fuchsia_sdk"
+    description: "relative path to the local checkout of the fuchsia-infra-bazel-rules repository"
+    default: "third_party/fuchsia-infra-bazel-rules"
+  }
+]

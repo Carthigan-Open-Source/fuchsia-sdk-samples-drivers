@@ -15,8 +15,7 @@ namespace acpi_multiply {
 // FIDL server implementation for the `examples.acpi.multiply/Device` protocol
 class AcpiMultiplyServer : public fidl::WireServer<examples_acpi_multiply::Device> {
  public:
-  AcpiMultiplyServer(std::weak_ptr<AcpiMultiplier> multiplier)
-      : multiplier_(multiplier) {}
+  AcpiMultiplyServer(std::weak_ptr<AcpiMultiplier> multiplier) : multiplier_(multiplier) {}
 
   static fidl::ServerBindingRef<examples_acpi_multiply::Device> BindDeviceClient(
       async_dispatcher_t* dispatcher, std::weak_ptr<AcpiMultiplier> multiplier,

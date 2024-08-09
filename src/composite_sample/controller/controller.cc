@@ -4,8 +4,9 @@
 
 #include "controller.h"
 
-#include <bind/examples/driver/test/cpp/bind.h>
 #include <lib/driver/component/cpp/driver_export.h>
+
+#include <bind/examples/driver/test/cpp/bind.h>
 
 namespace controller_driver {
 
@@ -16,7 +17,6 @@ const std::string_view kNodeTwo = "node-two";
 
 zx::result<> ControllerDriver::Start() {
   node_.Bind(std::move(node()), dispatcher());
-
 
   auto result = AddChild(kNodeOne, child_one_);
   if (result.status_value() != ZX_OK) {
@@ -34,8 +34,7 @@ zx::result<> ControllerDriver::Start() {
 }
 
 zx::result<> ControllerDriver::AddChild(
-    std::string_view name,
-    fidl::WireClient<fuchsia_driver_framework::NodeController>& controller) {
+    std::string_view name, fidl::WireClient<fuchsia_driver_framework::NodeController>& controller) {
   fidl::Arena arena;
 
   auto properties = fidl::VectorView<fuchsia_driver_framework::wire::NodeProperty>(arena, 1);

@@ -5,9 +5,9 @@
 #ifndef FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_TEMPERATURE_H_
 #define FUCHSIA_SDK_EXAMPLES_I2C_TEMPERATURE_DRIVER_I2C_TEMPERATURE_H_
 
+#include <fidl/examples.i2c.temperature/cpp/wire.h>
 #include <lib/driver/component/cpp/driver_base.h>
 #include <lib/driver/devfs/cpp/connector.h>
-#include <fidl/examples.i2c.temperature/cpp/wire.h>
 
 #include "i2c_channel.h"
 

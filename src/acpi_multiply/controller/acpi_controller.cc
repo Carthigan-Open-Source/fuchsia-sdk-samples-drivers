@@ -26,8 +26,7 @@ zx::result<> AcpiMultiplyController::Start() {
         AcpiDeviceServer::BindDeviceClient(server_, dispatcher(), std::move(request));
       }});
 
-  auto result =
-      outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
+  auto result = outgoing()->AddService<fuchsia_hardware_acpi::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();
@@ -67,7 +66,8 @@ zx::result<> AcpiMultiplyController::InitializeServer() {
     return zx::error(raw_status);
   }
 
-  server_ = std::make_shared<AcpiDeviceServer>(std::move(irq), std::move(buffer.value()), dispatcher());
+  server_ =
+      std::make_shared<AcpiDeviceServer>(std::move(irq), std::move(buffer.value()), dispatcher());
   return zx::ok();
 }
 

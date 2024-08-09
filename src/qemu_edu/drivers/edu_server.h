@@ -24,8 +24,7 @@ class QemuEduServer : public fidl::WireServer<examples_qemuedu::Device> {
       : device_(std::move(device)) {}
 
   static fidl::ServerBindingRef<examples_qemuedu::Device> BindDeviceClient(
-      async_dispatcher_t* dispatcher,
-      std::weak_ptr<edu_device::QemuEduDevice> device,
+      async_dispatcher_t* dispatcher, std::weak_ptr<edu_device::QemuEduDevice> device,
       fidl::ServerEnd<examples_qemuedu::Device> request) {
     // Bind each connection request to a unique FIDL server instance
     auto server_impl = std::make_unique<QemuEduServer>(device);
@@ -47,9 +46,8 @@ class QemuEduServer : public fidl::WireServer<examples_qemuedu::Device> {
   void ComputeFactorial(ComputeFactorialRequestView request,
                         ComputeFactorialCompleter::Sync& completer) override;
   void LivenessCheck(LivenessCheckCompleter::Sync& completer) override;
-  void handle_unknown_method(
-      fidl::UnknownMethodMetadata<examples_qemuedu::Device> metadata,
-      fidl::UnknownMethodCompleter::Sync& completer) override;
+  void handle_unknown_method(fidl::UnknownMethodMetadata<examples_qemuedu::Device> metadata,
+                             fidl::UnknownMethodCompleter::Sync& completer) override;
 
  private:
   std::weak_ptr<edu_device::QemuEduDevice> device_;

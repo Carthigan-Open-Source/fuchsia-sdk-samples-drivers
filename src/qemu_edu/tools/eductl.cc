@@ -78,7 +78,8 @@ std::optional<std::string> SearchDevicePath() {
 fidl::WireSyncClient<examples_qemuedu::Device> OpenDevice() {
   auto device_path = SearchDevicePath();
   if (!device_path.has_value()) {
-    fprintf(stderr, "Unable to locate %s device path in search of %s/*/\n", kEduDevicePath, kDevfsRootPath);
+    fprintf(stderr, "Unable to locate %s device path in search of %s/*/\n", kEduDevicePath,
+            kDevfsRootPath);
     return {};
   }
   zx::result endpoints = fidl::CreateEndpoints<examples_qemuedu::Device>();

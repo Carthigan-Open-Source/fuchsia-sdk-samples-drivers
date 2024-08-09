@@ -31,7 +31,8 @@ zx::result<> QemuEduDriver::Start() {
 
   // [START hw_resources]
   // Map hardware resources from the PCI device
-  device_ = std::make_shared<edu_device::QemuEduDevice>(dispatcher(), std::move(connect_result.value()));
+  device_ =
+      std::make_shared<edu_device::QemuEduDevice>(dispatcher(), std::move(connect_result.value()));
   auto pci_status = device_->MapInterruptAndMmio();
   if (pci_status.is_error()) {
     return pci_status.take_error();

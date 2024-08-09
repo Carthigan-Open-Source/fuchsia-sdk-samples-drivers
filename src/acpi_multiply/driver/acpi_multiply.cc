@@ -14,7 +14,8 @@ namespace acpi_multiply {
 
 zx::result<> AcpiMultiplyDriver::Start() {
   // Connect to the ACPI protocol exposed by the parent driver.
-  zx::result client_endpoint = incoming()->Connect<fuchsia_hardware_acpi::Service::Device>("default");
+  zx::result client_endpoint =
+      incoming()->Connect<fuchsia_hardware_acpi::Service::Device>("default");
   if (client_endpoint.is_error()) {
     FDF_SLOG(ERROR, "Failed to connect to ACPI.", KV("status", client_endpoint.status_string()));
     return client_endpoint.take_error();
@@ -37,8 +38,7 @@ zx::result<> AcpiMultiplyDriver::Start() {
       .device = fit::bind_member<&AcpiMultiplyDriver::Serve>(this),
   });
 
-  auto result =
-      outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
+  auto result = outgoing()->AddService<examples_acpi_multiply::Service>(std::move(handler));
   if (result.is_error()) {
     FDF_SLOG(ERROR, "Failed to add service.", KV("status", result.status_string()));
     return result.take_error();

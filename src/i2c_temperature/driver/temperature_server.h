@@ -14,8 +14,7 @@ namespace i2c_temperature {
 // FIDL server implementation for the `examples.i2c.temperature/Device` protocol
 class I2cTemperatureServer : public fidl::WireServer<examples_i2c_temperature::Device> {
  public:
-  I2cTemperatureServer(std::weak_ptr<I2cChannel> i2c_channel)
-      : i2c_channel_(i2c_channel) {}
+  I2cTemperatureServer(std::weak_ptr<I2cChannel> i2c_channel) : i2c_channel_(i2c_channel) {}
 
   static fidl::ServerBindingRef<examples_i2c_temperature::Device> BindDeviceClient(
       async_dispatcher_t* dispatcher, std::weak_ptr<I2cChannel> i2c_channel,

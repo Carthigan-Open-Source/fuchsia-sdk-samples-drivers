@@ -2,6 +2,8 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
+# buildifier: disable=load-on-top
+
 load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
 
 http_archive(
@@ -29,8 +31,11 @@ local_repository(
 load("@fuchsia_infra//:workspace.bzl", "fuchsia_infra_workspace")
 load("@fuchsia_infra//cipd:defs.bzl", "cipd_repository", "cipd_tool_repository")
 load("@fuchsia_infra//infra:host_toolchains.bzl", "configure_fuchsia_clang_host_toolchain")
+load("@fuchsia_infra//shac:shac.bzl", "shac_deps")
 
 fuchsia_infra_workspace()
+
+shac_deps()
 
 cipd_tool_repository(
     name = "cipd_tool",
