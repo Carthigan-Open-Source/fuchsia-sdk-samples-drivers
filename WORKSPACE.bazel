@@ -19,9 +19,16 @@ load("@bazel_skylib//:workspace.bzl", "bazel_skylib_workspace")
 
 bazel_skylib_workspace()
 
-load("@bazel_skylib//lib:versions.bzl", "versions")
+local_repository(
+    name = "platforms",
+    path = "third_party/platforms",
+)
 
-versions.check(minimum_bazel_version = "5.1.0")
+load("@platforms//host:extension.bzl", "host_platform_repo")
+
+host_platform_repo(
+    name = "host_platforms",
+)
 
 local_repository(
     name = "fuchsia_infra",

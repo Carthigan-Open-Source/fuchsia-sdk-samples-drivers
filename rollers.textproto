@@ -17,6 +17,16 @@ rollers: [
     }
     notify_emails: ["fuchsia-sdk-experiences+notify@google.com"]
   },
+  # TODO(https://fxbug.dev/367743901): Enable once we can track `upstream/main`
+  # instead of `main`, which is significantly outdated.
+  # {
+  #   submodule: {
+  #     path: "third_party/platforms"
+  #   }
+  #   notify_emails: [
+  #       "fuchsia-sdk-experiences+notify@google.com"
+  #   ]
+  # },
   {
     cipd_packages: {
       dep_name: "bazel_sdk"
