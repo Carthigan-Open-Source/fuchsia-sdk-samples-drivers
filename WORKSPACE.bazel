@@ -31,6 +31,16 @@ host_platform_repo(
 )
 
 local_repository(
+    name = "rules_license",
+    path = "third_party/rules_license",
+)
+
+local_repository(
+    name = "rules_python",
+    path = "third_party/rules_python",
+)
+
+local_repository(
     name = "fuchsia_infra",
     path = "third_party/fuchsia-infra-bazel-rules",
 )
@@ -53,13 +63,6 @@ cipd_repository(
     cipd_bin = "@cipd_tool//:cipd",
     ensure_file = "//manifests:bazel_sdk.ensure",
 )
-
-load(
-    "@fuchsia_sdk//fuchsia:deps.bzl",
-    "rules_fuchsia_deps",
-)
-
-rules_fuchsia_deps()
 
 register_toolchains("@fuchsia_sdk//:fuchsia_toolchain_sdk")
 

@@ -7,3 +7,9 @@
 [submodule "third_party/platforms"]
 	path = third_party/platforms
 	url = https://fuchsia.googlesource.com/third_party/github.com/bazelbuild/platforms
+[submodule "third_party/rules_python"]
+	path = third_party/rules_python
+	url = https://fuchsia.googlesource.com/third_party/github.com/bazelbuild/rules_python/
+[submodule "third_party/rules_license"]
+	path = third_party/rules_license
+	url = https://fuchsia.googlesource.com/third_party/github.com/bazelbuild/rules_license/

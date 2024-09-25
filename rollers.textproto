@@ -27,6 +27,18 @@ rollers: [
     ]
   },
   {
+    submodule: {
+      path: "third_party/rules_license"
+    }
+    notify_emails: ["fuchsia-sdk-experiences+notify@google.com"]
+  },
+  {
+    submodule: {
+      path: "third_party/rules_python"
+    }
+    notify_emails: ["fuchsia-sdk-experiences+notify@google.com"]
+  },
+  {
     cipd_packages: {
       dep_name: "bazel_sdk"
       ensure_files: [
