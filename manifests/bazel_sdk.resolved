@@ -6,8 +6,8 @@ fuchsia/development/product_bundles/v2
 	F3SK4sP5B4fx1bVSLkulcAfYSA7YouyDCPnFt6DMuIUC
 
 fuchsia/sdk/core/fuchsia-bazel-rules/linux-amd64
-	version:24.20241001.5.1
-	-U8dHbN274tLWmBahdrdFJ517Y6xDnQbBfx3g5D3CBwC
+	version:24.20241001.6.1
+	PF0XmuGW7poJsFVXmp6sM-usV8aK_kI55X-xumwhAOwC
 
 fuchsia/sdk/core/fuchsia-bazel-rules/mac-amd64
 	version:20.20240515.2.1
