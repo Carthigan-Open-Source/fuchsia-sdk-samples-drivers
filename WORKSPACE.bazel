@@ -27,7 +27,7 @@ local_repository(
 load("@platforms//host:extension.bzl", "host_platform_repo")
 
 host_platform_repo(
-    name = "host_platforms",
+    name = "host_platform",
 )
 
 local_repository(
@@ -64,7 +64,16 @@ cipd_repository(
     ensure_file = "//manifests:bazel_sdk.ensure",
 )
 
-register_toolchains("@fuchsia_sdk//:fuchsia_toolchain_sdk")
+cipd_repository(
+      name = "rules_fuchsia",
+          cipd_bin = "@cipd_tool//:cipd",
+              ensure_file = "//manifests:rules_fuchsia.ensure",
+)
+
+load("@rules_fuchsia//fuchsia:defs.bzl", "register_fuchsia_sdk_toolchain")
+
+register_fuchsia_sdk_toolchain()
+
 
 load("@fuchsia_sdk//fuchsia:clang.bzl", "fuchsia_clang_repository")
 

@@ -49,6 +49,10 @@ rollers: [
         {
           path: "manifests/product_bundles.ensure"
           packages: ["fuchsia/development/product_bundles/v2"]
+        },
+        {
+          path: "manifests/rules_fuchsia.ensure"
+          packages: ["fuchsia/development/rules_fuchsia"]
         }
       ]
       tag: "version"
