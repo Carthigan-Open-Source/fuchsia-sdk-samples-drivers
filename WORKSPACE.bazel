@@ -65,15 +65,14 @@ cipd_repository(
 )
 
 cipd_repository(
-      name = "rules_fuchsia",
-          cipd_bin = "@cipd_tool//:cipd",
-              ensure_file = "//manifests:rules_fuchsia.ensure",
+    name = "rules_fuchsia",
+    cipd_bin = "@cipd_tool//:cipd",
+    ensure_file = "//manifests:rules_fuchsia.ensure",
 )
 
 load("@rules_fuchsia//fuchsia:defs.bzl", "register_fuchsia_sdk_toolchain")
 
 register_fuchsia_sdk_toolchain()
-
 
 load("@fuchsia_sdk//fuchsia:clang.bzl", "fuchsia_clang_repository")
 
