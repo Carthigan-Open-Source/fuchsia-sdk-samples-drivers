@@ -70,7 +70,7 @@ cipd_repository(
     ensure_file = "//manifests:rules_fuchsia.ensure",
 )
 
-load("@rules_fuchsia//fuchsia:defs.bzl", "register_fuchsia_sdk_toolchain")
+load("@rules_fuchsia//fuchsia:deps.bzl", "register_fuchsia_sdk_toolchain")
 
 register_fuchsia_sdk_toolchain()
 
