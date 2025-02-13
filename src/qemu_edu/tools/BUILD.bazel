@@ -4,7 +4,7 @@
 
 # [START imports]
 load(
-    "@fuchsia_sdk//fuchsia:defs.bzl",
+    "@rules_fuchsia//fuchsia:defs.bzl",
     "fuchsia_cc_binary",
     "fuchsia_component",
     "fuchsia_component_manifest",
