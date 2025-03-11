@@ -74,7 +74,7 @@ load("@rules_fuchsia//fuchsia:deps.bzl", "register_fuchsia_sdk_toolchain")
 
 register_fuchsia_sdk_toolchain()
 
-load("@fuchsia_sdk//fuchsia:clang.bzl", "fuchsia_clang_repository")
+load("@rules_fuchsia//fuchsia:clang.bzl", "fuchsia_clang_repository")
 
 fuchsia_clang_repository(
     name = "fuchsia_clang",
