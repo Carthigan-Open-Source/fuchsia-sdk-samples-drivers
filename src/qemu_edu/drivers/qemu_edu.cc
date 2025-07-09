@@ -59,53 +59,10 @@ zx::result<> QemuEduDriver::Start() {
   }
   // [END serve_outgoing]
 
-  // [START devfs_export]
-  if (zx::result result = ExportToDevfs(); result.is_error()) {
-    FDF_SLOG(ERROR, "Failed to export to devfs", KV("status", result.status_string()));
-    return result.take_error();
-  }
-  // Create and export a devfs entry for the driver service.
-  // [END devfs_export]
-
   // [START start_method_end]
   return zx::ok();
 }
 // [END start_method_end]
-
-zx::result<> QemuEduDriver::ExportToDevfs() {
-  // Create a node for devfs.
-  fidl::Arena arena;
-  zx::result connector = devfs_connector_.Bind(dispatcher());
-  if (connector.is_error()) {
-    return connector.take_error();
-  }
-
-  auto devfs = fuchsia_driver_framework::wire::DevfsAddArgs::Builder(arena).connector(
-      std::move(connector.value()));
-
-  auto args = fuchsia_driver_framework::wire::NodeAddArgs::Builder(arena)
-                  .name(arena, name())
-                  .devfs_args(devfs.Build())
-                  .Build();
-
-  // Create endpoints of the `NodeController` for the node.
-  zx::result controller_endpoints =
-      fidl::CreateEndpoints<fuchsia_driver_framework::NodeController>();
-  ZX_ASSERT_MSG(controller_endpoints.is_ok(), "Failed: %s", controller_endpoints.status_string());
-
-  zx::result node_endpoints = fidl::CreateEndpoints<fuchsia_driver_framework::Node>();
-  ZX_ASSERT_MSG(node_endpoints.is_ok(), "Failed: %s", node_endpoints.status_string());
-
-  fidl::WireResult result = fidl::WireCall(node())->AddChild(
-      args, std::move(controller_endpoints->server), std::move(node_endpoints->server));
-  if (!result.ok()) {
-    FDF_SLOG(ERROR, "Failed to add child", KV("status", result.status_string()));
-    return zx::error(result.status());
-  }
-  controller_.Bind(std::move(controller_endpoints->client));
-  node_.Bind(std::move(node_endpoints->client));
-  return zx::ok();
-}
 
 void QemuEduDriver::Serve(fidl::ServerEnd<examples_qemuedu::Device> request) {
   QemuEduServer::BindDeviceClient(dispatcher(), device_, std::move(request));

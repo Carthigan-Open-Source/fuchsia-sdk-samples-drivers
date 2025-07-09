@@ -26,8 +26,7 @@ class QemuEduDriver : public fdf::DriverBase {
  public:
   QemuEduDriver(fdf::DriverStartArgs start_args,
                 fdf::UnownedSynchronizedDispatcher driver_dispatcher)
-      : fdf::DriverBase("qemu-edu", std::move(start_args), std::move(driver_dispatcher)),
-        devfs_connector_(fit::bind_member<&QemuEduDriver::Serve>(this)) {}
+      : fdf::DriverBase("qemu-edu", std::move(start_args), std::move(driver_dispatcher)) {}
 
   virtual ~QemuEduDriver() = default;
 
@@ -37,12 +36,10 @@ class QemuEduDriver : public fdf::DriverBase {
 
   // [START private_main]
  private:
-  zx::result<> ExportToDevfs();
   void Serve(fidl::ServerEnd<examples_qemuedu::Device> request);
 
   fidl::WireSyncClient<fuchsia_driver_framework::Node> node_;
   fidl::WireSyncClient<fuchsia_driver_framework::NodeController> controller_;
-  driver_devfs::Connector<examples_qemuedu::Device> devfs_connector_;
   // [END private_main]
 
   // [START fields_hw]

@@ -23,7 +23,7 @@ fuchsia_cc_test(
     deps = ["@com_google_googletest//:gtest_main"] + fuchsia_select({
         "@platforms//os:fuchsia": [
             "//src/qemu_edu/fidl:examples.qemuedu_cc",
-            "@fuchsia_sdk//pkg/fdio",
+            "@fuchsia_sdk//pkg/driver_incoming_cpp",
         ],
     }),
 )

@@ -3,48 +3,22 @@
 // found in the LICENSE file.
 
 // [START imports]
-#include <dirent.h>
-#include <fcntl.h>
-#include <fidl/examples.qemuedu/cpp/wire.h>
-#include <lib/fdio/directory.h>
-#include <sys/types.h>
-
-#include <filesystem>
-
+#include <lib/component/incoming/cpp/service_member_watcher.h>
 #include <gtest/gtest.h>
+
+#include "fidl/examples.qemuedu/cpp/wire.h"
 // [END imports]
 
 // [START main_body]
 namespace {
 
-constexpr char kDevfsRootPath[] = "/dev/sys/platform/";
-constexpr char kEduDevicePath[] = "qemu-edu";
-
 class QemuEduSystemTest : public testing::Test {
  public:
-  void SetUp() {
-    auto device_path = SearchDevicePath();
-    ASSERT_TRUE(device_path.has_value());
-    zx::result endpoints = fidl::CreateEndpoints<examples_qemuedu::Device>();
-    ASSERT_EQ(endpoints.status_value(), ZX_OK);
-    ASSERT_EQ(fdio_service_connect(device_path.value().c_str(),
-                                   endpoints->server.TakeChannel().release()),
-              ZX_OK);
-    device_ = fidl::WireSyncClient(std::move(endpoints->client));
-  }
-
-  // [START_EXCLUDE silent]
-  // TODO(fxbug.dev/114888): Remove this once we can alias a stable path for generic devices.
-  // [END_EXCLUDE]
-  // Search for the device file entry in devfs
-  std::optional<std::string> SearchDevicePath() {
-    for (auto const& dir_entry : std::filesystem::recursive_directory_iterator(kDevfsRootPath)) {
-      if (dir_entry.path().string().find(kEduDevicePath) != std::string::npos) {
-        return {dir_entry.path()};
-      }
-    }
-
-    return {};
+  void SetUp() override {
+    component::SyncServiceMemberWatcher<examples_qemuedu::Service::Device> watcher;
+    zx::result<fidl::ClientEnd<examples_qemuedu::Device>> client_end = watcher.GetNextInstance(true);
+    ASSERT_EQ(client_end.status_value(), ZX_OK);
+    device_ = fidl::WireSyncClient(std::move(*client_end));
   }
 
   fidl::WireSyncClient<examples_qemuedu::Device>& device() { return device_; }

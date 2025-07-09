@@ -7,7 +7,7 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <getopt.h>
-#include <lib/fdio/directory.h>
+#include <lib/component/incoming/cpp/service_member_watcher.h>
 #include <libgen.h>
 #include <stdbool.h>
 #include <stdio.h>
@@ -21,11 +21,6 @@
 // [START fidl_imports]
 #include <fidl/examples.qemuedu/cpp/wire.h>
 // [END fidl_imports]
-
-// [START device_path]
-constexpr char kDevfsRootPath[] = "/dev/sys/platform";
-constexpr char kEduDevicePath[] = "qemu-edu";
-// [END device_path]
 
 // [START cli_helpers]
 int usage(const char* cmd) {
@@ -59,52 +54,28 @@ long parse_positive_long(const char* number) {
 }
 // [END cli_helpers]
 
-// [START device_client]
-// [START_EXCLUDE silent]
-// TODO(fxbug.dev/114888): Remove this once we can alias a stable path for generic devices.
-// [END_EXCLUDE]
-// Search for the device file entry in devfs
-std::optional<std::string> SearchDevicePath() {
-  for (auto const& dir_entry : std::filesystem::recursive_directory_iterator(kDevfsRootPath)) {
-    if (dir_entry.path().string().find(kEduDevicePath) != std::string::npos) {
-      return {dir_entry.path()};
-    }
-  }
-
-  return {};
-}
-
+// [START service_client]
 // Open a FIDL client connection to the examples.qemuedu.Device
-fidl::WireSyncClient<examples_qemuedu::Device> OpenDevice() {
-  auto device_path = SearchDevicePath();
-  if (!device_path.has_value()) {
-    fprintf(stderr, "Unable to locate %s device path in search of %s/*/\n", kEduDevicePath,
-            kDevfsRootPath);
-    return {};
+zx::result<fidl::WireSyncClient<examples_qemuedu::Device>> ConnectToDevice() {
+  component::SyncServiceMemberWatcher<examples_qemuedu::Service::Device> watcher;
+  zx::result<fidl::ClientEnd<examples_qemuedu::Device>> client_end = watcher.GetNextInstance(true);
+  if (client_end.is_error()) {
+    fprintf(stderr, "Failed to connect to device service: %s\n", client_end.status_string());
+    return client_end.take_error();
   }
-  zx::result endpoints = fidl::CreateEndpoints<examples_qemuedu::Device>();
-  if (endpoints.is_error()) {
-    fprintf(stderr, "Failed to create endpoints: %s\n", endpoints.status_string());
-    return {};
-  }
-  if (zx_status_t status = fdio_service_connect(device_path.value().c_str(),
-                                                endpoints->server.TakeChannel().release());
-      status != ZX_OK) {
-    fprintf(stderr, "Failed to connect to device: %s\n", zx_status_get_string(status));
-    return {};
-  }
-  return fidl::WireSyncClient(std::move(endpoints->client));
+  return zx::ok(fidl::WireSyncClient(std::move(*client_end)));
 }
-// [END device_client]
+// [END service_client]
 
 // [START liveness_check]
 // Run a liveness check on the QEMU edu device.
 // Returns 0 on success.
 int liveness_check() {
-  auto client = OpenDevice();
-  if (!client.is_valid()) {
+  auto client_result = ConnectToDevice();
+  if (client_result.is_error()) {
     return -1;
   }
+  auto& client = client_result.value();
 
   auto liveness_check_result = client->LivenessCheck();
   if (!liveness_check_result.ok()) {
@@ -127,10 +98,11 @@ int liveness_check() {
 // Compute the factorial of n using the QEMU edu device.
 // Returns 0 on success.
 int compute_factorial(long n) {
-  auto client = OpenDevice();
-  if (!client.is_valid()) {
+  auto client_result = ConnectToDevice();
+  if (client_result.is_error()) {
     return -1;
   }
+  auto& client = client_result.value();
 
   if (n >= std::numeric_limits<uint32_t>::max()) {
     fprintf(stderr, "N is too large\n");
