@@ -31,6 +31,17 @@ host_platform_repo(
 )
 
 local_repository(
+    name = "rules_cc",
+    path = "third_party/rules_cc",
+)
+
+# protobuf
+local_repository(
+    name = "com_google_protobuf",
+    path = "third_party/protobuf",
+)
+
+local_repository(
     name = "rules_license",
     path = "third_party/rules_license",
 )

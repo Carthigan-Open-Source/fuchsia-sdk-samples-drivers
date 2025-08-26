@@ -13,3 +13,9 @@
 [submodule "third_party/rules_license"]
 	path = third_party/rules_license
 	url = https://fuchsia.googlesource.com/third_party/github.com/bazelbuild/rules_license/
+[submodule "third_party/protobuf"]
+	path = third_party/protobuf
+	url = https://fuchsia.googlesource.com/third_party/protobuf
+[submodule "third_party/rules_cc"]
+	path = third_party/rules_cc
+	url = https://fuchsia.googlesource.com/third_party/github.com/bazelbuild/rules_cc
