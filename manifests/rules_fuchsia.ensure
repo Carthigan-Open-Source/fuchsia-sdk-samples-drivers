@@ -1,4 +1,4 @@
 $ResolvedVersions rules_fuchsia.resolved
 $VerifiedPlatform linux-amd64
-fuchsia/development/rules_fuchsia version:29.20251009.7.1
+fuchsia/development/rules_fuchsia version:29.20251010.0.1
 
