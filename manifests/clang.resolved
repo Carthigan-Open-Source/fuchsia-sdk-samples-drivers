@@ -2,12 +2,12 @@
 # Do not modify manually. All changes will be overwritten.
 
 fuchsia/third_party/clang/linux-amd64
-	git_revision:9a5fa3075ac670e7d748b693895d4d347af5f83d
-	zSkG6txQC99-QxVRJYfFx_tf1vslm_36MLgri0TOyfQC
+	git_revision:5bf5657a97d9c0efc0f18826ca9ee9db17acb514
+	8hXdTVn2moG4njWu6W1Kn0ZEx3CYPqflRlsy1yFhHBwC
 
 fuchsia/third_party/clang/linux-arm64
-	git_revision:9a5fa3075ac670e7d748b693895d4d347af5f83d
-	hvjMhkCn0p0rIM44SxqCixEHH9QWOho88tfsmGQtSuwC
+	git_revision:5bf5657a97d9c0efc0f18826ca9ee9db17acb514
+	EmGnZ7CJzrHbLyKP3UDwZNGlnocqJcL0lKz-NhciQ50C
 
 fuchsia/third_party/clang/mac-amd64
 	git_revision:3809e20afc68d7d03821f0ec59b928dcf9befbf4
