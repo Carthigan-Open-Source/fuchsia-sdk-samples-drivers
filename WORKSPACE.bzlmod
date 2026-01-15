@@ -3,52 +3,9 @@
 # found in the LICENSE file.
 
 # buildifier: disable=load-on-top
-
-load("@bazel_tools//tools/build_defs/repo:http.bzl", "http_archive")
-
-http_archive(
-    name = "bazel_skylib",
-    sha256 = "f7be3474d42aae265405a592bb7da8e171919d74c16f082a5457840f06054728",
-    urls = [
-        "https://mirror.bazel.build/github.com/bazelbuild/bazel-skylib/releases/download/1.2.1/bazel-skylib-1.2.1.tar.gz",
-        "https://github.com/bazelbuild/bazel-skylib/releases/download/1.2.1/bazel-skylib-1.2.1.tar.gz",
-    ],
-)
-
-load("@bazel_skylib//:workspace.bzl", "bazel_skylib_workspace")
-
-bazel_skylib_workspace()
-
-local_repository(
-    name = "platforms",
-    path = "third_party/platforms",
-)
-
-load("@platforms//host:extension.bzl", "host_platform_repo")
-
-host_platform_repo(
-    name = "host_platform",
-)
-
-local_repository(
-    name = "rules_cc",
-    path = "third_party/rules_cc",
-)
-
-# protobuf
-local_repository(
-    name = "com_google_protobuf",
-    path = "third_party/protobuf",
-)
-
 local_repository(
     name = "rules_license",
     path = "third_party/rules_license",
-)
-
-local_repository(
-    name = "rules_python",
-    path = "third_party/rules_python",
 )
 
 local_repository(

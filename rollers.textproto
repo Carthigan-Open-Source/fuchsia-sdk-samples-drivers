@@ -19,22 +19,7 @@ rollers: [
   },
   {
     submodule: {
-      path: "third_party/platforms"
-      ref: "refs/heads/upstream/main"
-    }
-    notify_emails: [
-        "fuchsia-sdk-experiences+notify@google.com"
-    ]
-  },
-  {
-    submodule: {
       path: "third_party/rules_license"
-    }
-    notify_emails: ["fuchsia-sdk-experiences+notify@google.com"]
-  },
-  {
-    submodule: {
-      path: "third_party/rules_python"
     }
     notify_emails: ["fuchsia-sdk-experiences+notify@google.com"]
   },
