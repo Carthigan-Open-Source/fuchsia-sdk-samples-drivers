@@ -36,12 +36,12 @@ fuchsia_cc_driver(
         "qemu_edu.h",
     ],
     deps = [
-        "//src/qemu_edu/fidl:examples.qemuedu_cc",
-        "@fuchsia_sdk//fidl/fuchsia.hardware.pci:fuchsia.hardware.pci_llcpp_cc",
+        "//src/qemu_edu/fidl:examples.qemuedu_cpp",
+        "@fuchsia_sdk//fidl/fuchsia.hardware.pci:fuchsia.hardware.pci_cpp",
         "@fuchsia_sdk//pkg/driver_component_cpp",
         "@fuchsia_sdk//pkg/driver_devfs_cpp",
         "@fuchsia_sdk//pkg/hwreg",
-        "@fuchsia_sdk//pkg/mmio",
+        "@fuchsia_sdk//pkg/driver_mmio_cpp",
     ],
 )
 # [END binary]
