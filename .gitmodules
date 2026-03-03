@@ -1,9 +1,3 @@
-[submodule "third_party/googletest"]
-	path = third_party/googletest
-	url = https://fuchsia.googlesource.com/third_party/github.com/google/googletest
 [submodule "third_party/fuchsia-infra-bazel-rules"]
 	path = third_party/fuchsia-infra-bazel-rules
 	url = https://fuchsia.googlesource.com/fuchsia-infra-bazel-rules
-[submodule "third_party/rules_license"]
-	path = third_party/rules_license
-	url = https://fuchsia.googlesource.com/third_party/github.com/bazelbuild/rules_license/

@@ -4,6 +4,7 @@
 
 // [START imports]
 #include <lib/component/incoming/cpp/service_member_watcher.h>
+
 #include <gtest/gtest.h>
 
 #include "fidl/examples.qemuedu/cpp/wire.h"
@@ -16,7 +17,8 @@ class QemuEduSystemTest : public testing::Test {
  public:
   void SetUp() override {
     component::SyncServiceMemberWatcher<examples_qemuedu::Service::Device> watcher;
-    zx::result<fidl::ClientEnd<examples_qemuedu::Device>> client_end = watcher.GetNextInstance(true);
+    zx::result<fidl::ClientEnd<examples_qemuedu::Device>> client_end =
+        watcher.GetNextInstance(true);
     ASSERT_EQ(client_end.status_value(), ZX_OK);
     device_ = fidl::WireSyncClient(std::move(*client_end));
   }
