@@ -1,4 +1,4 @@
 $ResolvedVersions clang.resolved
 $VerifiedPlatform linux-amd64 linux-arm64 mac-amd64 windows-amd64
-fuchsia/third_party/clang/${os=linux}-${arch} git_revision:a3f244e2d5550e110daee562b88bee247b75d66c
+fuchsia/third_party/clang/${os=linux}-${arch} git_revision:6e9694a1c32d27b9fb23aa0a4a71171c08a0597a
 fuchsia/third_party/clang/${os=mac,windows}-amd64 git_revision:3809e20afc68d7d03821f0ec59b928dcf9befbf4
