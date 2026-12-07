@@ -14,9 +14,9 @@ local_path_override(
 )
 
 # BCR dependencies.
-bazel_dep(name = "googletest", version = "1.17.0", repo_name = "com_google_googletest")
-bazel_dep(name = "platforms", version = "1.0.0")  # Used by @fuchsia_clang transitively.
-bazel_dep(name = "rules_cc", version = "0.2.14")
+bazel_dep(name = "googletest", version = "1.18.0.bcr.1", repo_name = "com_google_googletest")
+bazel_dep(name = "platforms", version = "1.1.0")  # Used by @fuchsia_clang transitively.
+bazel_dep(name = "rules_cc", version = "0.2.22")
 
 # Replace the fake (stub) `@fuchsia_sdk` in googletest with our real `@fuchsia_sdk` instance.
 fake_fuchsia_sdk_extension = use_extension("@com_google_googletest//:fake_fuchsia_sdk.bzl", "fuchsia_sdk")
@@ -80,3 +80,10 @@ register_toolchains("@host_clang_toolchain//:all")
 
 # Shac
 use_repo(cipd_ext, "shac")
+
+# Workaround BCR abseil-cpp compatibility_level mismatch between
+# re2@2025-11-05.bcr.1 (level 1) and googletest@1.18.0.bcr.1 (level 0).
+single_version_override(
+    module_name = "abseil-cpp",
+    version = "20260526.0",
+)

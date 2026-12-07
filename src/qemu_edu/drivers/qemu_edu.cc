@@ -5,7 +5,7 @@
 // [START imports]
 #include "qemu_edu.h"
 
-#include <lib/driver/component/cpp/driver_export.h>
+#include <lib/driver/component/cpp/driver_export2.h>
 // [END imports]
 
 // [START fidl_imports]
@@ -18,11 +18,12 @@ namespace qemu_edu {
 
 // [START start_method_start]
 // Initialize this driver instance
-zx::result<> QemuEduDriver::Start() {
+zx::result<> QemuEduDriver::Start(fdf::DriverContext context) {
   // [END start_method_start]
   // [START connect_device]
   // Connect to the parent device node.
-  zx::result connect_result = incoming()->Connect<fuchsia_hardware_pci::Service::Device>("default");
+  zx::result connect_result =
+      context.incoming().Connect<fuchsia_hardware_pci::Service::Device>("default");
   if (connect_result.is_error()) {
     FDF_SLOG(ERROR, "Failed to open pci service.", KV("status", connect_result.status_string()));
     return connect_result.take_error();
@@ -74,5 +75,5 @@ void QemuEduDriver::Serve(fidl::ServerEnd<examples_qemuedu::Device> request) {
 
 // [START driver_hook]
 // Register driver hooks with the framework
-FUCHSIA_DRIVER_EXPORT(qemu_edu::QemuEduDriver);
+FUCHSIA_DRIVER_EXPORT2(qemu_edu::QemuEduDriver);
 // [END driver_hook]

@@ -7,7 +7,7 @@
 
 // [START imports]
 #include <fidl/examples.qemuedu/cpp/wire.h>
-#include <lib/driver/component/cpp/driver_base.h>
+#include <lib/driver/component/cpp/driver_base2.h>
 #include <lib/driver/devfs/cpp/connector.h>
 // [END imports]
 
@@ -20,18 +20,16 @@ namespace qemu_edu {
 // [END namespace_start]
 
 // [START class_header]
-class QemuEduDriver : public fdf::DriverBase {
+class QemuEduDriver : public fdf::DriverBase2 {
   // [END class_header]
   // [START public_main]
  public:
-  QemuEduDriver(fdf::DriverStartArgs start_args,
-                fdf::UnownedSynchronizedDispatcher driver_dispatcher)
-      : fdf::DriverBase("qemu-edu", std::move(start_args), std::move(driver_dispatcher)) {}
+  QemuEduDriver() : fdf::DriverBase2("qemu-edu") {}
 
   virtual ~QemuEduDriver() = default;
 
   // Start hook called by the driver factory.
-  zx::result<> Start() override;
+  zx::result<> Start(fdf::DriverContext context) override;
   // [END public_main]
 
   // [START private_main]

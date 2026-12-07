@@ -4,14 +4,14 @@
 
 #include "example_driver.h"
 
-#include <lib/driver/component/cpp/driver_export.h>
+#include <lib/driver/component/cpp/driver_export2.h>
 #include <lib/driver/logging/cpp/structured_logger.h>
 
 #include "greeter.h"
 
 namespace example_driver {
 
-zx::result<> ExampleDriver::Start() {
+zx::result<> ExampleDriver::Start(fdf::DriverContext context) {
   // Say hello
   FDF_SLOG(INFO, example_driver::greeting(name()).c_str());
   return zx::ok();
@@ -19,4 +19,4 @@ zx::result<> ExampleDriver::Start() {
 
 }  // namespace example_driver
 
-FUCHSIA_DRIVER_EXPORT(example_driver::ExampleDriver);
+FUCHSIA_DRIVER_EXPORT2(example_driver::ExampleDriver);

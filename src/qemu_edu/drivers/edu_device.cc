@@ -112,15 +112,6 @@ void QemuEduDevice::HandleIrq(async_dispatcher_t* dispatcher, async::IrqBase* ir
   auto int_status = mmio_->Read32(kInterruptStatusRegisterOffset);
   mmio_->Write32(int_status, kInterruptAcknowledgeRegisterOffset);
 
-  // Deassert the legacy INTx interrupt on the PCI bus.
-  auto irq_result = pci_->AckInterrupt();
-  if (!irq_result.ok() || irq_result->is_error()) {
-    FDF_SLOG(ERROR, "Failed to ack PCI interrupt",
-             KV("status", irq_result.ok() ? irq_result->error_value() : irq_result.status()));
-    callback(zx::error(ZX_ERR_IO));
-    return;
-  }
-
   // Reply with the result.
   uint32_t factorial = mmio_->Read32(kFactorialComputationOffset);
   FDF_SLOG(INFO, "Replying with", KV("factorial", factorial));

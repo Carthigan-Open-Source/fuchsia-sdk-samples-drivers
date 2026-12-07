@@ -79,7 +79,6 @@ fuchsia_cc_test(
     ] + fuchsia_select({
         "@platforms//os:fuchsia": [
             "@fuchsia_sdk//pkg/fdio",
-            "@fuchsia_sdk//pkg/syslog",
         ],
     }),
 )
