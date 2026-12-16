@@ -1,0 +1,5 @@
+#!/bin/bash
+
+# TODO(fxbug.dev/114878): Replace this with the original symlink once available in the toolchain
+"$($(dirname "${BASH_SOURCE[0]}")/bazel info output_base)/external/fuchsia_sdk/tools/x64/fssh" "$@"
+

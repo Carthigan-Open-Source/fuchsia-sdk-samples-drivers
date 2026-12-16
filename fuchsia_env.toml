@@ -1,0 +1,3 @@
+[fuchsia.config]
+build_out_dir = "bazel-out"
+build_config_path = ".fuchsia-build-config.json"

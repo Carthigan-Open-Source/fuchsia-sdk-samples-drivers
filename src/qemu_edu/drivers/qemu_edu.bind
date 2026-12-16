@@ -1,0 +1,12 @@
+// Copyright 2022 The Fuchsia Authors. All rights reserved.
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// [START example_snippet]
+using fuchsia.pci;
+
+// PCI VID/DID pair defined in the QEMU edu device specification:
+// https://fuchsia.googlesource.com/third_party/qemu/+/refs/heads/main/docs/specs/edu.txt
+fuchsia.pci.VID == 0x1234;
+fuchsia.pci.DID == 0x11e8;
+// [END example_snippet]

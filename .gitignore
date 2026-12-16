@@ -1,0 +1,17 @@
+# Ignore symlinks created by Bazel.
+bazel-*
+
+# Files created by IntelliJ IDE.
+.idea
+*.iml
+
+# Files created by VSCode.
+.vscode
+
+# Files created by cipd
+.cipd/
+.cipd_client
+tools/.versions/
+
+# Tools
+tools/bazel

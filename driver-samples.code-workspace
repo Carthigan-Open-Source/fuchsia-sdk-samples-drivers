@@ -1,0 +1,29 @@
+{
+  "folders": [
+    {
+      "path": "."
+    }
+  ],
+
+  ////////
+  // Recommended Extensions for VSCode and Fuchsia
+  //
+  "extensions": {
+    "recommendations": [
+      // Fuchsia's own VSCode extension. Provides ZXDB support, a log view, and
+      // default target selection.
+      "fuchsia-authors.vscode-fuchsia",
+
+      // For working with the Bazel build system
+      "BazelBuild.vscode-bazel"
+    ]
+  },
+
+  ////////
+  // Default settings for recommended Fuchsia extensions
+  //
+  "settings": {
+    // Enable clickable build targets in BUILD.bazel files
+    "bazel.enableCodeLens": true
+  }
+}
